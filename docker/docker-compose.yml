@@ -24,6 +24,8 @@ services:
       args:
         MAKE_JOBS: ${MAKE_JOBS:-8}
         SWG_MAIN_REF: ${SWG_MAIN_REF:-master}
+        DSRC_BRANCH: ${DSRC_BRANCH:-master}
+        SERVERDATA_BRANCH: ${SERVERDATA_BRANCH:-master}
     depends_on:
       oracle:
         condition: service_healthy

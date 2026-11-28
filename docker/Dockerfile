@@ -11,6 +11,8 @@ ARG MAKE_JOBS=8
 # in build.properties.
 ARG SWG_MAIN_REPO=https://github.com/SWG-Source/swg-main.git
 ARG SWG_MAIN_REF=master
+ARG DSRC_BRANCH=master
+ARG SERVERDATA_BRANCH=master
 ARG CMAKE_VERSION=3.17.5
 ARG ORACLE_IC=21.18.0.0.0-1
 ARG ORACLE_IC_DIR=2118000
@@ -67,7 +69,9 @@ WORKDIR /swg-main
 
 COPY swg.properties /swg-main/local.properties
 
-RUN ant git_update_submods \
+# Command-line properties override build.properties without changing the checkout.
+RUN ant -Ddsrc_branch=${DSRC_BRANCH} \
+        -Dserverdata_branch=${SERVERDATA_BRANCH} git_update_submods \
     && { git rev-parse HEAD; git submodule status; } > /swg-main/BUILD-REVISIONS.txt \
     && cat /swg-main/BUILD-REVISIONS.txt
 
