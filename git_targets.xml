@@ -61,6 +61,12 @@
 	  <attribute name = "dir" />
 	  <sequential>
 	    <echo>Checking out @{branch} branch</echo>
+	    <git command="fetch" dir="@{dir}">
+	      <args>
+	        <arg value="origin" />
+	        <arg value="@{branch}:refs/remotes/origin/@{branch}" />
+	      </args>
+	    </git>
 	    <git command="checkout" dir="@{dir}">
 	      <args>
 	        <arg value="@{branch}" />
