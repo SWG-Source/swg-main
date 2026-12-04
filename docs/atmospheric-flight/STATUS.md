@@ -19,6 +19,7 @@ Next action: compile the new `dsrc` branch and datatable on Kuat, build a server
 - The server must provide a kill switch and planet support must be data-driven.
 - Client compilation and installation are manual Release-mode steps performed by Russ.
 - The cross-repository branch name is `feature/atmospheric-flight-corellia`.
+- The `swg-main` project branch selects the matching `dsrc` and `serverdata` branches during Ant/Docker builds; unchanged components remain on `master`.
 - Component branches will be created only when that repository receives its first project change.
 
 ## Repository Snapshot
