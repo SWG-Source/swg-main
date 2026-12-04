@@ -4,9 +4,9 @@ Last updated: 2026-12-03 (America/Chicago)
 
 ## Current Phase
 
-**First Corellia vertical slice awaiting build validation.** Administrator-only launch and live-style land/store behavior are implemented on project branches in `dsrc` and `serverdata`. No server C++, client asset, or client executable changes have been made.
+**First Corellia vertical slice deployed for gameplay validation.** Administrator-only launch and live-style land/store behavior are running on Kuat from the project branches in `dsrc` and `serverdata`. The complete C++, Java, datatable, MIF, TPF, and template build passed. No server C++, client asset, or client executable changes have been made.
 
-Next action: compile the new `dsrc` branch and datatable on Kuat, build a server image with the project `serverdata` branch, and run the open-terrain launch/fly/store baseline. Only after that succeeds should testing progress toward Coronet while recording player, ship, observer, and building object lifecycles.
+Next action: run the open-terrain launch/fly/store baseline on Corellia with the existing client. Only after that succeeds should testing progress toward Coronet while recording player, ship, observer, and building object lifecycles.
 
 ## Decisions
 
@@ -26,7 +26,7 @@ Next action: compile the new `dsrc` branch and datatable on Kuat, build a server
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` | Documentation branch created and published |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `3fd8d37` plus this status update | Published; selects the matching `dsrc` and `serverdata` project branches |
 | `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `6be1df057` | Published; Corellia launch, land/store, `/landShip`, and configuration gates implemented |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | Not created | Clean; matches remote `master` |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `d0b6023` | Published; kill switch enabled for administrator testing on Corellia with a 100-meter launch offset |
@@ -47,11 +47,16 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:all-master-f664-e601-ddbb-final`
+- Running image: `swg-swg:atmo-corellia-6be1-d0b6`
+- Image ID: `sha256:0d210cd406798debbc3117db3cf29a682913a9cd55d430c2724a8abf1ff3b7ed`
+- Deployed: 2026-12-03 23:33 America/Chicago
+- Rollback image retained: `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
-  - `dsrc`: `f6643827be1e08d7b6f9b3e5ce3081c89df1e528`
+  - `swg-main`: `3fd8d37dc1f768e6127f6e037caf7dc0634feff0`
+  - `dsrc`: `6be1df057793dec1382f5265dcd4616295537b69`
   - `src`: `e601edfae09763c34af9c00d10ab8ef78b51299e`
-  - `serverdata`: `ddbb7881c1d11bd432d8402c9e80503088392477`
+  - `serverdata`: `d0b60230a5fc6d78aa49b7e632126ab105335d71`
+- Startup validation: Oracle remained healthy; database schema was already current at version 272; Corellia PlanetServer and GameServer joined; the SWG container remained running with zero restarts and no fatal startup errors.
 
 ### Client Build
 
@@ -86,14 +91,14 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 | Test ID | Server image | `client-tools` | `client-assets` | Scenario | Result |
 | --- | --- | --- | --- | --- | --- |
 | Baseline-00 | `swg-swg:all-master-f664-e601-ddbb-final` | `94945103` source baseline | Not recorded | Atmospheric flight disabled/current production behavior | Not run |
-| Corellia-01 | Not built | `94945103` source baseline | `6236f1d5` remote-master baseline | Administrator launches a single-seat non-POB ship over open Corellia, flies, then uses `Land Ship` or `/landShip` | Awaiting Kuat build |
+| Corellia-01 | `swg-swg:atmo-corellia-6be1-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Administrator launches a single-seat non-POB ship over open Corellia, flies, then uses `Land Ship` or `/landShip` | Build and startup passed; awaiting in-game test |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
 ## Risks and Blockers
 
 - Client builds require manual Release compilation and manual EXE installation.
-- This Windows workstation has no Java, Ant, or active Docker engine, and SSH authentication to Kuat is not available to the agent. The first compile and deployment must run on Kuat or through Russ's existing access.
+- Builds and deployments run on Kuat through the dedicated SSH key; the Windows workstation still has no Java, Ant, or active Docker engine.
 - Most auxiliary projects in `client-tools` do not compile and are outside the supported build path.
 - Server collision can remain active after the client stops rendering an object, making an observation defect appear to be purely graphical.
 - Broad collision registration or forced chunk collision may reproduce the original pinball behavior.
@@ -116,3 +121,7 @@ Add one row per meaningful server deployment or manually installed client execut
 - Created and published `feature/atmospheric-flight-corellia` in `dsrc` and `serverdata`.
 - Added an administrator-only, Corellia-only launch/fly/store slice with a server kill switch, planet allowlist, configurable launch altitude, and `/landShip` command hook.
 - Deferred server collision and client changes until the baseline flight and observation behavior can be measured.
+- Built `swg-swg:atmo-corellia-6be1-d0b6` on Kuat. The Release C++ server, chat server, 5,697 Java sources, command datatables, MIFs, TPFs, and generated templates all compiled successfully.
+- Verified the built image contains `atmospheric_flight.class`, both compiled copies of `command_table_ground.iff`, the Corellia-only enablement configuration, and the exact project component revisions.
+- Deployed the image through Kuat's existing candidate-image Compose overlay. The prior server image and Oracle data volume were preserved for rollback.
+- Confirmed the database remained at schema version 272, Corellia's PlanetServer and GameServer joined the cluster, and the new SWG container remained healthy with zero restarts during startup validation.
