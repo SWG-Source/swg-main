@@ -11,12 +11,10 @@ The first supported environment is Corellia. Initial tests will begin on open te
 The initial milestone supports one non-POB, single-seat fighter on Corellia for administrators only:
 
 1. Call the packed ship from its ship control device.
-2. Board and pilot the ship on the ground scene.
+2. Launch directly into atmospheric flight and pilot the ship in the ground scene.
 3. Fly over open terrain and into Coronet.
 4. Keep terrain, buildings, and other required world objects visible while flying.
-5. Collide predictably with visible terrain and buildings.
-6. Land and enter a stable landed state.
-7. Exit and store the ship safely.
+5. Use the live `Land Ship` radial or `/landShip` command to return to terrain and store the ship safely.
 
 Atmospheric flight must have a server-side kill switch. Planet support and tuning must be data-driven so additional planets can be enabled without duplicating Corellia-specific code.
 
@@ -26,7 +24,7 @@ Atmospheric flight must have a server-side kill switch. Planet support and tunin
 - The player's observation and streaming state follows the piloted ship rather than remaining at the launch point.
 - Static/buildout, server-controlled, and portallized buildings remain visible through approach, departure, and return flights around Coronet.
 - Normal ground gameplay remains unchanged when atmospheric flight is disabled.
-- Calling, piloting, landing, exiting, storing, logging out, and reconnecting do not duplicate or strand the ship or player.
+- Launching, piloting, landing/storing, logging out, and reconnecting do not duplicate or strand the ship or player.
 - Invalid movement or collision correction does not cause uncontrolled bouncing, repeated loading, or client/server transform oscillation.
 - Each tested server build, client asset package, and client executable is traceable to exact repository commits.
 
@@ -59,8 +57,8 @@ The first playable slice does not include:
 - POB ships or passengers
 - Atmospheric weapons, PvE, PvP, or GCW airspace
 - Space AI and atmospheric NPC encounters
-- Atmosphere-to-space transitions
+- Atmosphere-to-space transitions through the live `ENTER SPACE` flow above 6000 meters
 - Generalized launch facilities or public player access
 - Polish beyond what is required to test the complete call-to-store lifecycle safely
 
-These features should be reconsidered only after the Corellia slice is repeatable and the building-visibility defect is understood.
+These features should be reconsidered only after the Corellia slice is repeatable and the building-visibility defect is understood. Physical touchdown, persistent grounded ships, and entering or exiting a landed ship are not part of the original live workflow and are not restoration goals.

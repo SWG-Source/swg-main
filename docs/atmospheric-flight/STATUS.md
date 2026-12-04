@@ -4,13 +4,15 @@ Last updated: 2026-12-03 (America/Chicago)
 
 ## Current Phase
 
-**Project initialization and baseline capture.** The goals and status documents have been established. No atmospheric-flight implementation has started, and no component repository has an atmospheric-flight branch yet.
+**First Corellia vertical slice awaiting build validation.** Administrator-only launch and live-style land/store behavior are implemented on project branches in `dsrc` and `serverdata`. No server C++, client asset, or client executable changes have been made.
 
-Next action: verify all component masters immediately before branching, then establish the smallest administrator-only Corellia call/pilot baseline. Begin in open terrain and progress toward Coronet while recording player, ship, observer, and building object lifecycles.
+Next action: compile the new `dsrc` branch and datatable on Kuat, build a server image with the project `serverdata` branch, and run the open-terrain launch/fly/store baseline. Only after that succeeds should testing progress toward Coronet while recording player, ship, observer, and building object lifecycles.
 
 ## Decisions
 
 - Corellia is the first supported planet; Coronet is the required urban stress test.
+- The fidelity target is final shutdown-era live behavior: Game Update 21, hotfixes 21.1 through 21.7, and Game Update 22.
+- Live `Land Ship` and `/landShip` immediately land/store the ship; a persistent physically landed ship is not a restoration goal.
 - Work will start from current masters rather than from an existing atmospheric branch.
 - Existing public work is reference material and will be ported only in small, reviewed units.
 - The first slice is administrator-only and limited to a non-POB, single-seat fighter.
@@ -24,9 +26,9 @@ Next action: verify all component masters immediately before branching, then est
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
 | `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` | Documentation branch created and published |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | Not created | Clean; matches remote `master` |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `6be1df057` | Published; Corellia launch, land/store, `/landShip`, and configuration gates implemented |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | Not created | Clean; matches remote `master` |
-| `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | Not created | Clean; matches remote `master` |
+| `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `d0b6023` | Published; kill switch enabled for administrator testing on Corellia with a 100-meter launch offset |
 | `client-assets` | `D:\Git Repository\client-assets` | `feature/crafting-qa-frog` | `33a83e3afe13e8c81e8acf1f297a2670966ddc58` | Not created | Clean; unrelated branch. Start project work from remote `master` at `6236f1d5335be0e448bf56310acbc756077a144e` after re-verification |
 | `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | Not created | Clean; matches remote `master` |
 
@@ -62,8 +64,15 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 
 ## Established Findings
 
+- Atmospheric flight shipped on live in Game Update 21 on September 15, 2011, not in 2009 or 2010. The final target includes the GU21 hotfix series and GU22 changes made before shutdown.
+- The original final client archives at `E:\SWGSource Client v3.0` are the primary implementation artifact. `hotfix_59_shared_00.tre` contains the original atmospheric command list, including `inviteShip` and `landShip`.
+- Live supported the original ten ground planets. The first implementation allowlist contains only Corellia.
+- Live launch was initiated from the ship control device or toolbar. `Land Ship` and `/landShip` immediately stored the ship rather than creating a persistent grounded state.
+- Above 6000 meters, live exposed the existing `ENTER SPACE` HUD button and a hyperspace-point selection flow.
+- Live terrain impacts caused damage proportional to ship mass and speed. Current source remnants only reflect/correct the transform; the damage rule is not present and must be reconstructed separately.
+- `serverdata` already contains the final atmospheric command allowlist and all ten airspace string keys. `client-assets` contains the `ENTER SPACE` HUD widget, and `client-tools` contains its dormant code hook.
 - The official `dsrc:atmo` and `src:atmo` branches are old prototypes and substantially behind current masters.
-- The old implementation can fly crudely and collide with invisible buildings, but lacks a complete landing, combat, and lifecycle model.
+- The old `dsrc` prototype's immediate pack/store landing behavior agrees with live, but its launch validation and hard-coded placement are incomplete. Its broad server collision patch remains unsuitable for direct reuse.
 - The server terrain collision callback exists but is disabled on current `src/master`.
 - Player ships are client-authoritative; server collision rejection can conflict with normal ship movement.
 - Ground scenes keep occlusion culling enabled while space scenes disable it.
@@ -76,12 +85,14 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 | Test ID | Server image | `client-tools` | `client-assets` | Scenario | Result |
 | --- | --- | --- | --- | --- | --- |
 | Baseline-00 | `swg-swg:all-master-f664-e601-ddbb-final` | `94945103` source baseline | Not recorded | Atmospheric flight disabled/current production behavior | Not run |
+| Corellia-01 | Not built | `94945103` source baseline | `6236f1d5` remote-master baseline | Administrator launches a single-seat non-POB ship over open Corellia, flies, then uses `Land Ship` or `/landShip` | Awaiting Kuat build |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
 ## Risks and Blockers
 
 - Client builds require manual Release compilation and manual EXE installation.
+- This Windows workstation has no Java, Ant, or active Docker engine, and SSH authentication to Kuat is not available to the agent. The first compile and deployment must run on Kuat or through Russ's existing access.
 - Most auxiliary projects in `client-tools` do not compile and are outside the supported build path.
 - Server collision can remain active after the client stops rendering an object, making an observation defect appear to be purely graphical.
 - Broad collision registration or forced chunk collision may reproduce the original pinball behavior.
@@ -99,3 +110,8 @@ Add one row per meaningful server deployment or manually installed client execut
 - Captured Kuat's running image and component revisions.
 - Created and published the `swg-main` branch `feature/atmospheric-flight-corellia`.
 - Added `GOALS.md` and `STATUS.md`.
+- Reconstructed the final live feature specification from GU21 through GU22 and located the original final client patch archives.
+- Corrected the project goal from physical touchdown to the live land/store lifecycle.
+- Created and published `feature/atmospheric-flight-corellia` in `dsrc` and `serverdata`.
+- Added an administrator-only, Corellia-only launch/fly/store slice with a server kill switch, planet allowlist, configurable launch altitude, and `/landShip` command hook.
+- Deferred server collision and client changes until the baseline flight and observation behavior can be measured.
