@@ -4,9 +4,9 @@ Last updated: 2026-12-05 (America/Chicago)
 
 ## Current Phase
 
-**Corellia launch/fly/land, live navigation instruments, and client terrain collision are validated.** Corellia-07 confirmed the locally authoritative ship no longer passes through planetary terrain. Buildings remain a separate collision milestone. An airborne no-coordinate `/waypoint` still uses the contained character's stale launch coordinate, while explicit-coordinate waypoints work correctly.
+**Corellia launch/fly/land, live navigation instruments, and client terrain collision are validated.** Corellia-07 confirmed the locally authoritative ship no longer passes through planetary terrain. Client-tools commit `65c55b6a6` is the Corellia-09 building-collision candidate; it adds exact building and installation object types to the existing client ship/object collision response and awaits a manual Release build and in-game validation. An airborne no-coordinate `/waypoint` still uses the contained character's stale launch coordinate, while explicit-coordinate waypoints work correctly.
 
-Live GU21 terrain impacts damaged ships in proportion to current mass and speed. DSRC commit `6f994f0b7` and serverdata commit `546fb98d4` add the fail-closed `atmosphericFlightCollisionDamageEnabled` configuration seam, explicitly set to `false` for development. Candidate image `swg-swg:atmo-corellia-6f99-c59e-546f` compiled successfully and contains the disabled setting, but has not been deployed. The damage algorithm, building collision, and atmospheric weapons remain deferred.
+Live GU21 terrain impacts damaged ships in proportion to current mass and speed. DSRC commit `6f994f0b7` and serverdata commit `546fb98d4` add the fail-closed `atmosphericFlightCollisionDamageEnabled` configuration seam, explicitly set to `false` for development. Candidate image `swg-swg:atmo-corellia-6f99-c59e-546f` compiled successfully and contains the disabled setting, but has not been deployed. The damage algorithm and atmospheric weapons remain deferred.
 
 ## Decisions
 
@@ -32,7 +32,7 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `546fb98d4` | Published; Corellia administrator testing enabled with 100-meter launch offset and collision damage explicitly disabled |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
 | `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `00f542c6` | Published; loose launch/land strings and client `landShip` command table generated and installed |
-| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `2c1db0db8` | Published; validated navigation changes plus the client-only ground-scene terrain-collision candidate |
+| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `65c55b6a6` | Published; validated navigation and terrain collision plus the client-only building/installation collision candidate |
 
 Update this table whenever a project branch is created, rebased, merged, built, deployed, or tested.
 
@@ -65,6 +65,7 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 
 - Source checkout: `E:\SWG Source Client Source Code\client-tools`
 - Installed source revision: `feature/atmospheric-flight-corellia` at `2c1db0db8`
+- Pending build revision: `feature/atmospheric-flight-corellia` at `65c55b6a6`
 - Supported build: game client, Release mode, compiled manually
 - Installed validated executable: `SwgClient_r.exe`, 29,016,064 bytes, modified 2026-12-05 00:04:31 -06:00, SHA-256 `7553DB02E53B6EBBF446C3AD7A9A13F45611DDE7EE9AB0F29F3D43FE7F44F456`; built from terrain-collision commit `2c1db0db8`
 - Client asset package revision: loose overrides from `client-assets` `00f542c6`; installed 2026-12-04
@@ -114,6 +115,7 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 | Corellia-06 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | `46743ef8b`; installed executable SHA-256 `73123796...05B1` | `00f542c6` loose overrides | Validate live planet map routing, active waypoint guidance beyond 2,048 meters, terrain-relative elevation, and existing Ship Autolevel behavior | Passed. Map and Ctrl+V worked; distant waypoints rendered; elevation tracked terrain; autolevel engaged after ten seconds; NPCs and landing cleanup remained correct |
 | Corellia-07 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | `2c1db0db8`; installed executable SHA-256 `7553DB02...F44F456` | `00f542c6` loose overrides | At low speed over open Corellia, test the existing client terrain response without enabling server correction | Passed; ground collision works |
 | Corellia-08 | Undeployed `swg-swg:atmo-corellia-6f99-c59e-546f` | `2c1db0db8` | `00f542c6` loose overrides | Compile and inspect the default-off atmospheric collision-damage configuration seam | Build passed; setting is present as `false`, accessor compiled, running server unchanged |
+| Corellia-09 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | `65c55b6a6`; manual build pending | `00f542c6` loose overrides | Test client-only collision against a large municipal or portallized building, a smaller exterior building, and an installation while preserving terrain collision and landing | Candidate published; awaiting manual Release build and in-game test |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -122,7 +124,7 @@ Add one row per meaningful server deployment or manually installed client execut
 | ID | Finding | Status |
 | --- | --- | --- |
 | AF-001 | Ship passes through planetary terrain | Resolved and validated in Corellia-07 |
-| AF-002 | Ship passes through Coronet buildings | Confirmed; building collision must be diagnosed separately from terrain contact |
+| AF-002 | Ship passes through Coronet buildings | Candidate fix published at `65c55b6a6`; awaiting Corellia-09 manual client build and test |
 | AF-003 | Ground NPCs appeared to vanish on one low approach | Intermittent; not reproduced at approximately `-167, 41, -5002` or after leaving and returning |
 | AF-004 | Atmospheric `Zone Map` does nothing | Resolved and validated in Corellia-06 |
 | AF-005 | No dependable visual horizon | Vanilla behavior retained; artificial horizon is out of scope, and terrain-relative elevation plus autolevel provide the live instruments |
@@ -201,3 +203,4 @@ Add one row per meaningful server deployment or manually installed client execut
 - Confirmed the original GU21 rule: terrain impacts damage the ship in proportion to current mass and speed.
 - Published DSRC `6f994f0b7` with `atmospheric_flight.isCollisionDamageEnabled()` and serverdata `546fb98d4` with `atmosphericFlightCollisionDamageEnabled=false`. The accessor enables only for the literal value `true`.
 - Built undeployed candidate `swg-swg:atmo-corellia-6f99-c59e-546f` on Kuat. Full Release server/chat compilation, all Java and content stages, and template processing passed; image inspection confirmed the disabled setting and compiled `atmospheric_flight.class`.
+- Published client-tools `65c55b6a6` for Corellia-09. It registers the locally piloted fighter for the exact building, municipal/player/factional building, and factory/generator/harvester/turret/minefield installation object types, reusing the existing swept client ship/object collision response. Generic statics, server collision, portal experiments, and damage remain unchanged.
