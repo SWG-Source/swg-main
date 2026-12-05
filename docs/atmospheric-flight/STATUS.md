@@ -4,9 +4,9 @@ Last updated: 2026-12-04 (America/Chicago)
 
 ## Current Phase
 
-**Corellia launch/fly/land is validated; the live navigation-instrument candidate is published and awaiting a manual Release client build.** Corellia-05 confirmed readable launch and land controls, repeatable land/store behavior, visible Coronet buildings, and visible low-altitude NPCs. It also confirmed that ships pass through terrain and buildings, the atmospheric `Zone Map` action does nothing, long-range planetary waypoint guidance is absent, and the radar reports raw world height rather than elevation above terrain. A transient NPC disappearance was not reproduced after leaving and returning to the same group.
+**Corellia launch/fly/land and the live navigation instruments are validated; a client-only terrain-collision candidate is published for Corellia-07.** Corellia-06 confirmed the planetary map, long-range planetary waypoints, terrain-relative elevation, ten-second Ship Autolevel, NPC visibility, and clean landing/player restoration. The ship still passes through terrain and buildings. An airborne no-coordinate `/waypoint` uses the contained character's stale launch coordinate, while explicit-coordinate waypoints work correctly.
 
-`client-tools` commit `46743ef8b` restores the planetary map route for a ship in a ground scene, permits active planetary waypoints beyond the space radar range, and reports terrain-relative elevation. The existing ten-second Ship Autolevel path remains unchanged and must be validated in game. Next action: manually compile the game client in Release mode from that commit, install the executable, record its identity, and run Corellia-06. Collision and atmospheric weapons remain deferred until navigation is usable.
+`client-tools` commit `2c1db0db8` enables the existing terrain-collision callback only for the locally piloted ship in a ground scene. The server collision callback remains disabled so the first collision test cannot create competing client/server corrections. Next action: preserve the current validated executable, manually compile the game client in Release mode from `2c1db0db8`, install it, and run the low-speed Corellia-07 terrain approaches. Building collision, impact damage, and atmospheric weapons remain deferred.
 
 ## Decisions
 
@@ -26,13 +26,13 @@ Last updated: 2026-12-04 (America/Chicago)
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `d488519` plus this status update | Published; selects the matching `dsrc`, `serverdata`, and `configs` project branches |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `478e26d` plus this status update | Published; selects the matching `dsrc`, `serverdata`, and `configs` project branches |
 | `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `6038fbd27` | Published; Corellia flight slice, repaired launch/land lifecycle, all nine named pilot-squadron choices, and both Space GCW station-token grants on the character frog |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | Not created | Clean; matches remote `master` |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `d0b6023` | Published; kill switch enabled for administrator testing on Corellia with a 100-meter launch offset |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
 | `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `00f542c6` | Published; loose launch/land strings and client `landShip` command table generated and installed |
-| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `46743ef8b` | Published; restores the ground-scene planet map route, long-range planetary waypoint blips, and terrain-relative radar elevation |
+| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `2c1db0db8` | Published; validated navigation changes plus the client-only ground-scene terrain-collision candidate |
 
 Update this table whenever a project branch is created, rebased, merged, built, deployed, or tested.
 
@@ -63,14 +63,14 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 ### Client Build
 
 - Source checkout: `E:\SWG Source Client Source Code\client-tools`
-- Source candidate: `feature/atmospheric-flight-corellia` at `46743ef8b`; published and awaiting manual Release compilation
+- Source candidate: `feature/atmospheric-flight-corellia` at `2c1db0db8`; published and awaiting manual Release compilation
 - Supported build: game client, Release mode, compiled manually
-- Installed executable revision: unchanged; no executable rebuild required for Corellia-05
+- Installed validated executable: `SwgClient_r.exe`, 29,016,064 bytes, modified 2026-12-04 23:09:14 -06:00, SHA-256 `731237967B9DCE9E5A697C7E29A6DC33993AA624B511702771ADE7CE26FF05B1`; built from navigation commit `46743ef8b`
 - Client asset package revision: loose overrides from `client-assets` `00f542c6`; installed 2026-12-04
 - Installed loose assets:
   - `string/en/space/space_interaction.stf` SHA-256 `87FC5C6015FB970264E719D46ADC5D7FFA0DB4AE697EE98E458DDE95CF1382F7`
   - `datatables/command/command_table_ground.iff` SHA-256 `BF092E021D9C21C1EA5B608494FFABA09FCA8D44C21C6DD1B645609193AC9354`
-- Current installed-client result: launch, flight, and land/store pass; Coronet buildings and low-altitude NPCs render, but collision and live planetary navigation instruments are absent
+- Current installed-client result: launch, flight, map, long-range waypoint guidance, terrain-relative elevation, autolevel, NPC visibility/interactions, and land/store pass; terrain and building collision remain absent
 
 Every manual client build must record its `client-tools` commit, `client-assets` commit, build date, installed executable identity, and corresponding server image before testing.
 
@@ -88,8 +88,8 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 - The server terrain collision callback exists but is disabled on current `src/master`.
 - Player ships are client-authoritative; server collision rejection can conflict with normal ship movement.
 - Ground scenes keep occlusion culling enabled while space scenes disable it.
-- Ground buildout clipping uses the player's world position, and atmospheric flight may expose incorrect player/ship observation or position tracking.
-- The leading visibility hypothesis is that world observation remains associated with the contained player or launch location instead of following the piloted ship. Render/portal culling, buildout clipping, and the ground far plane remain secondary hypotheses.
+- Ground observation checks every object controlled by the client. Piloting adds the ship to that collection, so trigger-volume observation follows the atmospheric ship; this agrees with the observed NPC persistence and Coronet enter/leave messages.
+- A contained pilot's coordinate APIs are not interchangeable: the no-coordinate waypoint path preserves the character's launch coordinate even though ship observation and movement advance normally.
 - Current `serverdata` contains `datatables/command/command_table_atmospheric_flight.iff`.
 - `serverdata/misc/override.cfg` is not loaded automatically; the Linux `configs` branch must include it from `servercommon.cfg` for its kill switch, planet allowlist, and launch altitude to reach Java `getConfigSetting()` calls.
 - The installed `swgsource_3.0.tre` lacks `launch_ship` and `land_ship` in `space_interaction.stf`, and its ground command table lacks `landShip`; loose client overrides are sufficient and do not require an executable rebuild.
@@ -109,7 +109,8 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 | Corellia-03 | `swg-swg:atmo-corellia-a4d5-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Character frog grants station tokens, then an administrator attempts to launch a packed Vaksai on Corellia | Tokens and startup passed; launch radial absent because the serverdata override was not loaded |
 | Corellia-04 | `swg-swg:atmo-corellia-a4d5-c59e-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Administrator launches the same correctly owned and packed Vaksai after wiring the runtime override, then flies and uses `Land Ship` | Launch succeeded and database position confirmed Y=128, but the client showed raw `space/space_interaction:[launch_ship]`, no land radial, rejected `/landShip`, and rendered no distinguishable terrain/buildings |
 | Corellia-05 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | Existing installed executable; unchanged | `00f542c6` loose overrides | Retest the same Vaksai with ground-first unpack, robust active-ship landing, readable radials, and client-recognized `/landShip` | Launch/fly/land-store passed. Coronet buildings and low-altitude NPCs rendered. Terrain/building collision, planet map routing, long-range waypoint guidance, and terrain-relative elevation failed |
-| Corellia-06 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | `46743ef8b` source candidate; executable pending | `00f542c6` loose overrides | Validate live planet map routing, active waypoint guidance beyond 2,048 meters, terrain-relative elevation, and existing Ship Autolevel behavior | Source changes published; awaiting manual Release build and installation |
+| Corellia-06 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | `46743ef8b`; installed executable SHA-256 `73123796...05B1` | `00f542c6` loose overrides | Validate live planet map routing, active waypoint guidance beyond 2,048 meters, terrain-relative elevation, and existing Ship Autolevel behavior | Passed. Map and Ctrl+V worked; distant waypoints rendered; elevation tracked terrain; autolevel engaged after ten seconds; NPCs and landing cleanup remained correct |
+| Corellia-07 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | `2c1db0db8` source candidate; executable pending | `00f542c6` loose overrides | At low speed over open Corellia, test the existing client terrain response without enabling server correction | Published; awaiting manual Release build and installation |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -117,16 +118,17 @@ Add one row per meaningful server deployment or manually installed client execut
 
 | ID | Finding | Status |
 | --- | --- | --- |
-| AF-001 | Ship passes through planetary terrain | Confirmed; collision milestone deferred until after Corellia-06 |
+| AF-001 | Ship passes through planetary terrain | Confirmed; client-only collision candidate included in `2c1db0db8` |
 | AF-002 | Ship passes through Coronet buildings | Confirmed; building collision must be diagnosed separately from terrain contact |
 | AF-003 | Ground NPCs appeared to vanish on one low approach | Intermittent; not reproduced at approximately `-167, 41, -5002` or after leaving and returning |
-| AF-004 | Atmospheric `Zone Map` does nothing | Confirmed; client fix included in `46743ef8b` |
-| AF-005 | No dependable visual horizon | Confirm live fog/view-distance behavior and validate existing Ship Autolevel before considering any change |
-| AF-006 | Radar height is raw world Y rather than elevation above terrain | Confirmed; Hotfix 21.6 behavior included in `46743ef8b` |
+| AF-004 | Atmospheric `Zone Map` does nothing | Resolved and validated in Corellia-06 |
+| AF-005 | No dependable visual horizon | Vanilla behavior retained; artificial horizon is out of scope, and terrain-relative elevation plus autolevel provide the live instruments |
+| AF-006 | Radar height is raw world Y rather than elevation above terrain | Resolved and validated in Corellia-06; negative values correctly identify flight below terrain |
 | AF-007 | Coronet building disappearance distance is unknown | Measurement pending after navigation is restored |
-| AF-008 | No usable long-range planetary waypoint guidance | Confirmed; atmospheric waypoint blip behavior included in `46743ef8b` |
-| AF-009 | Persistent roll makes low-altitude flight difficult | Existing ten-second Ship Autolevel option requires in-game validation |
+| AF-008 | No usable long-range planetary waypoint guidance | Resolved and validated in Corellia-06 beyond 3,300 meters |
+| AF-009 | Persistent roll makes low-altitude flight difficult | Existing ten-second Ship Autolevel validated in Corellia-06 |
 | AF-010 | Atmospheric ships cannot engage ground targets | Expected in the first slice; air-to-ground combat remains deferred |
+| AF-011 | Airborne `/waypoint name` uses the contained character's stale launch coordinate | Confirmed; explicit two- and three-coordinate waypoint forms work, and the defect does not indicate stale ship observation |
 
 ## Risks and Blockers
 
@@ -186,3 +188,7 @@ Add one row per meaningful server deployment or manually installed client execut
 - Confirmed the atmospheric `Zone Map` entry did nothing, active planetary navigation markers were unusable, the radar height remained raw world Y, and persistent roll made low-altitude testing difficult. Logged AF-001 through AF-010 in the gameplay findings table.
 - Created and published `client-tools:feature/atmospheric-flight-corellia` at `46743ef8b`. The change routes both map actions to the planetary map for a contained pilot in a ground scene, keeps active planetary waypoints visible beyond the space-radar range, and displays elevation above loaded terrain. Normal space map and radar behavior are unchanged.
 - Verified the existing Ship Autolevel preference and ten-second neutral-control roll-level path are present; no speculative artificial horizon or control changes were added. Corellia-06 now awaits Russ's manual Release client build and installation.
+- Built and installed the `46743ef8b` Release client, recorded its executable identity, and ran Corellia-06. Planet map routing, Ctrl+V, long-range waypoint blips, terrain-relative elevation, and Ship Autolevel passed.
+- Confirmed the character remains contained in the piloted ship, landing restores normal player state, nearby NPCs remain observable and interactive, and Coronet region messages follow flight. Source inspection confirmed ground observation tracks the added controlled ship rather than remaining at launch.
+- Logged AF-011 after `/waypoint Test` created an airborne waypoint at the stale launch coordinate. Explicit `/waypoint x z name` and `/waypoint x y z name` forms correctly created markers at the ship.
+- Published `client-tools` commit `2c1db0db8` for Corellia-07. It enables the existing client terrain-collision callback for the locally piloted ship only in a ground scene; server correction, collision damage, and building collision remain unchanged.
