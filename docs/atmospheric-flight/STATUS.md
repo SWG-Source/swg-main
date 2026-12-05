@@ -4,9 +4,9 @@ Last updated: 2026-12-05 (America/Chicago)
 
 ## Current Phase
 
-**Corellia launch/fly/land, live navigation instruments, terrain collision, ordinary-building collision, and Tatooine player-structure observation are validated.** Tatooine-02 confirmed that the player house and wearables factory remain visible while hovering and rotating. Both structures still allowed the ship to pass through even though ship weapons struck their geometry and played impact effects. Client commit `59156b1a3` keeps the existing root-extent collision first, then uses the proven full appearance and child-object geometry as an atmospheric-only fallback for building and installation categories. Its Release executable is built but not installed. Minor clipping against ordinary buildings remains accepted. An airborne no-coordinate `/waypoint` still uses the contained character's stale launch coordinate, while explicit-coordinate waypoints work correctly.
+**Corellia launch/fly/land, live navigation instruments, terrain collision, and ordinary-building collision are validated.** The Tatooine-03 client build from `59156b1a3` is installed. It collided with the tested civic structures while retaining acceptable partial clipping on decorative geometry, but the nearby player house, wearables factory, and other player structures disappeared after roughly ten seconds and did not recreate on close approach; landing restored them. This reopens player-structure observation as the immediate blocker and leaves player-house/factory movement collision unverified. An airborne no-coordinate `/waypoint` still uses the contained character's stale launch coordinate, while explicit-coordinate waypoints work correctly.
 
-Live GU21 terrain impacts damaged ships in proportion to current mass and speed. DSRC commit `6f994f0b7` and serverdata commit `fbb8edbce` retain the fail-closed `atmosphericFlightCollisionDamageEnabled` configuration seam, explicitly set to `false` for development. Deployed image `swg-swg:atmo-observation-b2a7-6f99-c59e-fbb8` enables Corellia and Tatooine while leaving damage disabled. The damage algorithm and air-to-ground targeting/damage remain deferred; client weapon projectiles already strike ground structures and play impact effects.
+Live GU21 terrain impacts damaged ships in proportion to current mass and speed. DSRC commit `6f994f0b7` retains the fail-closed `atmosphericFlightCollisionDamageEnabled` configuration seam, explicitly set to `false` for development. Diagnostic image `swg-swg:atmo-observer-log-e773` preserves the same binaries and Corellia/Tatooine settings while temporarily enabling `logObservers=true` to capture the Tatooine observation failure. The damage algorithm and air-to-ground targeting/damage remain deferred; client weapon projectiles already strike ground structures and play impact effects.
 
 ## Decisions
 
@@ -29,10 +29,10 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 | `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `315be603` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
 | `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `6f994f0b7` | Published; Corellia flight lifecycle, frog support, and fail-closed collision-damage configuration accessor |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `b2a7fd978` | Published; client-controlled player ships participate in normal ground trigger-volume observation, with observer-gated enter/exit diagnostics |
-| `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `fbb8edbce` | Published; Corellia and Tatooine administrator testing enabled with 100-meter launch offset and collision damage explicitly disabled |
+| `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `e7736304f` | Published; Corellia and Tatooine testing enabled, collision damage disabled, and temporary observer diagnostics enabled |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
 | `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `00f542c6` | Published; loose launch/land strings and client `landShip` command table generated and installed |
-| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `59156b1a3` | Published; full appearance/child-geometry fallback built for atmospheric building and installation collision, awaiting installation and testing |
+| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `59156b1a3` | Published and installed; civic collision passed, but the player-structure observation regression prevented reliable house/factory collision validation |
 
 Update this table whenever a project branch is created, rebased, merged, built, deployed, or tested.
 
@@ -48,32 +48,32 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-observation-b2a7-6f99-c59e-fbb8`
-- Image ID: `sha256:04a28472a4a9f4e07b68b64f6eef94d12fb973f806458c6a13978e171e0ce996`
-- Running container ID: `c30826fe496be7c9032e43e2f42d833d9cd1a7a5f0a0e11e844b71a8288dc0dc`
-- Deployed: 2026-12-05 02:10 America/Chicago
-- Rollback images retained: `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
+- Running image: `swg-swg:atmo-observer-log-e773`
+- Image ID: `sha256:5a829e2a494cef3729dccd07c831eb161c131d2b4c8b5324b5c9a7b8b5ddebc3`
+- Running container ID: `9689c96bd732442345a4870622fff1cfb874ba3d80c5283de2f1920745009529`
+- Deployed: 2026-12-05 14:28 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-observer-log-20261205`, image ID `sha256:04a28472a4a9f4e07b68b64f6eef94d12fb973f806458c6a13978e171e0ce996`
+- Older rollback images retained: `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
   - `swg-main`: `315be6032b0d3f6fe7fb95816a347f615a0bb9c4`
   - `dsrc`: `6f994f0b7ef0886d739f417eacdfc0d4bebc384c`
   - `configs`: `c59e9c00fc57c8942ddb4a74f92d16f81ff131a1`
   - `src`: `b2a7fd9780b442e8f6a41dc5213693a1ded42414`
-  - `serverdata`: `fbb8edbce06995fb31bbd652f67c22ddd3acae73`
-- Startup validation: Oracle remained healthy; database schema was already current at version 272; planetary processes joined; the cluster reported ready for players; the SWG container remained running with zero restarts and no fatal startup errors.
+  - `serverdata`: `e7736304f7cc5ec92fcc1ea05ba468907a9a2587`
+- Startup validation: the cluster reported ready for players; SWG and Oracle remained running with zero restarts, and Oracle remained healthy. The diagnostic layer changed configuration only; the server binary is identical to the prior image.
 - Superseded undeployed candidate: `swg-swg:atmo-corellia-6f99-c59e-546f`, image ID `sha256:67cd643efe4b359d7003bccbd0fd5e3cc382e9f1525bdb782e9513ce1c2cfa42`.
 
 ### Client Build
 
 - Source checkout: `E:\SWG Source Client Source Code\client-tools`
-- Installed source revision: `feature/atmospheric-flight-corellia` at `65c55b6a6`
+- Installed source revision: `feature/atmospheric-flight-corellia` at `59156b1a3`
 - Supported build: rebuild `clientGame` and then `SwgClient`, Release/Win32 only
-- Installed validated executable: `SwgClient_r.exe`, 29,016,576 bytes, modified 2026-12-05 00:50:05 -06:00, SHA-256 `2FC5B6D745E660A447E56031AD2C1C29A3F3AB9505DC44762B09C9FA2EC64A3F`; built from building-collision commit `65c55b6a6`
-- Built, not installed candidate: `SwgClient_r.exe`, 29,017,088 bytes, modified 2026-12-05 13:07:39 -06:00, SHA-256 `6C3EF9752977F558C2ABAD3A197BE01408C8C10FE1CE453639C03160576718F3`; built from structure-collision commit `59156b1a3`
+- Installed executable: `SwgClient_r.exe`, 29,017,088 bytes, modified 2026-12-05 13:07:39 -06:00, SHA-256 `6C3EF9752977F558C2ABAD3A197BE01408C8C10FE1CE453639C03160576718F3`; built from structure-collision commit `59156b1a3`
 - Client asset package revision: loose overrides from `client-assets` `00f542c6`; installed 2026-12-04
 - Installed loose assets:
   - `string/en/space/space_interaction.stf` SHA-256 `87FC5C6015FB970264E719D46ADC5D7FFA0DB4AE697EE98E458DDE95CF1382F7`
   - `datatables/command/command_table_ground.iff` SHA-256 `BF092E021D9C21C1EA5B608494FFABA09FCA8D44C21C6DD1B645609193AC9354`
-- Current installed-client result: launch, flight, map, long-range waypoint guidance, terrain-relative elevation, autolevel, NPC and player-structure visibility, terrain collision, municipal/ordinary building collision, weapon impact effects on player structures, and land/store pass; player-house and factory movement collision fail on the installed `65c55b6a6` executable
+- Current installed-client result: launch, flight, map, long-range waypoint guidance, terrain-relative elevation, autolevel, terrain collision, municipal/ordinary/civic collision, weapon impact effects, and land/store pass. Tatooine player structures expire after roughly ten seconds and return only after landing, preventing reliable player-house/factory collision validation.
 
 Every client build must record its `client-tools` commit, `client-assets` commit, build date, executable identity, installation state, and corresponding server image before testing.
 
@@ -120,7 +120,8 @@ Every client build must record its `client-tools` commit, `client-assets` commit
 | Corellia-09 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | `65c55b6a6`; installed executable SHA-256 `2FC5B6D7...EC64A3F` | `00f542c6` loose overrides | Test client-only collision against a large municipal or portallized building and several ordinary buildings while preserving terrain collision | Passed; Pilots Guild Hall and several other buildings collided, terrain still worked, and occasional minor partial clipping was accepted |
 | Tatooine-01 | `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8` | `65c55b6a6`; installed executable SHA-256 `2FC5B6D7...EC64A3F` | `00f542c6` loose overrides | Enable Tatooine and test a player house, wearables factory installation, terrain collision, launch, and land/store | Launch/land worked; the house and factory disappeared after the cache delay while airborne and collision could not be validated reliably (AF-013) |
 | Tatooine-02 | `swg-swg:atmo-observation-b2a7-6f99-c59e-fbb8` | `65c55b6a6`; installed executable SHA-256 `2FC5B6D7...EC64A3F` | `00f542c6` loose overrides | Hover over the player house and wearables factory for 45–60 seconds, rotate without thrust, then test collision and weapon impacts | Observation passed: both structures remained visible. Movement collision failed against both; weapon fire struck them and played sound/visual effects |
-| Tatooine-03 | `swg-swg:atmo-observation-b2a7-6f99-c59e-fbb8` | `59156b1a3`; built candidate SHA-256 `6C3EF975...76718F3` | `00f542c6` loose overrides | Test appearance/child-geometry fallback against the player house, clothing factory, representative civic buildings, and a building-class garden; regress ordinary buildings and terrain | `clientGame` and `SwgClient_r.exe` Release builds passed; executable awaits installation and in-game test |
+| Tatooine-03 | `swg-swg:atmo-observation-b2a7-6f99-c59e-fbb8` | `59156b1a3`; installed executable SHA-256 `6C3EF975...76718F3` | `00f542c6` loose overrides | Test appearance/child-geometry fallback against the player house, clothing factory, representative civic buildings, and a building-class garden; regress ordinary buildings and terrain | Civic structures collided; decorative geometry could partly clip. The house, factory, and other player structures disappeared after roughly ten seconds, did not return on close approach, and returned after landing, so their collision remains unverified |
+| Tatooine-04 | `swg-swg:atmo-observer-log-e773` | `59156b1a3`; installed executable SHA-256 `6C3EF975...76718F3` | `00f542c6` loose overrides | Hold position above visible player structures until they expire, then land, while temporary observer logging captures ship trigger-volume and ObserveTracker activity | Ready for one short in-game capture |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -140,8 +141,8 @@ Add one row per meaningful server deployment or manually installed client execut
 | AF-010 | Atmospheric ships cannot engage ground targets | Expected in the first slice; air-to-ground combat remains deferred |
 | AF-011 | Airborne `/waypoint name` uses the contained character's stale launch coordinate | Confirmed; explicit two- and three-coordinate waypoint forms work, and the defect does not indicate stale ship observation |
 | AF-012 | Atmospheric `Launch Ship` briefly appeared once after landing at Mos Eisley while Tatooine was disabled | Transient and not reproduced after leaving and returning to the bay; launch revalidates the planet server-side, so treat as a possible stale radial until reproduced |
-| AF-013 | Tatooine player house and wearables factory disappear together after a delay while hovering or rotating, and return only after landing | Resolved and validated in Tatooine-02 |
-| AF-014 | Ship passes through a visible player house and wearables factory even though weapon fire strikes both and plays impact effects | Full appearance/child-geometry client fallback built in `59156b1a3`; awaiting Tatooine-03 installation and validation |
+| AF-013 | Tatooine player structures disappear together after a delay while hovering or rotating, do not recreate on close approach, and return only after landing | Reopened by Tatooine-03; temporary global observer diagnostics deployed for Tatooine-04 |
+| AF-014 | Ship passes through a visible player house and wearables factory even though weapon fire strikes both and plays impact effects | Full appearance/child-geometry fallback installed; civic collision passed, but AF-013 prevents reliable house/factory validation |
 
 ## Risks and Blockers
 
@@ -151,6 +152,7 @@ Add one row per meaningful server deployment or manually installed client execut
 - Server collision can remain active after the client stops rendering an object, making an observation defect appear to be purely graphical.
 - Broad collision registration or forced chunk collision may reproduce the original pinball behavior.
 - Forced object recreation may mask the root observation problem and should be used only as an instrumented experiment.
+- Global `logObservers` output is intentionally temporary and verbose; keep Tatooine-04 short, collect its evidence, then restore the prior image.
 
 ## Activity Log
 
@@ -226,3 +228,6 @@ Add one row per meaningful server deployment or manually installed client execut
 - Traced the collision split to two client paths: swept ship movement intersects the target's root `CollisionProperty` extent, while ship projectiles call `ClientWorld::collide()` against full appearance and child-object geometry.
 - Published client-tools `59156b1a3`. Registered building and installation categories keep the original root-extent response first; when it misses in a ground scene, the locally piloted fighter now tests the same full appearance and child geometry used by ship projectiles. Normal space collision and unrelated tangible objects are unchanged.
 - Rebuilt the complete `clientGame` Release library successfully with the modified collision source, then rebuilt and linked `SwgClient_r.exe` successfully. The resulting 29,017,088-byte candidate has SHA-256 `6C3EF9752977F558C2ABAD3A197BE01408C8C10FE1CE453639C03160576718F3` and awaits manual installation for Tatooine-03.
+- Installed the `59156b1a3` executable and ran Tatooine-03. Tested civic structures collided and decorative geometry partly clipped as expected, but the house, factory, and other player structures disappeared after roughly ten seconds, did not return on close approach, and returned only after landing. AF-013 was reopened and player-structure collision remains unverified.
+- Published serverdata `e7736304f` with temporary `logObservers=true`. Built the configuration-only diagnostic image `swg-swg:atmo-observer-log-e773` over the exact prior binaries, gracefully saved and stopped only SWG, and backed up the chat database and shutdown log under `/opt/swg/backups/atmo-observer-log-20261205-142642`.
+- Deployed the diagnostic image with ports and persistent mounts unchanged. The cluster reached ready with zero SWG restarts; Oracle remained healthy with zero restarts. The exact prior image is tagged `swg-swg:rollback-pre-observer-log-20261205` for restoration after the short Tatooine-04 capture.
