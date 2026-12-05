@@ -45,6 +45,7 @@ Atmospheric flight must have a server-side kill switch. Planet support and tunin
 | `dsrc` | Java gameplay scripts, commands, radial menus, ship lifecycle, AI/content logic, and source datatables |
 | `src` | Server C++, movement and collision, observation, script bindings, and engine configuration |
 | `serverdata` | Server-specific runtime data and deployable server files |
+| `configs` | Server process configuration and inclusion of serverdata runtime overrides |
 | `client-assets` | Client-facing datatables, strings, appearances, and packaged resources |
 | `client-tools` | Game client C++, rendering, cameras, streaming, HUD, and supporting tools |
 | `swg-main` | Cross-repository documentation, coordination, and tested component revision tracking |
