@@ -4,7 +4,7 @@ Last updated: 2026-12-05 (America/Chicago)
 
 ## Current Phase
 
-**Corellia launch/fly/land, live navigation instruments, terrain collision, and ordinary-building collision are validated. Tatooine player-structure visibility, return-flight recreation, and collision now pass.** Tatooine-07 confirmed structure behavior but failed airborne disconnect recovery: after Escape-menu Logout and a 15-second character-selection wait, reconnecting returned the character to the active ship. DSRC `1ca7a278e` now lands and stores an owned, piloted atmospheric ship during `OnImmediateLogout`; the Tatooine-08 server image is deployed and awaits in-game validation.
+**The administrator-only Corellia/Tatooine flight slice now passes launch, flight, navigation, terrain and structure collision, visibility, landing/store, relaunch, and disconnect recovery.** Tatooine-08 confirmed that Escape-menu Logout stores the active atmospheric ship and reconnects the character on the ground without destabilizing the server. AF-016 is resolved. DSRC `c65802b56` uses the active atmospheric ship's world location for current-position waypoints; the Tatooine-09 server image is deployed and awaits in-game validation.
 
 Client `68844a58c` is installed. It keeps the ground-scene piloted ship and cockpit camera in the world cell, streams buildouts around the ship rather than the contained character's stale launch coordinate, and performs a polygon-accurate structure sweep when the normal root-extent broad phase reports no hit. Server commit `345a39bf` gives ships the same entered-trigger-volume lifecycle used by creatures, allowing normal removal cleanup and observation replay. Image `swg-swg:atmo-immediate-logout-1ca7-345a-b769` is deployed with the immediate-logout land/store handler. An airborne no-coordinate `/waypoint` still uses the contained character's stale launch coordinate, while explicit-coordinate waypoints work correctly.
 
@@ -28,8 +28,8 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `108d299` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `1ca7a278e` | Published; flight lifecycle, frog support, fail-closed damage switch, and immediate-disconnect atmospheric ship storage |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `4cc656d` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `c65802b56` | Published; flight lifecycle, frog support, fail-closed damage switch, disconnect storage, and atmospheric current-position waypoints |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `345a39bf4` | Published; ground player ships participate in observation, seed initial membership, and track entered trigger volumes for cleanup and replay |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `b769f1270` | Published; Corellia and Tatooine testing enabled, collision damage disabled, and temporary observer diagnostics removed |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
@@ -50,16 +50,16 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-immediate-logout-1ca7-345a-b769`
-- Image ID: `sha256:3a23e4913db59784b06310e59fae96c68ceb61c13d46f716fd8e65a09e5c41f5`
-- Running container ID: `da8f91cdd0921025587f53ac40db1e9ee59080089ea11111eb596a60060eea5d`
-- Deployed: 2026-12-05 16:54 America/Chicago
-- Immediate rollback: `swg-swg:rollback-pre-immediate-logout-20261205-165221`, image ID `sha256:3cc0fd7a990cd2e0449da5dab2d6fae197ad332a8811b95979bd147518dfe1ba`
-- Deployment backup: `/opt/swg/backups/atmo-immediate-logout-20261205-165221`; SQLite integrity and all recorded checksums passed, and the saved shutdown completed in 54 seconds.
+- Running image: `swg-swg:atmo-waypoint-c658-345a-b769`
+- Image ID: `sha256:f8de32278641a40698f3e9c27244588eba06678a7b0f375d238293e98a3b5787`
+- Running container ID: `81c65697737cac1eb5b9b6c84b101e23b19f9dc7260a14c9f7d41c9c4f33e4c5`
+- Deployed: 2026-12-05 17:21 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-waypoint-20261205-172044`, image ID `sha256:3a23e4913db59784b06310e59fae96c68ceb61c13d46f716fd8e65a09e5c41f5`
+- Deployment backup: `/opt/swg/backups/atmo-waypoint-20261205-172044`; SQLite integrity and all recorded checksums passed, and the saved shutdown completed in 43 seconds.
 - Older rollback images retained: `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
   - `swg-main`: `3fd8d37dc1f768e6127f6e037caf7dc0634feff0`
-  - `dsrc`: `1ca7a278ecf8a99f5a3c80aa9492c0d60b448fb9`
+  - `dsrc`: `c65802b5639deb099cea4650d9e7cfc6b0faabfa`
   - `configs`: `c59e9c00fc57c8942ddb4a74f92d16f81ff131a1`
   - `src`: `345a39bf48636153f62ef89e411c5ef63387d196`
   - `serverdata`: `b769f12701251d9baf05abd851b60be3121b0246`
@@ -76,7 +76,7 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 - Installed loose assets:
   - `string/en/space/space_interaction.stf` SHA-256 `87FC5C6015FB970264E719D46ADC5D7FFA0DB4AE697EE98E458DDE95CF1382F7`
   - `datatables/command/command_table_ground.iff` SHA-256 `BF092E021D9C21C1EA5B608494FFABA09FCA8D44C21C6DD1B645609193AC9354`
-- Current installed-client result: launch, flight, map, long-range waypoint guidance, terrain-relative elevation, autolevel, terrain collision, municipal/ordinary/civic/player-structure collision, weapon impact effects, player-structure visibility and recreation, and land/store pass. The installed client is retained for the Tatooine-08 menu-Logout/reconnect validation; no client rebuild is required.
+- Current installed-client result: launch, flight, map, long-range waypoint guidance, terrain-relative elevation, autolevel, terrain collision, municipal/ordinary/civic/player-structure collision, weapon impact effects, player-structure visibility and recreation, land/store, and disconnect recovery pass. No client rebuild is required for the AF-011 waypoint correction.
 
 Every client build must record its `client-tools` commit, `client-assets` commit, build date, executable identity, installation state, and corresponding server image before testing.
 
@@ -129,7 +129,8 @@ Every client build must record its `client-tools` commit, `client-assets` commit
 | Tatooine-05 | `swg-swg:atmo-observation-seed-df312-b769` | `59156b1a3`; installed executable SHA-256 `6C3EF975...76718F3` | `00f542c6` loose overrides | Launch above visible player structures, pitch down without translating, wait at least 30 seconds, then verify visibility, relaunch, and test house/factory collision | Stationary visibility passed for two minutes; large-house collision failed, then building appearances vanished while signs and the shuttle remained |
 | Tatooine-06 | `swg-swg:atmo-observation-seed-df312-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Validate stationary visibility, direct house/factory collision, world-cell portal containment, ship-centered streaming, civic and terrain regression, then land/relaunch | Failed: player structures vanished; installed client hash matched the candidate, and stale server trigger membership prevented relaunch observations |
 | Tatooine-07 | `swg-swg:atmo-trigger-lifecycle-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Launch, wait two minutes, land/relaunch, repeat after reconnect, then test direct house/factory collision and out-and-back visibility | Structure visibility, collision, and relaunch passed. Airborne Escape-menu Logout failed: reconnecting after a 15-second wait returned the character to the active ship |
-| Tatooine-08 | `swg-swg:atmo-immediate-logout-1ca7-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Validate `OnImmediateLogout` land/store, reconnect containment, absence of duplicate ships, relaunch, and structure regression | Build and deployment passed; awaiting in-game validation |
+| Tatooine-08 | `swg-swg:atmo-immediate-logout-1ca7-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Validate `OnImmediateLogout` land/store, reconnect containment, absence of duplicate ships, relaunch, and structure regression | Passed: airborne Escape-menu Logout stored the ship and reconnect returned the character to the ground; server remained stable |
+| Tatooine-09 | `swg-swg:atmo-waypoint-c658-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Fly away from launch, create name-only current-position waypoints at two locations, regress explicit coordinates and ground waypoints, then land and reconnect | Build and deployment passed; awaiting in-game validation |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -147,12 +148,12 @@ Add one row per meaningful server deployment or manually installed client execut
 | AF-008 | No usable long-range planetary waypoint guidance | Resolved and validated in Corellia-06 beyond 3,300 meters |
 | AF-009 | Persistent roll makes low-altitude flight difficult | Existing ten-second Ship Autolevel validated in Corellia-06 |
 | AF-010 | Atmospheric ships cannot engage ground targets | Expected in the first slice; air-to-ground combat remains deferred |
-| AF-011 | Airborne `/waypoint name` uses the contained character's stale launch coordinate | Confirmed; explicit two- and three-coordinate waypoint forms work, and the defect does not indicate stale ship observation |
+| AF-011 | Airborne `/waypoint name` uses the contained character's stale launch coordinate | DSRC `c65802b56` substitutes the active atmospheric ship's world location only for current-position waypoint fallbacks; deployed for Tatooine-09 and awaiting in-game validation |
 | AF-012 | Atmospheric `Launch Ship` briefly appeared once after landing at Mos Eisley while Tatooine was disabled | Transient and not reproduced after leaving and returning to the bay; launch revalidates the planet server-side, so treat as a possible stale radial until reproduced |
 | AF-013 | Tatooine player structures disappear together after a delay while hovering or rotating, do not recreate on close approach, and return only after landing | Resolved; stationary visibility passed in Tatooine-05 and the complete relaunch/out-and-back lifecycle passed in Tatooine-07 |
 | AF-014 | Ship passes through a visible player house and wearables factory even though weapon fire strikes both and plays impact effects | Resolved and validated in Tatooine-07 with client `68844a58c`; minor partial clipping is accepted |
 | AF-015 | After landing and relaunching, building appearances vanish while independent signs and the shuttle remain | Resolved and validated in Tatooine-07 by server trigger-lifecycle commit `345a39bf`; distant structures recreate normally on approach |
-| AF-016 | Escape-menu Logout while airborne leaves the character in the active ship after reconnect | Reproduced in Tatooine-07; fix deployed for Tatooine-08 and awaiting in-game validation |
+| AF-016 | Escape-menu Logout while airborne leaves the character in the active ship after reconnect | Resolved and validated in Tatooine-08 by DSRC `1ca7a278e` |
 
 ## Risks and Blockers
 
@@ -264,3 +265,8 @@ Add one row per meaningful server deployment or manually installed client execut
 - Built `swg-swg:atmo-immediate-logout-1ca7-345a-b769` on Kuat. Release server/chat, all 5,697 Java sources, datatables, MIFs, TPFs, templates, and CRC processing passed; the generated object-template and quest CRC catalogs match the prior image byte-for-byte.
 - Preserved the prior image as `swg-swg:rollback-pre-immediate-logout-20261205-165221` and backed up the integrity-checked chat database and shutdown log under `/opt/swg/backups/atmo-immediate-logout-20261205-165221` with verified checksums.
 - Gracefully saved and stopped only SWG in 54 seconds, then deployed the immediate-logout candidate. Schema 272 remained current, the cluster reached ready with zero SWG restarts, Oracle remained healthy, both persistent mounts and all ports were unchanged, and the focused startup-error scan was empty.
+- Ran Tatooine-08. Airborne Escape-menu Logout stored the active ship and reconnect returned the character to the ground; the running server remained stable with zero restarts and no focused-log errors, resolving AF-016.
+- Published DSRC `c65802b56`. Both current-position waypoint fallbacks now use the active atmospheric ship's world location when present and retain the player's normal world location otherwise; explicit-coordinate and valid-target waypoint paths are unchanged.
+- Built `swg-swg:atmo-waypoint-c658-345a-b769` on Kuat. Release server/chat, all 5,697 Java sources, datatables, MIFs, TPFs, templates, and CRC processing passed; image inspection confirmed the compiled waypoint helper and exact component revisions, and both generated CRC catalogs match the prior image byte-for-byte.
+- Preserved the prior image as `swg-swg:rollback-pre-waypoint-20261205-172044` and backed up the integrity-checked chat database and shutdown log under `/opt/swg/backups/atmo-waypoint-20261205-172044` with verified checksums.
+- Gracefully saved and stopped only SWG in 43 seconds, then deployed the waypoint candidate. Schema 272 remained current, the cluster reached ready with zero SWG restarts, Oracle remained healthy, all 12 port bindings and both persistent mounts were unchanged, and the focused startup-error scan was empty.
