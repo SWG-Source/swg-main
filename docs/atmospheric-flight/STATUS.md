@@ -26,8 +26,8 @@ Next action: run the open-terrain launch/fly/store baseline on Corellia with the
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `74d9518` plus this status update | Published; selects the matching `dsrc` and `serverdata` project branches |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `eac4ef93c` | Published; Corellia flight slice plus all nine named pilot-squadron choices on the character frog |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `cf11780` plus this status update | Published; selects the matching `dsrc` and `serverdata` project branches |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `a4d556fc5` | Published; Corellia flight slice, all nine named pilot-squadron choices, and both Space GCW station-token grants on the character frog |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | Not created | Clean; matches remote `master` |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `d0b6023` | Published; kill switch enabled for administrator testing on Corellia with a 100-meter launch offset |
 | `client-assets` | `D:\Git Repository\client-assets` | `feature/crafting-qa-frog` | `33a83e3afe13e8c81e8acf1f297a2670966ddc58` | Not created | Clean; unrelated branch. Start project work from remote `master` at `6236f1d5335be0e448bf56310acbc756077a144e` after re-verification |
@@ -47,13 +47,13 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-corellia-eac4-d0b6`
-- Image ID: `sha256:e0a13b7f0ff1118335498d7301972cfffba806b88c0c70de5cd2edfbae9d52cd`
-- Deployed: 2026-12-04 19:30 America/Chicago
-- Rollback images retained: `swg-swg:atmo-corellia-6be1-d0b6` and `swg-swg:all-master-f664-e601-ddbb-final`
+- Running image: `swg-swg:atmo-corellia-a4d5-d0b6`
+- Image ID: `sha256:cb38af3e0fcd0a1acd923e982b5375c1ab443c28666550272e90f762dde1c139`
+- Deployed: 2026-12-04 20:36 America/Chicago
+- Rollback images retained: `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
   - `swg-main`: `3fd8d37dc1f768e6127f6e037caf7dc0634feff0`
-  - `dsrc`: `eac4ef93c339012942d3b2e3da80e1fd72cb85f3`
+  - `dsrc`: `a4d556fc5ba73214319070736be162b384ea08fe`
   - `src`: `e601edfae09763c34af9c00d10ab8ef78b51299e`
   - `serverdata`: `d0b60230a5fc6d78aa49b7e632126ab105335d71`
 - Startup validation: Oracle remained healthy; database schema was already current at version 272; Corellia PlanetServer and GameServer joined; the SWG container remained running with zero restarts and no fatal startup errors.
@@ -93,6 +93,7 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 | Baseline-00 | `swg-swg:all-master-f664-e601-ddbb-final` | `94945103` source baseline | Not recorded | Atmospheric flight disabled/current production behavior | Not run |
 | Corellia-01 | `swg-swg:atmo-corellia-6be1-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Administrator launches a single-seat non-POB ship over open Corellia, flies, then uses `Land Ship` or `/landShip` | Build and startup passed; awaiting in-game test |
 | Corellia-02 | `swg-swg:atmo-corellia-eac4-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Character frog assigns the test character to mastered CorSec, followed by the Corellia open-terrain launch/fly/land-store test | Build and startup passed; awaiting in-game test |
+| Corellia-03 | `swg-swg:atmo-corellia-a4d5-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Character frog grants 1,000 Rebel or Imperial Space GCW station tokens, then CorSec and atmospheric-flight testing proceeds | Build and startup passed; awaiting in-game token and flight test |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -135,3 +136,7 @@ Add one row per meaningful server deployment or manually installed client execut
 - Updated pilot revocation and switching to remove stale squadron-track membership while preserving earned badges.
 - Built and deployed `swg-swg:atmo-corellia-eac4-d0b6`; all 5,697 Java sources and the complete content pipeline compiled successfully.
 - Confirmed the database remained at schema version 272 and the cluster became ready for players with zero container restarts.
+- Added separate `Rebel Station Battle Tokens` and `Imperial Station Battle Tokens` entries to the frog's Development Testing menu.
+- Each station-token choice grants 1,000 tokens as two 500-count static-item stacks, respecting the existing static-item charge limit; also corrected the menu-index upper-bound check.
+- Built and deployed `swg-swg:atmo-corellia-a4d5-d0b6`; the Release C++ server, chat server, all 5,697 Java sources, and the complete content pipeline compiled successfully.
+- Verified the compiled frog contains both menu labels and static-item IDs. Kuat reached `Cluster swg is ready for players` with Oracle healthy, zero SWG container restarts, and no fatal startup errors; the previous images remain available for rollback.
