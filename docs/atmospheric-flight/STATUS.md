@@ -4,9 +4,9 @@ Last updated: 2026-12-04 (America/Chicago)
 
 ## Current Phase
 
-**First Corellia vertical slice deployed for gameplay validation.** Administrator-only launch and live-style land/store behavior are running on Kuat from the project branches in `dsrc`, `serverdata`, and `configs`. The runtime configuration include has been corrected after the first in-game attempt showed that the launch radial was hidden because the serverdata override was not loaded. The complete C++, Java, datatable, MIF, TPF, and template build passed. No server C++, client asset, or client executable changes have been made.
+**Corellia recovery candidate deployed and ready for gameplay validation.** The first successful launch proved that the server moved the player to 100 meters, but exposed three lifecycle/data defects: the client lacked the atmospheric radial strings and `landShip` command row, the unpack sequence launched from the elevated point, and the land paths could no longer resolve the unpacked ship from its emptied control device. Those defects are repaired in the current `dsrc` and `client-assets` project branches. The complete C++, Java, datatable, MIF, TPF, and template build passed, and the two loose client data overrides are installed without rebuilding the executable. No server C++ or client executable changes have been made.
 
-Next action: run the open-terrain launch/fly/store baseline on Corellia with the existing client. Only after that succeeds should testing progress toward Coronet while recording player, ship, observer, and building object lifecycles.
+Next action: restart the client and run the Corellia launch/fly/land-store test. Confirm the readable `Launch Ship` and `Land Ship` radials and `/landShip`, then record whether terrain and buildings remain invisible. Only after the lifecycle is repeatable should the visibility/observation defect be instrumented.
 
 ## Decisions
 
@@ -26,12 +26,12 @@ Next action: run the open-terrain launch/fly/store baseline on Corellia with the
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `18d53b1` plus this status update | Published; selects the matching `dsrc`, `serverdata`, and `configs` project branches |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `a4d556fc5` | Published; Corellia flight slice, all nine named pilot-squadron choices, and both Space GCW station-token grants on the character frog |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `d488519` plus this status update | Published; selects the matching `dsrc`, `serverdata`, and `configs` project branches |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `6038fbd27` | Published; Corellia flight slice, repaired launch/land lifecycle, all nine named pilot-squadron choices, and both Space GCW station-token grants on the character frog |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | Not created | Clean; matches remote `master` |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `d0b6023` | Published; kill switch enabled for administrator testing on Corellia with a 100-meter launch offset |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
-| `client-assets` | `D:\Git Repository\client-assets` | `feature/crafting-qa-frog` | `33a83e3afe13e8c81e8acf1f297a2670966ddc58` | Not created | Clean; unrelated branch. Start project work from remote `master` at `6236f1d5335be0e448bf56310acbc756077a144e` after re-verification |
+| `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `00f542c6` | Published; loose launch/land strings and client `landShip` command table generated and installed |
 | `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | Not created | Clean; matches remote `master` |
 
 Update this table whenever a project branch is created, rebased, merged, built, deployed, or tested.
@@ -48,13 +48,13 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-corellia-a4d5-c59e-d0b6`
-- Image ID: `sha256:6054176d67541692588505bf5a358ecca9b83bb9f9f5d8ee47be6f1206e8f023`
-- Deployed: 2026-12-04 21:25 America/Chicago
-- Rollback images retained: `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
+- Running image: `swg-swg:atmo-corellia-6038-c59e-d0b6`
+- Image ID: `sha256:407a87ed24ac49de29757ff0e9076e07dfbc2d44aca5b7999d0850cba7ee5473`
+- Deployed: 2026-12-04 22:11 America/Chicago
+- Rollback images retained: `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
   - `swg-main`: `3fd8d37dc1f768e6127f6e037caf7dc0634feff0`
-  - `dsrc`: `a4d556fc5ba73214319070736be162b384ea08fe`
+  - `dsrc`: `6038fbd277dd724eb1261ebafab5c2bad10688db`
   - `configs`: `c59e9c00fc57c8942ddb4a74f92d16f81ff131a1`
   - `src`: `e601edfae09763c34af9c00d10ab8ef78b51299e`
   - `serverdata`: `d0b60230a5fc6d78aa49b7e632126ab105335d71`
@@ -64,9 +64,12 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 
 - Source checkout: `E:\SWG Source Client Source Code\client-tools`
 - Supported build: game client, Release mode, compiled manually
-- Installed executable revision: not yet recorded
-- Client asset package revision: not yet recorded
-- Baseline atmospheric test result: not started
+- Installed executable revision: unchanged; no executable rebuild required for Corellia-05
+- Client asset package revision: loose overrides from `client-assets` `00f542c6`; installed 2026-12-04
+- Installed loose assets:
+  - `string/en/space/space_interaction.stf` SHA-256 `87FC5C6015FB970264E719D46ADC5D7FFA0DB4AE697EE98E458DDE95CF1382F7`
+  - `datatables/command/command_table_ground.iff` SHA-256 `BF092E021D9C21C1EA5B608494FFABA09FCA8D44C21C6DD1B645609193AC9354`
+- Baseline atmospheric test result: launch reached server position Y=128 (100-meter configured offset), but terrain/buildings were visually indistinguishable, landing was unavailable, and client data displayed a raw string key; recovery retest pending
 
 Every manual client build must record its `client-tools` commit, `client-assets` commit, build date, installed executable identity, and corresponding server image before testing.
 
@@ -88,6 +91,9 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 - The leading visibility hypothesis is that world observation remains associated with the contained player or launch location instead of following the piloted ship. Render/portal culling, buildout clipping, and the ground far plane remain secondary hypotheses.
 - Current `serverdata` contains `datatables/command/command_table_atmospheric_flight.iff`.
 - `serverdata/misc/override.cfg` is not loaded automatically; the Linux `configs` branch must include it from `servercommon.cfg` for its kill switch, planet allowlist, and launch altitude to reach Java `getConfigSetting()` calls.
+- The installed `swgsource_3.0.tre` lacks `launch_ship` and `land_ship` in `space_interaction.stf`, and its ground command table lacks `landShip`; loose client overrides are sufficient and do not require an executable rebuild.
+- Launch must unpack at the ground/player position before moving the active ship to the configured altitude. Unpacking directly at altitude produced an invalid initial presentation even though the database later showed the player at the intended height.
+- After unpack, the ship control device no longer contains the ship object. Land resolution must use the active piloted/containing ship and validate it against the control device's persistent `ship` objvar.
 
 ## Build and Test Matrix
 
@@ -97,7 +103,8 @@ Every manual client build must record its `client-tools` commit, `client-assets`
 | Corellia-01 | `swg-swg:atmo-corellia-6be1-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Administrator launches a single-seat non-POB ship over open Corellia, flies, then uses `Land Ship` or `/landShip` | Build and startup passed; awaiting in-game test |
 | Corellia-02 | `swg-swg:atmo-corellia-eac4-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Character frog assigns the test character to mastered CorSec, followed by the Corellia open-terrain launch/fly/land-store test | Build and startup passed; awaiting in-game test |
 | Corellia-03 | `swg-swg:atmo-corellia-a4d5-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Character frog grants station tokens, then an administrator attempts to launch a packed Vaksai on Corellia | Tokens and startup passed; launch radial absent because the serverdata override was not loaded |
-| Corellia-04 | `swg-swg:atmo-corellia-a4d5-c59e-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Administrator launches the same correctly owned and packed Vaksai after wiring the runtime override, then flies and uses `Land Ship` | Build, configuration validation, and startup passed; awaiting in-game retest |
+| Corellia-04 | `swg-swg:atmo-corellia-a4d5-c59e-d0b6` | `94945103` source baseline | `6236f1d5` remote-master baseline | Administrator launches the same correctly owned and packed Vaksai after wiring the runtime override, then flies and uses `Land Ship` | Launch succeeded and database position confirmed Y=128, but the client showed raw `space/space_interaction:[launch_ship]`, no land radial, rejected `/landShip`, and rendered no distinguishable terrain/buildings |
+| Corellia-05 | `swg-swg:atmo-corellia-6038-c59e-d0b6` | Existing installed executable; unchanged | `00f542c6` loose overrides | Retest the same Vaksai with ground-first unpack, robust active-ship landing, readable radials, and client-recognized `/landShip` | Build, client-data decode, installation, schema 272, and startup passed; awaiting in-game test |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -149,3 +156,9 @@ Add one row per meaningful server deployment or manually installed client execut
 - Created and published the matching `configs` project branch at `c59e9c0`, loading the serverdata override after all other Linux server includes, and updated the cross-repository selector.
 - Extended Kuat's preserved Docker build helper with an explicit configs-branch build argument and built `swg-swg:atmo-corellia-a4d5-c59e-d0b6` from the exact configs, DSRC, serverdata, and server C++ revisions recorded above.
 - Verified the runtime include and Corellia settings in the image, then deployed it with the previous image retained. Database schema 272 remained current; Oracle stayed healthy; the cluster became ready for players with zero SWG container restarts and no fatal startup errors.
+- Ran Corellia-04. Launch became available and moved Liandra Rayne to Y=128, confirming the configured altitude was applied, but terrain/buildings were not visually distinguishable and landing was blocked by missing client strings/command data plus active-ship lookup after unpack.
+- Changed launch sequencing to unpack at the player's ground position before moving the piloted ship to altitude, and made land resolution fall back from `getPilotedShip()` to the containing atmospheric ship.
+- Moved the land radial outside the packed-ship-only menu block and validated the active ship against the control device's persistent `ship` objvar; both the radial and `/landShip` now share the same owner/pilot checks and pack/store path.
+- Created and published `client-assets` branch `feature/atmospheric-flight-corellia`. Preserved all 368 installed STF entries, added IDs 372/373 for `Launch Ship` and `Land Ship`, and added the nine-row ground command table containing `landShip`.
+- Installed both client assets as loose overrides under `E:\SWGSource Client v3.0`; decoded their semantics and verified their installed SHA-256 hashes without rebuilding or replacing `SwgClient_r.exe`.
+- Built and deployed `swg-swg:atmo-corellia-6038-c59e-d0b6`. All server, Java, and content compilers passed; the cluster became ready for players with schema 272, Oracle healthy, and zero SWG container restarts. The Corellia-04 image remains the immediate rollback target.
