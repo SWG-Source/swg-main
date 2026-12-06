@@ -1,12 +1,14 @@
 # Atmospheric Flight Status
 
-Last updated: 2026-12-05 (America/Chicago)
+Last updated: 2026-12-06 (America/Chicago)
 
 ## Current Phase
 
-**The administrator-only Corellia/Tatooine flight slice now passes launch, flight, navigation, terrain and structure collision, visibility, landing/store, relaunch, disconnect recovery, radial-menu refresh, and gated collision self-damage.** Tatooine-12 confirmed that terrain and registered-structure impacts damage only fighter chassis, never the struck structure, bypass shields and armor, stop at 1 HP, and persist safely through landing and reconnect. Normal repair decay was also observed.
+**The administrator-only Corellia/Tatooine flight slice now passes launch, flight, navigation, terrain and structure collision, visibility, landing/store, relaunch, disconnect recovery, radial-menu refresh, and gated collision self-damage. The live-style one-way atmosphere-to-space candidate is deployed and awaits Tatooine-13 in-game validation.** The existing `ENTER SPACE` HUD button appears at or above 6,000 world-Y, opens the existing hyperspace-point map, and submits a guarded `enterSpace` transition. Space-to-atmosphere entry remains excluded because the shutdown-era evidence documents only the outbound transition.
 
-Client `94dd98286` is installed and reports only terrain and registered-structure impacts through the dormant live collision message; all ship-contact callbacks are explicitly non-damaging. Server `2308e206` registers that message as client-authorized while retaining the controlled-object and fighter-policy checks. The default-off authorization regression and temporary enabled-damage test both passed on Kuat without disconnects or server instability.
+Tatooine-12 confirmed that terrain and registered-structure impacts damage only fighter chassis, never the struck structure, bypass shields and armor, stop at 1 HP, and persist safely through landing and reconnect. Normal repair decay was also observed.
+
+Current client `061820d0f` retains the validated `94dd98286` collision policy: only terrain and registered-structure impacts report through the dormant live collision message, while all ship-contact callbacks are explicitly non-damaging. Server `2308e206` registers that message as client-authorized while retaining the controlled-object and fighter-policy checks. The default-off authorization regression and temporary enabled-damage test both passed on Kuat without disconnects or server instability.
 
 Live GU21 terrain impacts damaged ships in proportion to current mass and speed. The fail-closed `atmosphericFlightCollisionDamageEnabled` setting remains explicitly `false` for development. When enabled, terrain and structure impacts damage only the fighter's own chassis; ramming cannot damage another ship or any NPC, civic, installation, or player structure. Destruction/ejection remains part of the later combat phase. Client weapon projectiles already strike ground structures and play impact effects.
 
@@ -30,13 +32,13 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `67da05ce3` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `3e6d0dd19` | Published; flight lifecycle, frog support, fail-closed damage switch, disconnect storage, atmospheric current-position waypoints, and radial-menu invalidation |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `57273de40` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `0f3caf467` | Published and deployed; guarded atmosphere-to-space transition added to the established flight lifecycle |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `2308e206a` | Published and deployed; collision reports are client-authorized, controlled-object-gated, and consumed only for active exact-type non-POB fighters |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `b769f1270` | Published; Corellia and Tatooine testing enabled, collision damage disabled, and temporary observer diagnostics removed |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
-| `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `00f542c6` | Published; loose launch/land strings and client `landShip` command table generated and installed |
-| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `94dd98286` | Published and installed; only terrain/structure responses report normalized impact strength |
+| `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `badabdbfc` | Published and installed; ground command table includes `enterSpace` alongside the existing launch/land overrides |
+| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `061820d0f` | Published and installed; restores the 6,000-meter `ENTER SPACE` HUD and routes ground-scene hyperspace selection to `enterSpace` |
 
 Update this table whenever a project branch is created, rebased, merged, built, deployed, or tested.
 
@@ -52,35 +54,37 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-collision-auth-2308-3e6d-b769`
-- Image ID: `sha256:77c3050b0163ff479d144592c1a95cd3cffa9a3172aad0a832c183ca7e546c76`
-- Running container ID: `14ca0462967bc060d577adec5e80856b08fd88bb07bd1d84ff4dc6c363cacc57`
-- Deployed: 2026-12-05 23:41 America/Chicago, restored after the enabled-damage test
-- Immediate rollback: `swg-swg:rollback-pre-collision-damage-20261205-231526`, image ID `sha256:77c3050b0163ff479d144592c1a95cd3cffa9a3172aad0a832c183ca7e546c76`
+- Running image: `swg-swg:atmo-enter-space-0f3c-2308-b769`
+- Image ID: `sha256:4926e79a635bf06a2f25e2c9522faaf6bc69a09af27b4c123894d7d37c507165`
+- Running container ID: `fd9a39f385f0a7e81961eda0d5925d54719f82018d32b1565cb676b128e9bc73`
+- Deployed: 2026-12-06 00:10 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-enter-space-20261206-0012`, image ID `sha256:77c3050b0163ff479d144592c1a95cd3cffa9a3172aad0a832c183ca7e546c76`
+- Pre-deployment backup: `/opt/swg/backups/atmo-enter-space-20261206-0012`; independent SQLite integrity is `ok`, the raw/backup database and shutdown-log checksums passed, and the saved shutdown completed cleanly in 41 seconds.
 - Post-test backup: `/opt/swg/backups/atmo-collision-damage-passed-20261205-234052`; SQLite integrity and every recorded SHA-256 checksum passed.
 - Retained test image: `swg-swg:atmo-collision-damage-enabled-2308-3e6d-b769`, image ID `sha256:fe960b1c72d48073c20fe014d29d6d3bf817bef22d6ae3056acc8122b9aa0455`.
 - Older rollback images retained include `swg-swg:rollback-pre-collision-policy-20261205-223405`, `swg-swg:rollback-pre-damage-20261205-183105`, `swg-swg:rollback-pre-radial-20261205-180304`, `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
   - `swg-main`: `3fd8d37dc1f768e6127f6e037caf7dc0634feff0`
-  - `dsrc`: `3e6d0dd1903f913539cfe97d8708daec5654a033`
+  - `dsrc`: `0f3caf467624fff36356ea692936e103085757e6`
   - `configs`: `c59e9c00fc57c8942ddb4a74f92d16f81ff131a1`
   - `src`: `2308e206a167ef00cbb273ab12b7ab794062c939`
   - `serverdata`: `b769f12701251d9baf05abd851b60be3121b0246`
-- Startup validation: the cluster reported ready for players; SWG remained running with zero restarts, Oracle remained healthy with zero restarts, the focused error scan was empty, and all 12 published TCP/UDP ports plus both persistent mounts were unchanged. The generated object-template and quest CRC catalogs are byte-identical to the prior image, and runtime inspection confirms collision damage remains disabled.
+- Startup validation: schema 272 was already current; the cluster reported ready for players; SWG remained running with zero restarts; Oracle remained healthy with zero restarts; the focused error scan was empty; all 12 published TCP/UDP bindings and both persistent mounts were unchanged; the live chat database passed integrity checking; and runtime inspection confirms collision damage remains disabled.
 - Superseded undeployed candidate: `swg-swg:atmo-corellia-6f99-c59e-546f`, image ID `sha256:67cd643efe4b359d7003bccbd0fd5e3cc382e9f1525bdb782e9513ce1c2cfa42`.
 
 ### Client Build
 
 - Source checkout: `E:\SWG Source Client Source Code\client-tools`
-- Installed source revision: `feature/atmospheric-flight-corellia` at `94dd98286`
-- Current source revision: `feature/atmospheric-flight-corellia` at `94dd98286`
-- Supported build: rebuild `clientGame` and then `SwgClient`, Release/Win32 only
-- Installed executable: `SwgClient_r.exe`, 29,019,136 bytes, built 2026-12-05 22:00:48 -06:00, SHA-256 `0E69F7ECA5E9CC9B948EFD8622418827EA4C1706BC8EAB8A83AC8810FB2A8728`; built from `94dd98286`
-- Client asset package revision: loose overrides from `client-assets` `00f542c6`; installed 2026-12-04
+- Installed source revision: `feature/atmospheric-flight-corellia` at `061820d0f`
+- Current source revision: `feature/atmospheric-flight-corellia` at `061820d0f`
+- Supported build: `SwgClient`, Release/Win32 only; the solution target rebuilt the required dependencies and linked successfully
+- Installed executable: `SwgClient_r.exe`, 29,019,648 bytes, built 2026-12-06 00:07:08 -06:00, SHA-256 `0264814ECC5FDE2B5327FBB6ECD079EB553CFA4B380FC7A0077B5FB4E9E7527D`; built from `061820d0f`
+- Client asset package revision: loose overrides from `client-assets` `badabdbfc`; installed 2026-12-06
 - Installed loose assets:
   - `string/en/space/space_interaction.stf` SHA-256 `87FC5C6015FB970264E719D46ADC5D7FFA0DB4AE697EE98E458DDE95CF1382F7`
-  - `datatables/command/command_table_ground.iff` SHA-256 `BF092E021D9C21C1EA5B608494FFABA09FCA8D44C21C6DD1B645609193AC9354`
-- Current installed-client result: launch, flight, map, long-range waypoint guidance, terrain-relative elevation, autolevel, terrain collision, municipal/ordinary/civic/player-structure collision, weapon impact effects, player-structure visibility and recreation, land/store, and disconnect recovery pass. No client rebuild is required for the AF-011 waypoint correction.
+  - `datatables/command/command_table_ground.iff` SHA-256 `54A0F0AEF774B7344C9034C12321F9CBE4D9FE1F35D14FC5E13A6E2D07ACD497`
+- Previous executable and command table are recoverable under `E:\SWGSource Client v3.0\_codex_backups\atmo-enter-space-20261206-0010`.
+- Current installed-client result: all Tatooine-12 behavior remains the regression baseline; the new HUD visibility, map selection, and transition path await Tatooine-13 validation.
 
 Every client build must record its `client-tools` commit, `client-assets` commit, build date, executable identity, installation state, and corresponding server image before testing.
 
@@ -141,6 +145,7 @@ Every client build must record its `client-tools` commit, `client-assets` commit
 | Tatooine-10 | `swg-swg:atmo-radial-3e6d-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Open the SCD radial, launch, immediately reopen it and verify only `Land Ship`; land, immediately reopen it and verify only `Launch Ship`; repeat once without closing the datapad | Passed; stale launch/land entries no longer remain after transitions |
 | Tatooine-11 | `swg-swg:atmo-damage-a0e7-3e6d-b769` | `8353563eb`; uninstalled candidate SHA-256 `0CE9F6A7...1DBD8D64` | `00f542c6` loose overrides | With damage still disabled, regress terrain/building collision and verify chassis HP is unchanged; only after a deliberate config-enable deployment, repeat low/medium/high-speed impacts and verify mass/speed scaling and the 1 HP floor | Full client/server builds and default-off deployment passed; client installation and both runtime stages pending |
 | Tatooine-12 | `swg-swg:atmo-collision-damage-enabled-2308-3e6d-b769`, then restored to `swg-swg:atmo-collision-auth-2308-3e6d-b769` | `94dd98286`; installed SHA-256 `0E69F7EC...FB2A8728` | `00f542c6` loose overrides | Regress client authorization with damage disabled, then enable damage temporarily and verify terrain/building self-damage, unaffected structures/shields/armor, the 1 HP floor, landing, reconnect persistence, and repair | Passed: no disconnect; only fighter chassis changed, structures retained condition, damage stopped at 1 HP, landing/reconnect persisted the ship, repair worked with normal decay, and Kuat remained stable. Default-off image restored |
+| Tatooine-13 | `swg-swg:atmo-enter-space-0f3c-2308-b769` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Confirm `ENTER SPACE` is hidden below 6,000 world-Y and appears at/above it; cancel the hyperspace map once, then select a valid point and verify transition to space with the same fighter and ordinary space controls | Build, installation, deployment, and startup validation passed; awaiting in-game test |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -165,10 +170,11 @@ Add one row per meaningful server deployment or manually installed client execut
 | AF-015 | After landing and relaunching, building appearances vanish while independent signs and the shuttle remain | Resolved and validated in Tatooine-07 by server trigger-lifecycle commit `345a39bf`; distant structures recreate normally on approach |
 | AF-016 | Escape-menu Logout while airborne leaves the character in the active ship after reconnect | Resolved and validated in Tatooine-08 by DSRC `1ca7a278e` |
 | AF-017 | Live-style mass/speed collision damage was absent | Resolved and validated in Tatooine-12. Client `94dd98286` limits reports to terrain/structures; server `2308e206` authorizes only the controlled active non-POB fighter. Enabled testing confirmed chassis-only damage, no struck-object damage, shield/armor bypass, and the 1 HP development floor; the runtime default remains off |
+| AF-018 | The dormant live `ENTER SPACE` HUD and atmosphere-to-space transition were unavailable | Candidate deployed for Tatooine-13. Client `061820d0f` exposes the button at 6,000 world-Y and reuses the hyperspace map; DSRC `0f3caf467` validates the active owned non-POB fighter, administrator gate, planet, altitude, and destination before transitioning. Runtime validation pending |
 
 ## Risks and Blockers
 
-- Client builds require manual Release compilation and manual EXE installation.
+- Client builds support only Release/Win32 and executable installation must remain deliberate and independently fingerprinted.
 - Builds and deployments run on Kuat through the dedicated SSH key; the Windows workstation still has no Java, Ant, or active Docker engine.
 - Most auxiliary projects in `client-tools` do not compile and are outside the supported build path.
 - Server collision can remain active after the client stops rendering an object, making an observation defect appear to be purely graphical.
@@ -308,3 +314,13 @@ Add one row per meaningful server deployment or manually installed client execut
 - Deployed the temporary enabled image. Schema 272 remained current, the cluster reached ready with zero restarts, Oracle remained healthy, all 12 ports and both mounts were unchanged, and the focused error scan was empty.
 - Completed Tatooine-12: repeated terrain and registered-building impacts damaged only the fighter chassis; buildings, shields, armor, and components remained unchanged; chassis stopped at 1 HP; the connection remained stable; landing and logout/login persistence passed; and repair worked with normal decay.
 - Captured the passing-state backup under `/opt/swg/backups/atmo-collision-damage-passed-20261205-234052`, with SQLite integrity `ok` and all checksums verified, then gracefully restored `swg-swg:atmo-collision-auth-2308-3e6d-b769`. The cluster returned ready at schema 272 with zero restarts, Oracle healthy, 12 ports and both mounts unchanged, no focused startup errors, and runtime collision damage disabled.
+
+### 2026-12-06
+
+- Published client-tools `061820d0f`, restoring the existing `ENTER SPACE` button at or above 6,000 world-Y and routing its hyperspace-map selection to the new ground-scene command while retaining the ordinary space `hyperspace` path.
+- Published DSRC `0f3caf467`. The guarded `enterSpace` path requires the enabled administrator-only atmosphere, an allowlisted ground planet, the active owned and piloted exact-type non-POB fighter, sufficient altitude, and a valid scene hyperspace point. It removes the atmospheric marker during transition, restores it if the delayed verification still finds the ship on the ground, logs begin/complete/recovery, and handles disconnects safely.
+- Published client-assets `badabdbfc` with the generated 5,519-byte ground command table containing `enterSpace`; SHA-256 is `54A0F0AEF774B7344C9034C12321F9CBE4D9FE1F35D14FC5E13A6E2D07ACD497`.
+- Built `SwgClient` and required dependencies successfully in Release/Win32. Installed the 29,019,648-byte `SwgClient_r.exe` with SHA-256 `0264814ECC5FDE2B5327FBB6ECD079EB553CFA4B380FC7A0077B5FB4E9E7527D` plus the matching command table. Preserved the prior installed pair under `E:\SWGSource Client v3.0\_codex_backups\atmo-enter-space-20261206-0010`.
+- Built `swg-swg:atmo-enter-space-0f3c-2308-b769` (`sha256:4926e79a635bf06a2f25e2c9522faaf6bc69a09af27b4c123894d7d37c507165`) from the exact live parent and DSRC revision. Java and command-table compilation passed, and image inspection confirmed the new classes and `enterSpace` command.
+- Preserved the prior image as `swg-swg:rollback-pre-enter-space-20261206-0012`, captured `/opt/swg/backups/atmo-enter-space-20261206-0012`, verified SQLite integrity and backup checksums, and completed the saved SWG-only shutdown in 41 seconds.
+- Deployed the transition candidate. Schema 272 remained current, the cluster reached ready with zero SWG restarts, Oracle remained healthy with zero restarts, all 12 bindings and both mounts were unchanged, the live chat database passed integrity checking, the focused error scan was empty, and collision damage remained explicitly disabled. Tatooine-13 awaits in-game validation.
