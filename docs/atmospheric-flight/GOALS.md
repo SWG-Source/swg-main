@@ -26,6 +26,8 @@ Atmospheric flight must have a server-side kill switch. Planet support and tunin
 - Normal ground gameplay remains unchanged when atmospheric flight is disabled.
 - Launching, piloting, landing/storing, logging out, and reconnecting do not duplicate or strand the ship or player.
 - Invalid movement or collision correction does not cause uncontrolled bouncing, repeated loading, or client/server transform oscillation.
+- Terrain and registered-structure impacts may damage only the active non-POB fighter's chassis; collision reports never damage the struck object.
+- Fighter-to-fighter contact damages neither ship, and ramming cannot damage NPC, civic, installation, or player structures.
 - Each tested server build, client asset package, and client executable is traceable to exact repository commits.
 
 ## Engineering Constraints
