@@ -8,7 +8,7 @@ Last updated: 2026-12-06 (America/Chicago)
 
 The same administrator-only fighter slice is now enabled on the remaining eight original live planets for sequential validation: Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4. Kashyyyk and Mustafar remain excluded.
 
-Naboo/Theed and Rori passed the planet-validation slice. Talus/Dearic is next. These results, and all earlier Corellia and Tatooine results, used one GameServer per ground planet and therefore do not yet validate an intra-planet authority handoff.
+Naboo/Theed, Rori, and Talus/Dearic passed the planet-validation slice. Dantooine/Mining Outpost is next. These results, and all earlier Corellia and Tatooine results, used one GameServer per ground planet and therefore do not yet validate an intra-planet authority handoff.
 
 A multi-server architecture review found that the engine's normal authority-transfer path already moves the ship containment hierarchy, pilot, controller, client control, and observation list. It also found one atmospheric-specific weakness: ground player ships stopped participating in trigger-volume updates on an old GameServer proxy after the client transferred away. Source `fd9e100e` removes that client-presence dependency so authoritative and proxy copies track trigger memberships like player creatures, and adds focused authority acquire/release diagnostics. The change is published but intentionally not deployed during the active planet sweep.
 
@@ -67,7 +67,7 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 - Immediate rollback: `swg-swg:rollback-pre-ten-planets-20261206-002625`, image ID `sha256:4926e79a635bf06a2f25e2c9522faaf6bc69a09af27b4c123894d7d37c507165`
 - Pre-multiserver rollback tag: `swg-swg:rollback-pre-multiserver-20261206-110324`, exact image ID `sha256:4a830258a66454c5cd06fcc70971c5c5750f87ceb085fdd2894beff31a026cc6`
 - Stopped-container recovery image: `swg-swg:rollback-container-pre-multiserver-20261206-110324`, image ID `sha256:80d3bc7014b8077ae2d838afef1216e654d40378bc4b4cd5f4613ae610d1c22c`
-- Full pre-multiserver backup: `/opt/swg/backups/pre-multiserver-20261206-110324`; the SWG save completed cleanly in 42 seconds, both live and copied chat databases passed SQLite integrity, the stopped Oracle volume and exchange mount were archived, and all 26 recorded files passed SHA-256 verification.
+- Full pre-multiserver backup: `/opt/swg/backups/pre-multiserver-20261206-110324`; the SWG save completed cleanly in 42 seconds, both live and copied chat databases passed SQLite integrity, and the stopped Oracle volume and exchange mount were archived. Both rollback image tags were subsequently exported together as a 3.0 GB shared-layer archive from Docker's 1 TB SSD to the physically separate 2 TB backup SSD. All 29 recorded files pass SHA-256 verification.
 - Pre-deployment backup: `/opt/swg/backups/atmo-ten-planets-20261206-002625`; independent SQLite integrity is `ok`, raw/backup database and shutdown-log checksums passed, and the saved shutdown completed cleanly in 57 seconds.
 - Prior transition backup: `/opt/swg/backups/atmo-enter-space-20261206-0012`; independent SQLite integrity is `ok`, the raw/backup database and shutdown-log checksums passed, and the saved shutdown completed cleanly in 41 seconds.
 - Post-test backup: `/opt/swg/backups/atmo-collision-damage-passed-20261205-234052`; SQLite integrity and every recorded SHA-256 checksum passed.
@@ -98,7 +98,7 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 
 Every client build must record its `client-tools` commit, `client-assets` commit, build date, executable identity, installation state, and corresponding server image before testing.
 
-### Multiserver-16 Deployment Procedure
+### Multiserver-17 Deployment Procedure
 
 Run this only after the ten-planet sweep and after preserving the current full-world image and database state.
 
@@ -173,7 +173,8 @@ Run this only after the ten-planet sweep and after preserving the current full-w
 | Tatooine-13 | `swg-swg:atmo-enter-space-0f3c-2308-b769` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Confirm `ENTER SPACE` is hidden below 6,000 world-Y and appears at/above it; select a valid point, enter space, fight, return to Tatooine, and land normally | Passed: atmosphere-to-space transition retained the fighter, space combat worked, an NPC ship was destroyed, ordinary return travel worked, and the ship landed at Mos Eisley |
 | Naboo-14 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Launch, fly, collide with terrain/buildings, and land/store at Theed | Passed; Theed terrain and building validation completed successfully |
 | Rori-15 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Launch, fly, validate terrain/buildings, and land/store on Rori | Passed |
-| Multiserver-16 | Not built | `061820d0f`; no client rebuild expected | `badabdbfc` loose overrides | On a two-GameServer Corellia test deployment, repeatedly cross the Coronet/wilderness authority boundary and validate streaming, collision, landing, reconnect, and `ENTER SPACE` | Pending until the ten-planet sweep finishes; source hardening is published at `fd9e100e` |
+| Talus-16 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Launch, fly, validate terrain/buildings, and land/store at Dearic | Passed |
+| Multiserver-17 | Not built | `061820d0f`; no client rebuild expected | `badabdbfc` loose overrides | On a two-GameServer Corellia test deployment, repeatedly cross the Coronet/wilderness authority boundary and validate streaming, collision, landing, reconnect, and `ENTER SPACE` | Pending until the ten-planet sweep finishes; source hardening is published at `fd9e100e` |
 | Planets-01 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Enable Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4 in one configuration layer; then validate each planet independently | Candidate ancestry, configuration, backup, deployment, schema 272, readiness, ports, mounts, Oracle, chat integrity, and logs passed; per-planet gameplay tests pending |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
@@ -361,3 +362,5 @@ Add one row per meaningful server deployment or manually installed client execut
 - Completed the Rori planet-validation slice. Talus/Dearic is next.
 - Captured `/opt/swg/backups/pre-multiserver-20261206-110324` before any multiserver configuration change. Tagged the exact running image, committed the stopped container layer, completed a clean 42-second world save, verified live and copied chat databases, cold-archived the Oracle volume, archived the exchange mount, saved Compose/container/image metadata and restore notes, and verified all 26 checksummed files.
 - Restarted the unchanged containers. Docker initially reversed their internal addresses when Oracle was started first; stopping both and starting SWG before Oracle restored the generated configuration's expected `swg=172.20.0.2` and `oracle=172.20.0.3` layout. The original image returned ready for players with schema 272, SWG at zero restarts, and Oracle healthy at zero restarts.
+- Completed the Talus/Dearic planet-validation slice. Dantooine/Mining Outpost is next.
+- Exported both 11 GB rollback tags together to `/opt/swg/backups/pre-multiserver-20261206-110324/rollback-images.tar.gz`. Shared layers compressed to 3.0 GB; the archive resides on the 2 TB KLEVV SSD while live Docker data resides on the 1 TB Kingston SSD. Compression integrity, both embedded tag names, image metadata, and all 29 backup checksums passed. The running cluster was unchanged and remained healthy with zero restarts.
