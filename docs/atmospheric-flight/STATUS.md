@@ -6,7 +6,7 @@ Last updated: 2026-12-05 (America/Chicago)
 
 **The administrator-only Corellia/Tatooine flight slice now passes launch, flight, navigation, terrain and structure collision, visibility, landing/store, relaunch, disconnect recovery, and radial-menu refresh.** Tatooine-08 confirmed that Escape-menu Logout stores the active atmospheric ship and reconnects the character on the ground without destabilizing the server. Tatooine-09 confirmed that current-position waypoints follow the active atmospheric ship. The focused radial retest passed, resolving AF-012.
 
-Client `94dd98286` is installed and reports only terrain and registered-structure impacts through the dormant live collision message; all ship-contact callbacks are explicitly non-damaging. Server `820f781d` is deployed and accepts damage reports only for an active, exact-type, non-POB fighter. The fail-closed default-off deployment passed Kuat startup validation; runtime collision regression remains pending.
+Client `94dd98286` is installed and reports only terrain and registered-structure impacts through the dormant live collision message; all ship-contact callbacks are explicitly non-damaging. The first default-off impact disconnected the client because the dormant message was not registered as client-authorized and the Release server treated it as a hack attempt. Server `2308e206` corrects that registration while retaining the controlled-object and fighter-policy checks; the hotfix deployment passed Kuat startup validation and awaits the impact retest.
 
 Live GU21 terrain impacts damaged ships in proportion to current mass and speed. The fail-closed `atmosphericFlightCollisionDamageEnabled` setting remains explicitly `false` for development. When enabled, terrain and structure impacts damage only the fighter's own chassis; ramming cannot damage another ship or any NPC, civic, installation, or player structure. Destruction/ejection remains part of the later combat phase. Client weapon projectiles already strike ground structures and play impact effects.
 
@@ -30,9 +30,9 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `5dd95dc12` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `67da05ce3` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
 | `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `3e6d0dd19` | Published; flight lifecycle, frog support, fail-closed damage switch, disconnect storage, atmospheric current-position waypoints, and radial-menu invalidation |
-| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `820f781d7` | Published and deployed; damage consumer accepts only active exact-type non-POB fighters |
+| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `2308e206a` | Published and deployed; collision reports are client-authorized, controlled-object-gated, and consumed only for active exact-type non-POB fighters |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `b769f1270` | Published; Corellia and Tatooine testing enabled, collision damage disabled, and temporary observer diagnostics removed |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
 | `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `00f542c6` | Published; loose launch/land strings and client `landShip` command table generated and installed |
@@ -52,18 +52,18 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-collision-policy-820f-3e6d-b769`
-- Image ID: `sha256:aa18c16924d30bc2d1500d7f78d6da287b0edd2e3df772065b67d772247b4489`
-- Running container ID: `1d61930a279b5838699a642699c5279b6269521be41290c83344fe25a4235389`
-- Deployed: 2026-12-05 22:35 America/Chicago
-- Immediate rollback: `swg-swg:rollback-pre-collision-policy-20261205-223405`, image ID `sha256:01f3702042b0de8cf512089114e771dc7eab0532d2c99948408967b3b528d176`
-- Deployment backup: `/opt/swg/backups/atmo-collision-policy-20261205-223405`; SQLite integrity and every recorded SHA-256 checksum passed, and the saved shutdown completed in 63 seconds.
-- Older rollback images retained include `swg-swg:rollback-pre-damage-20261205-183105`, `swg-swg:rollback-pre-radial-20261205-180304`, `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
+- Running image: `swg-swg:atmo-collision-auth-2308-3e6d-b769`
+- Image ID: `sha256:77c3050b0163ff479d144592c1a95cd3cffa9a3172aad0a832c183ca7e546c76`
+- Running container ID: `81e18fa7a90eee15d3b7bd748a4e9dc1eb86ece63272a6f26be7bc01643632d1`
+- Deployed: 2026-12-05 22:57 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-collision-auth-20261205-225602`, image ID `sha256:aa18c16924d30bc2d1500d7f78d6da287b0edd2e3df772065b67d772247b4489`
+- Deployment backup: `/opt/swg/backups/atmo-collision-auth-20261205-225602`; SQLite integrity and every recorded SHA-256 checksum passed, and the saved shutdown completed in 65 seconds.
+- Older rollback images retained include `swg-swg:rollback-pre-collision-policy-20261205-223405`, `swg-swg:rollback-pre-damage-20261205-183105`, `swg-swg:rollback-pre-radial-20261205-180304`, `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
   - `swg-main`: `3fd8d37dc1f768e6127f6e037caf7dc0634feff0`
   - `dsrc`: `3e6d0dd1903f913539cfe97d8708daec5654a033`
   - `configs`: `c59e9c00fc57c8942ddb4a74f92d16f81ff131a1`
-  - `src`: `820f781d79fce42e4e6745d1de8c2b314a1bc5de`
+  - `src`: `2308e206a167ef00cbb273ab12b7ab794062c939`
   - `serverdata`: `b769f12701251d9baf05abd851b60be3121b0246`
 - Startup validation: the cluster reported ready for players; SWG remained running with zero restarts, Oracle remained healthy with zero restarts, the focused error scan was empty, and all 12 published TCP/UDP ports plus both persistent mounts were unchanged. The generated object-template and quest CRC catalogs are byte-identical to the prior image, and runtime inspection confirms collision damage remains disabled.
 - Superseded undeployed candidate: `swg-swg:atmo-corellia-6f99-c59e-546f`, image ID `sha256:67cd643efe4b359d7003bccbd0fd5e3cc382e9f1525bdb782e9513ce1c2cfa42`.
@@ -139,7 +139,7 @@ Every client build must record its `client-tools` commit, `client-assets` commit
 | Tatooine-09 | `swg-swg:atmo-waypoint-c658-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Fly away from launch, create name-only current-position waypoints at two locations, regress explicit coordinates and ground waypoints, then land and reconnect | Passed; current-position waypoints followed the atmospheric ship, including forms with and without an explicit Y coordinate |
 | Tatooine-10 | `swg-swg:atmo-radial-3e6d-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Open the SCD radial, launch, immediately reopen it and verify only `Land Ship`; land, immediately reopen it and verify only `Launch Ship`; repeat once without closing the datapad | Passed; stale launch/land entries no longer remain after transitions |
 | Tatooine-11 | `swg-swg:atmo-damage-a0e7-3e6d-b769` | `8353563eb`; uninstalled candidate SHA-256 `0CE9F6A7...1DBD8D64` | `00f542c6` loose overrides | With damage still disabled, regress terrain/building collision and verify chassis HP is unchanged; only after a deliberate config-enable deployment, repeat low/medium/high-speed impacts and verify mass/speed scaling and the 1 HP floor | Full client/server builds and default-off deployment passed; client installation and both runtime stages pending |
-| Tatooine-12 | `swg-swg:atmo-collision-policy-820f-3e6d-b769` | `94dd98286`; installed SHA-256 `0E69F7EC...FB2A8728` | `00f542c6` loose overrides | With damage disabled, regress terrain/building collision and unchanged chassis condition; after a deliberate enablement, verify terrain and structure impacts self-damage only the fighter, fighter contact damages neither ship, and structures retain condition | Client installation and default-off deployment passed; runtime validation pending |
+| Tatooine-12 | `swg-swg:atmo-collision-auth-2308-3e6d-b769` | `94dd98286`; installed SHA-256 `0E69F7EC...FB2A8728` | `00f542c6` loose overrides | With damage disabled, regress terrain/building collision and unchanged chassis condition; after a deliberate enablement, verify terrain and structure impacts self-damage only the fighter, fighter contact damages neither ship, and structures retain condition | First terrain impact on `820f781d` disconnected the client because the message was not client-authorized; authorization hotfix built and deployed, impact retest pending |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -163,7 +163,7 @@ Add one row per meaningful server deployment or manually installed client execut
 | AF-014 | Ship passes through a visible player house and wearables factory even though weapon fire strikes both and plays impact effects | Resolved and validated in Tatooine-07 with client `68844a58c`; minor partial clipping is accepted |
 | AF-015 | After landing and relaunching, building appearances vanish while independent signs and the shuttle remain | Resolved and validated in Tatooine-07 by server trigger-lifecycle commit `345a39bf`; distant structures recreate normally on approach |
 | AF-016 | Escape-menu Logout while airborne leaves the character in the active ship after reconnect | Resolved and validated in Tatooine-08 by DSRC `1ca7a278e` |
-| AF-017 | Live-style mass/speed collision damage was absent | Client `94dd98286` limits reports to terrain/structures; server `820f781d` limits consumption to active non-POB fighters and damages only their chassis. Both builds pass; installation, deployment, and enabled runtime testing remain pending |
+| AF-017 | Live-style mass/speed collision damage was absent | Client `94dd98286` limits reports to terrain/structures; server `2308e206` authorizes the report while limiting consumption to the client's controlled, active non-POB fighter. Default-off impact retest and enabled runtime testing remain pending |
 
 ## Risks and Blockers
 
@@ -298,3 +298,8 @@ Add one row per meaningful server deployment or manually installed client execut
 - Verified Russ installed client `94dd98286`; `E:\SWGSource Client v3.0\SwgClient_r.exe` matches the 29,019,136-byte Release candidate with SHA-256 `0E69F7ECA5E9CC9B948EFD8622418827EA4C1706BC8EAB8A83AC8810FB2A8728`.
 - Preserved the prior image as `swg-swg:rollback-pre-collision-policy-20261205-223405`, backed up the chat database and logs under `/opt/swg/backups/atmo-collision-policy-20261205-223405`, confirmed SQLite integrity `ok`, and verified every recorded checksum.
 - Gracefully saved and stopped only SWG in 63 seconds, then deployed `swg-swg:atmo-collision-policy-820f-3e6d-b769`. Schema 272 remained current, the cluster reached ready with zero SWG restarts, Oracle remained healthy with zero restarts, all 12 port bindings and both persistent mounts were unchanged, the focused startup-error scan was empty, and runtime inspection confirmed collision damage remains disabled.
+- Ran the first Tatooine-12 impact with damage disabled. The client immediately lost its connection while the server remained healthy; source inspection showed `CM_updateShipOnCollision` used the default disallow-from-client registration, causing the Release server's existing anti-hack path to kick the player before the collision handler ran.
+- Published src `2308e206`, registering `MessageQueueUpdateShipOnCollision` with the existing allow-from-client macro. The server still requires the target to be controlled by that client before dispatch and retains all active atmospheric fighter, non-POB, rate-limit, and configuration gates.
+- Built `swg-swg:atmo-collision-auth-build` (`sha256:77c3050b0163ff479d144592c1a95cd3cffa9a3172aad0a832c183ca7e546c76`) from the exact project revisions. Native server, chat, all 5,697 Java sources, datatables, MIFs, TPFs, and templates passed; object-template and quest CRC catalogs match the prior image byte-for-byte.
+- Preserved the prior image as `swg-swg:rollback-pre-collision-auth-20261205-225602`, backed up the integrity-checked chat database and logs under `/opt/swg/backups/atmo-collision-auth-20261205-225602`, and verified every recorded checksum.
+- Gracefully saved and stopped only SWG in 65 seconds, then deployed `swg-swg:atmo-collision-auth-2308-3e6d-b769`. Schema 272 remained current, the cluster reached ready with zero SWG restarts, Oracle remained healthy with zero restarts, all ports and mounts were unchanged, the focused startup-error scan was empty, and collision damage remains disabled.
