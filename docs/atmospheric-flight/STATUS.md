@@ -6,9 +6,9 @@ Last updated: 2026-12-06 (America/Chicago)
 
 **The administrator-only Corellia/Tatooine flight slice now passes launch, flight, navigation, terrain and structure collision, visibility, landing/store, relaunch, disconnect recovery, radial-menu refresh, gated collision self-damage, and the live-style one-way atmosphere-to-space transition.** Tatooine-13 confirmed that `ENTER SPACE` transitions the active fighter into space, ordinary space combat remains functional, normal space travel returns to the planet, and standard starport landing remains intact. Space-to-atmosphere entry remains excluded because the shutdown-era evidence documents only the outbound transition.
 
-The same administrator-only fighter slice is now enabled on the remaining eight original live planets for sequential validation: Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4. Kashyyyk and Mustafar remain excluded.
+The administrator-only fighter slice is enabled and validated on all ten original live planets: Corellia, Tatooine, Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4. Kashyyyk and Mustafar remain excluded.
 
-Naboo/Theed, Rori, and Talus/Dearic passed the planet-validation slice. Dantooine/Mining Outpost is next. These results, and all earlier Corellia and Tatooine results, used one GameServer per ground planet and therefore do not yet validate an intra-planet authority handoff.
+The full planet sweep passed basic flight, terrain and structure collision, navigation, landing/store, and atmosphere-to-space launch. Every result used one GameServer per ground planet and therefore does not yet validate an intra-planet authority handoff. The next milestone is the controlled two-GameServer Corellia test.
 
 A multi-server architecture review found that the engine's normal authority-transfer path already moves the ship containment hierarchy, pilot, controller, client control, and observation list. It also found one atmospheric-specific weakness: ground player ships stopped participating in trigger-volume updates on an old GameServer proxy after the client transferred away. Source `fd9e100e` removes that client-presence dependency so authoritative and proxy copies track trigger memberships like player creatures, and adds focused authority acquire/release diagnostics. The change is published but intentionally not deployed during the active planet sweep.
 
@@ -98,7 +98,7 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 
 Every client build must record its `client-tools` commit, `client-assets` commit, build date, executable identity, installation state, and corresponding server image before testing.
 
-### Multiserver-17 Deployment Procedure
+### Multiserver-22 Deployment Procedure
 
 Run this only after the ten-planet sweep and after preserving the current full-world image and database state.
 
@@ -174,8 +174,13 @@ Run this only after the ten-planet sweep and after preserving the current full-w
 | Naboo-14 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Launch, fly, collide with terrain/buildings, and land/store at Theed | Passed; Theed terrain and building validation completed successfully |
 | Rori-15 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Launch, fly, validate terrain/buildings, and land/store on Rori | Passed |
 | Talus-16 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Launch, fly, validate terrain/buildings, and land/store at Dearic | Passed |
-| Multiserver-17 | Not built | `061820d0f`; no client rebuild expected | `badabdbfc` loose overrides | On a two-GameServer Corellia test deployment, repeatedly cross the Coronet/wilderness authority boundary and validate streaming, collision, landing, reconnect, and `ENTER SPACE` | Pending until the ten-planet sweep finishes; source hardening is published at `fd9e100e` |
-| Planets-01 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Enable Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4 in one configuration layer; then validate each planet independently | Candidate ancestry, configuration, backup, deployment, schema 272, readiness, ports, mounts, Oracle, chat integrity, and logs passed; per-planet gameplay tests pending |
+| Dantooine-17 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Validate basic flight, collision, navigation, landing/store, and space launch on Dantooine | Passed |
+| Lok-18 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Validate basic flight, collision, navigation, landing/store, and space launch on Lok | Passed |
+| Dathomir-19 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Validate basic flight, collision, navigation, landing/store, and space launch on Dathomir | Passed |
+| Endor-20 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Validate basic flight, collision, navigation, landing/store, and space launch on Endor | Passed |
+| Yavin4-21 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Validate basic flight, collision, navigation, landing/store, and space launch on Yavin 4 | Passed |
+| Multiserver-22 | Not built | `061820d0f`; no client rebuild expected | `badabdbfc` loose overrides | On a two-GameServer Corellia test deployment, repeatedly cross the Coronet/wilderness authority boundary and validate streaming, collision, landing, reconnect, and `ENTER SPACE` | Planned next; source hardening is published at `fd9e100e` and the cross-drive rollback set is verified |
+| Planets-01 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Enable Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4 in one configuration layer; then validate each planet independently | Passed on all ten original live planets; basic flight, collision, navigation, landing/store, and atmosphere-to-space launch remained functional |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -364,3 +369,4 @@ Add one row per meaningful server deployment or manually installed client execut
 - Restarted the unchanged containers. Docker initially reversed their internal addresses when Oracle was started first; stopping both and starting SWG before Oracle restored the generated configuration's expected `swg=172.20.0.2` and `oracle=172.20.0.3` layout. The original image returned ready for players with schema 272, SWG at zero restarts, and Oracle healthy at zero restarts.
 - Completed the Talus/Dearic planet-validation slice. Dantooine/Mining Outpost is next.
 - Exported both 11 GB rollback tags together to `/opt/swg/backups/pre-multiserver-20261206-110324/rollback-images.tar.gz`. Shared layers compressed to 3.0 GB; the archive resides on the 2 TB KLEVV SSD while live Docker data resides on the 1 TB Kingston SSD. Compression integrity, both embedded tag names, image metadata, and all 29 backup checksums passed. The running cluster was unchanged and remained healthy with zero restarts.
+- Completed Dantooine, Lok, Dathomir, Endor, and Yavin 4. The ten-planet sweep now passes basic flight, terrain and structure collision, navigation, landing/store, and atmosphere-to-space launch. Multiserver-22 is the next milestone.
