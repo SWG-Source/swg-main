@@ -95,6 +95,18 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 
 Every client build must record its `client-tools` commit, `client-assets` commit, build date, executable identity, installation state, and corresponding server image before testing.
 
+### Multiserver-15 Deployment Procedure
+
+Run this only after the ten-planet sweep and after preserving the current full-world image and database state.
+
+1. Build a server candidate using source `fd9e100e` and the otherwise current deployed component revisions. Do not rebuild the client.
+2. Create a temporary Corellia-focused configuration candidate that starts Corellia plus required login, connection, chat, database, and `space_corellia` services; leave the normal full-world configuration unchanged for rollback.
+3. In that candidate set `loadWholePlanet=0`, `loadWholePlanetMultiserver=1`, and `maxGameServers=2` under `[PlanetServer]`.
+4. Include both `nodes.cfg` and `multiserver.cfg` from `servercommon.cfg`: `nodes.cfg` declares `node0`, while `multiserver.cfg` supplies the preload-number placement rules.
+5. Confirm startup creates exactly two Corellia `SwgGameServer` processes with preload numbers 1 and 2 after the preload table's server IDs are reduced by `maxGameServers=2`.
+6. Use the Coronet-to-wilderness route for repeated boundary crossings and correlate each crossing with the `atmospheric_flight` authority release/acquire records.
+7. Restore the normal full-world configuration after the test, regardless of result. Retain the two-server candidate and logs until the result is recorded.
+
 ## Established Findings
 
 - Atmospheric flight shipped on live in Game Update 21 on September 15, 2011, not in 2009 or 2010. The final target includes the GU21 hotfix series and GU22 changes made before shutdown.
