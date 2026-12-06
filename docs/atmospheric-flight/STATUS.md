@@ -10,7 +10,7 @@ The administrator-only fighter slice is enabled and validated on all ten origina
 
 The full planet sweep passed basic flight, terrain and structure collision, navigation, landing/store, and atmosphere-to-space launch. Every result used one GameServer per ground planet. The first two-GameServer Corellia crossing reproduced an invalid handoff: the client lost the ship HUD and rendered the contained pilot airborne at the ship's world position. Both GameServers remained healthy, but both attempted to add the incoming ship copy to network trigger volumes while it was not yet in the world.
 
-A multi-server architecture review found that the engine's normal authority-transfer path already moves the ship containment hierarchy, pilot, controller, client control, and observation list. Source `fd9e100e` removed the client-presence dependency so authoritative and proxy copies could track trigger memberships, but the first crossing proved that transfer-baseline copies also passed that broad predicate before world insertion. The corrective candidate requires `isInWorld()` while retaining proxy eligibility and adds lifecycle/control diagnostics for the next crossing.
+A multi-server architecture review found that the engine's normal authority-transfer path already moves the ship containment hierarchy, pilot, controller, client control, and observation list. Source `fd9e100e` removed the client-presence dependency so authoritative and proxy copies could track trigger memberships, but the first crossing proved that transfer-baseline copies also passed that broad predicate before world insertion. Deployed source `7d8b07ad` requires `isInWorld()` while retaining proxy eligibility and adds lifecycle/control diagnostics for the next crossing.
 
 Tatooine-12 confirmed that terrain and registered-structure impacts damage only fighter chassis, never the struck structure, bypass shields and armor, stop at 1 HP, and persist safely through landing and reconnect. Normal repair decay was also observed.
 
@@ -38,9 +38,9 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `22217f3` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `235a140` plus this status update | Published and built; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
 | `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `0f3caf467` | Published and deployed; guarded atmosphere-to-space transition added to the established flight lifecycle |
-| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `7d8b07ad` | Published corrective candidate; ground player-ship proxies remain trigger-eligible only after world insertion, with expanded lifecycle and control diagnostics |
+| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `7d8b07ad` | Published and deployed; ground player-ship proxies remain trigger-eligible only after world insertion, with expanded lifecycle and control diagnostics |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `10c83c7a5` | Published and deployed; all ten original live planets enabled for administrator testing while collision damage remains disabled |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
 | `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `badabdbfc` | Published and installed; ground command table includes `enterSpace` alongside the existing launch/land overrides |
@@ -60,26 +60,27 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-multiserver-corellia2-fd9e-2e92`
-- Image ID: `sha256:d7e40afc85fdd22ebfea6a1cf5b5f2f5c96523ee061dc8b4f4941863b8266b3f`
-- Running container ID: `28dc936a4c8f3895a8e0de33cd1f653dab44ebc4544354e4f22436d95905375f`
-- Deployed: 2026-12-06 12:03 America/Chicago
-- Immediate rollback: `swg-swg:rollback-pre-multiserver-20261206-110324`, image ID `sha256:4a830258a66454c5cd06fcc70971c5c5750f87ceb085fdd2894beff31a026cc6`
-- Passing full-world target after multiserver validation: `swg-swg:atmo-multiserver-base-fd9e-2e92`, image ID `sha256:98d4fe5e0d5bbee8d36e2c1d962fa2956352cebed8d8f168a02b6450128dbbfa`
+- Running image: `swg-swg:atmo-multiserver-corellia2-guard-7d8b-235a`
+- Image ID: `sha256:b778fd6922e1963cf0113ab4b1e1b1c42468c4362d06d1445e538965400981dd`
+- Running container ID: `f8372d2882aca79de01a5679b7a85b83b727aa4f94def717b83ed7809ee32f5b`
+- Deployed: 2026-12-06 12:42 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-multiserver-guard-20261206-124044`, image ID `sha256:d7e40afc85fdd22ebfea6a1cf5b5f2f5c96523ee061dc8b4f4941863b8266b3f`
+- Passing full-world target after multiserver validation: `swg-swg:atmo-multiserver-guard-7d8b-235a`, image ID `sha256:44fa011e344ff9c5a0211434a0c621525441de01e47ca2bde5df52ec3032ce59`
 - Pre-multiserver rollback tag: `swg-swg:rollback-pre-multiserver-20261206-110324`, exact image ID `sha256:4a830258a66454c5cd06fcc70971c5c5750f87ceb085fdd2894beff31a026cc6`
 - Stopped-container recovery image: `swg-swg:rollback-container-pre-multiserver-20261206-110324`, image ID `sha256:80d3bc7014b8077ae2d838afef1216e654d40378bc4b4cd5f4613ae610d1c22c`
 - Full pre-multiserver backup: `/opt/swg/backups/pre-multiserver-20261206-110324`; the SWG save completed cleanly in 42 seconds, both live and copied chat databases passed SQLite integrity, and the stopped Oracle volume and exchange mount were archived. Both rollback image tags were subsequently exported together as a 3.0 GB shared-layer archive from Docker's 1 TB SSD to the physically separate 2 TB backup SSD. All 29 recorded files pass SHA-256 verification.
 - Cutover backup: `/opt/swg/backups/multiserver-cutover-20261206-120155`; the post-sweep world save completed cleanly in 50 seconds, live and copied chat databases passed integrity and checksum comparison, and all 20 cutover records pass SHA-256 verification.
+- Corrective deployment backup: `/opt/swg/backups/multiserver-guard-20261206-124044`; the SWG-only save completed cleanly in 38 seconds, copied and live chat integrity passed, and all 16 recorded files pass SHA-256 verification.
 - Pre-deployment backup: `/opt/swg/backups/atmo-ten-planets-20261206-002625`; independent SQLite integrity is `ok`, raw/backup database and shutdown-log checksums passed, and the saved shutdown completed cleanly in 57 seconds.
 - Prior transition backup: `/opt/swg/backups/atmo-enter-space-20261206-0012`; independent SQLite integrity is `ok`, the raw/backup database and shutdown-log checksums passed, and the saved shutdown completed cleanly in 41 seconds.
 - Post-test backup: `/opt/swg/backups/atmo-collision-damage-passed-20261205-234052`; SQLite integrity and every recorded SHA-256 checksum passed.
 - Retained test image: `swg-swg:atmo-collision-damage-enabled-2308-3e6d-b769`, image ID `sha256:fe960b1c72d48073c20fe014d29d6d3bf817bef22d6ae3056acc8122b9aa0455`.
 - Older rollback images retained include `swg-swg:rollback-pre-collision-policy-20261205-223405`, `swg-swg:rollback-pre-damage-20261205-183105`, `swg-swg:rollback-pre-radial-20261205-180304`, `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
-  - `swg-main`: `2e92f4e2c526d017ed81b37482cc314caf7e99aa`
+  - `swg-main`: `235a1403cede1a607a9b19b38bed432d7949b07e`
   - `dsrc`: `0f3caf467624fff36356ea692936e103085757e6`
   - `configs`: `c59e9c00fc57c8942ddb4a74f92d16f81ff131a1`
-  - `src`: `fd9e100e740e6f630d743c44c80a74c3b03594e6`
+  - `src`: `7d8b07ad966d419134642cbaf6c43dad2614c040`
   - `serverdata`: `10c83c7a5d3b4b42da35cbe4a334594cc0b3486c`
 - Startup validation: schema 272 was already current; the cluster reported ready for players; SWG remained running with zero restarts; Oracle remained healthy with zero restarts; the focused error scan was empty; all 12 published TCP/UDP bindings and both persistent mounts were unchanged; the live chat database passed integrity checking; and runtime inspection confirms collision damage remains disabled.
 - Superseded undeployed candidate: `swg-swg:atmo-corellia-6f99-c59e-546f`, image ID `sha256:67cd643efe4b359d7003bccbd0fd5e3cc382e9f1525bdb782e9513ce1c2cfa42`.
@@ -100,11 +101,11 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 
 Every client build must record its `client-tools` commit, `client-assets` commit, build date, executable identity, installation state, and corresponding server image before testing.
 
-### Multiserver-22 Deployment Procedure
+### Multiserver Corrective Validation Procedure
 
 Run this only after the ten-planet sweep and after preserving the current full-world image and database state.
 
-1. Build a server candidate using source `fd9e100e` and the otherwise current deployed component revisions. Do not rebuild the client.
+1. Build a server candidate using source `7d8b07ad` and the otherwise current deployed component revisions. Do not rebuild the client.
 2. Create a temporary Corellia-focused configuration candidate that starts Corellia plus required login, connection, chat, database, and `space_corellia` services; leave the normal full-world configuration unchanged for rollback.
 3. In that candidate set `loadWholePlanet=0`, `loadWholePlanetMultiserver=1`, and `maxGameServers=2` under `[PlanetServer]`.
 4. Include both `nodes.cfg` and `multiserver.cfg` from `servercommon.cfg`: `nodes.cfg` declares `node0`, while `multiserver.cfg` supplies the preload-number placement rules.
@@ -132,7 +133,7 @@ Run this only after the ten-planet sweep and after preserving the current full-w
 - Player ships are client-authoritative; server collision rejection can conflict with normal ship movement.
 - Kuat currently runs one GameServer per ground planet with `loadWholePlanet=1`; having many planet processes is not the same as partitioning one planet across multiple GameServers. The successful Corellia, Tatooine, and Naboo tests therefore do not exercise intra-planet authority transfer.
 - The native no-scene-change authority path transfers the full ship containment hierarchy, sends the client transfer before authority, restores controlled objects on the destination, and resynchronizes the player ship controller. Atmospheric flight uses this standard path rather than a custom single-server movement channel.
-- Ground player-ship trigger relevance must not depend on a local `Client`: the old GameServer retains a moving proxy after handoff. Source `fd9e100e` keeps both authoritative and proxy copies in the normal ground trigger-volume lifecycle and logs authority release/acquire state for deterministic boundary validation.
+- Ground player-ship trigger relevance must not depend on a local `Client`, but it must require `isInWorld()`. Source `7d8b07ad` keeps valid authoritative and proxy copies in the ground trigger lifecycle while excluding transfer-baseline copies before world insertion, and logs world, authority, pilot, client-control, position, and trigger state.
 - Ground scenes keep occlusion culling enabled while space scenes disable it.
 - Piloting adds the ship to the client's controlled-object collection, but the source baseline's ground trigger-volume relevance filter admitted only creature templates. A player ship therefore moved without refreshing ground observations, allowing previously observed player structures to expire after `clientOutOfRangeObjectCacheTimeMs` (20 seconds). The project source branch now admits authoritative and proxy copies of player ships in ground scenes, preserving normal 3D trigger-volume and object update ranges through both flight and authority handoff.
 - A contained pilot's coordinate APIs are not interchangeable: the no-coordinate waypoint path preserves the character's launch coordinate even though ship observation and movement advance normally.
@@ -182,6 +183,7 @@ Run this only after the ten-planet sweep and after preserving the current full-w
 | Endor-20 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Validate basic flight, collision, navigation, landing/store, and space launch on Endor | Passed |
 | Yavin4-21 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Validate basic flight, collision, navigation, landing/store, and space launch on Yavin 4 | Passed |
 | Multiserver-22 | `swg-swg:atmo-multiserver-corellia2-fd9e-2e92` | `061820d0f`; no client rebuild | `badabdbfc` loose overrides | On a two-GameServer Corellia test deployment, repeatedly cross the Coronet/wilderness authority boundary and validate streaming, collision, landing, reconnect, and `ENTER SPACE` | Failed first boundary crossing: client lost ship control/HUD and rendered pilot airborne; server processes stayed healthy, but ship `1864568314` entered trigger volumes while not in world on both copies. Corrective server candidate in progress |
+| Multiserver-23 | `swg-swg:atmo-multiserver-corellia2-guard-7d8b-235a` | `061820d0f`; no client rebuild | `badabdbfc` loose overrides | Repeat the failed Coronet/wilderness crossing with in-world trigger eligibility and expanded lifecycle diagnostics, then regress landing, reconnect, and `ENTER SPACE` | Release server/chat/Java/content build, exact revisions, byte-identical multiserver configuration, 38-second clean save, chat integrity, checksums, two Corellia processes, `space_corellia`, ports, mounts, readiness, zero restarts, and focused startup scan passed; awaiting gameplay validation |
 | Planets-01 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Enable Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4 in one configuration layer; then validate each planet independently | Passed on all ten original live planets; basic flight, collision, navigation, landing/store, and atmosphere-to-space launch remained functional |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
@@ -376,3 +378,7 @@ Add one row per meaningful server deployment or manually installed client execut
 - Derived thin test image `swg-swg:atmo-multiserver-corellia2-fd9e-2e92` (`sha256:d7e40afc85fdd22ebfea6a1cf5b5f2f5c96523ee061dc8b4f4941863b8266b3f`). Its only added filesystem layer limits active scenes to Corellia and `space_corellia`, sets `loadWholePlanet=0`, `loadWholePlanetMultiserver=1`, and `maxGameServers=2`, and includes both `nodes.cfg` and `multiserver.cfg`.
 - Captured `/opt/swg/backups/multiserver-cutover-20261206-120155`, completed a clean 50-second save, and deployed the two-GameServer Corellia profile while leaving Oracle running. Schema 272 remained current; Corellia started preload numbers 1 and 2, `space_corellia` started its normal single GameServer, the cluster reached ready with zero restarts, Oracle remained healthy with zero restarts, all 12 ports and both mounts remained intact, chat integrity passed, collision damage remained disabled, and the focused startup-error scan was empty.
 - Reproduced the multiserver handoff defect on the first Coronet/wilderness crossing. The client lost the Vaksai and ship HUD and displayed Liandra airborne at approximately `(-1003, 248, -4207)`. Ship `1864568314` and pilot `809005437` remained associated in the logs, while both GameServer copies warned that the ship was not in world as it was added to network trigger volumes. The containers stayed healthy with zero restarts. The corrective candidate restricts atmospheric trigger processing to in-world ship copies and records world, authority, pilot, client-control, position, and trigger state.
+- Published source `7d8b07ad`, requiring an atmospheric player ship to be in-world before normal ground trigger processing while retaining both authoritative and proxy eligibility after insertion. Authority acquisition/release, world insertion/removal, and client-control attachment now log process, authority, world, position, pilot, client, and trigger state.
+- Built full-world corrective image `swg-swg:atmo-multiserver-guard-7d8b-235a` (`sha256:44fa011e344ff9c5a0211434a0c621525441de01e47ca2bde5df52ec3032ce59`) from `swg-main 235a140`, `src 7d8b07ad`, `dsrc 0f3caf467`, `serverdata 10c83c7a5`, and `configs c59e9c0`. Native Release, chat, 5,697 Java sources, datatables, MIFs, TPFs, templates, and CRC generation passed.
+- Derived `swg-swg:atmo-multiserver-corellia2-guard-7d8b-235a` (`sha256:b778fd6922e1963cf0113ab4b1e1b1c42468c4362d06d1445e538965400981dd`) as one configuration layer over the full image. Its four multiserver files are byte-identical to Multiserver-22; collision damage remains disabled and both diagnostic strings are present in the Release binary.
+- Captured `/opt/swg/backups/multiserver-guard-20261206-124044`, completed a clean 38-second SWG save, verified chat integrity and all 16 checksums, retained the failed-test image under `rollback-pre-multiserver-guard-20261206-124044`, and deployed the corrective profile without restarting Oracle. Two Corellia GameServers and one `space_corellia` GameServer are ready with zero restarts; Oracle is healthy with zero restarts; all ports and mounts are intact; and the focused startup scan found no fatal or invalid-trigger warnings.
