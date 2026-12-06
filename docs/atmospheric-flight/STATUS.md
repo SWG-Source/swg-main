@@ -4,11 +4,11 @@ Last updated: 2026-12-05 (America/Chicago)
 
 ## Current Phase
 
-**The administrator-only Corellia/Tatooine flight slice now passes launch, flight, navigation, terrain and structure collision, visibility, landing/store, relaunch, and disconnect recovery.** Tatooine-08 confirmed that Escape-menu Logout stores the active atmospheric ship and reconnects the character on the ground without destabilizing the server. AF-016 is resolved. DSRC `c65802b56` uses the active atmospheric ship's world location for current-position waypoints; the Tatooine-09 server image is deployed and awaits in-game validation.
+**The administrator-only Corellia/Tatooine flight slice now passes launch, flight, navigation, terrain and structure collision, visibility, landing/store, relaunch, and disconnect recovery.** Tatooine-08 confirmed that Escape-menu Logout stores the active atmospheric ship and reconnects the character on the ground without destabilizing the server. Tatooine-09 confirmed that current-position waypoints follow the active atmospheric ship. AF-011 and AF-016 are resolved. Stale `Launch Ship` and `Land Ship` entries have now been reproduced on their opposite sides of the transition and are tracked as AF-012.
 
-Client `68844a58c` is installed. It keeps the ground-scene piloted ship and cockpit camera in the world cell, streams buildouts around the ship rather than the contained character's stale launch coordinate, and performs a polygon-accurate structure sweep when the normal root-extent broad phase reports no hit. Server commit `345a39bf` gives ships the same entered-trigger-volume lifecycle used by creatures, allowing normal removal cleanup and observation replay. Image `swg-swg:atmo-immediate-logout-1ca7-345a-b769` is deployed with the immediate-logout land/store handler. An airborne no-coordinate `/waypoint` still uses the contained character's stale launch coordinate, while explicit-coordinate waypoints work correctly.
+Client `68844a58c` remains installed. Client candidate `8353563eb` reports locally detected atmospheric impacts through the dormant live collision message; Release/Win32 compilation and linking pass, but installation remains manual. Deployed server `a0e71985` validates atmospheric state and the default-off damage switch, rate-limits reports, and applies normalized current-mass/impact-speed chassis damage without allowing stabilization-phase collisions to destroy the ship. DSRC `3e6d0dd19` invalidates the ship-control-device menu after successful launch and land transitions; the focused AF-012 retest remains pending.
 
-Live GU21 terrain impacts damaged ships in proportion to current mass and speed. DSRC commit `6f994f0b7` retains the fail-closed `atmosphericFlightCollisionDamageEnabled` configuration seam, explicitly set to `false` for development. Temporary observer logging has been removed after the paired capture. The damage algorithm and air-to-ground targeting/damage remain deferred; client weapon projectiles already strike ground structures and play impact effects.
+Live GU21 terrain impacts damaged ships in proportion to current mass and speed. The fail-closed `atmosphericFlightCollisionDamageEnabled` setting remains explicitly `false` for development. The first damage consumer is implemented and build-gated, but deliberate enabled testing is deferred until after the radial regression; destruction/ejection remains part of the later combat phase. Client weapon projectiles already strike ground structures and play impact effects.
 
 ## Decisions
 
@@ -29,12 +29,12 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
 | `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `4cc656d` plus this status update | Published; selects the matching `dsrc`, `serverdata`, `configs`, and `src` project branches |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `c65802b56` | Published; flight lifecycle, frog support, fail-closed damage switch, disconnect storage, and atmospheric current-position waypoints |
-| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `345a39bf4` | Published; ground player ships participate in observation, seed initial membership, and track entered trigger volumes for cleanup and replay |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `3e6d0dd19` | Published; flight lifecycle, frog support, fail-closed damage switch, disconnect storage, atmospheric current-position waypoints, and radial-menu invalidation |
+| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `a0e719850` | Published; observation lifecycle plus the default-off, server-authoritative atmospheric collision-damage consumer |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `b769f1270` | Published; Corellia and Tatooine testing enabled, collision damage disabled, and temporary observer diagnostics removed |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
 | `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `00f542c6` | Published; loose launch/land strings and client `landShip` command table generated and installed |
-| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `68844a58c` | Published, built, installed, and validated for player-structure visibility and collision; reconnect check remains |
+| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `8353563eb` | Published; reports normalized atmospheric impact strength to the server; Release build passed, candidate not installed |
 
 Update this table whenever a project branch is created, rebased, merged, built, deployed, or tested.
 
@@ -50,28 +50,30 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-waypoint-c658-345a-b769`
-- Image ID: `sha256:f8de32278641a40698f3e9c27244588eba06678a7b0f375d238293e98a3b5787`
-- Running container ID: `81c65697737cac1eb5b9b6c84b101e23b19f9dc7260a14c9f7d41c9c4f33e4c5`
-- Deployed: 2026-12-05 17:21 America/Chicago
-- Immediate rollback: `swg-swg:rollback-pre-waypoint-20261205-172044`, image ID `sha256:3a23e4913db59784b06310e59fae96c68ceb61c13d46f716fd8e65a09e5c41f5`
-- Deployment backup: `/opt/swg/backups/atmo-waypoint-20261205-172044`; SQLite integrity and all recorded checksums passed, and the saved shutdown completed in 43 seconds.
-- Older rollback images retained: `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
+- Running image: `swg-swg:atmo-damage-a0e7-3e6d-b769`
+- Image ID: `sha256:01f3702042b0de8cf512089114e771dc7eab0532d2c99948408967b3b528d176`
+- Running container ID: `6b12cf9274c610c82f08828f62f7edf6047b7a2781487c48405b899da757960b`
+- Deployed: 2026-12-05 18:32 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-damage-20261205-183105`, image ID `sha256:5b5cb78897e5577c7c6e882e256c105343398035f2f4fbe265273a855a0e3cdf`
+- Deployment backup: `/opt/swg/backups/atmo-damage-20261205-183105`; SQLite integrity and every recorded SHA-256 checksum passed, and the saved shutdown completed in 56 seconds.
+- Older rollback images retained include `swg-swg:rollback-pre-radial-20261205-180304`, `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
   - `swg-main`: `3fd8d37dc1f768e6127f6e037caf7dc0634feff0`
-  - `dsrc`: `c65802b5639deb099cea4650d9e7cfc6b0faabfa`
+  - `dsrc`: `3e6d0dd1903f913539cfe97d8708daec5654a033`
   - `configs`: `c59e9c00fc57c8942ddb4a74f92d16f81ff131a1`
-  - `src`: `345a39bf48636153f62ef89e411c5ef63387d196`
+  - `src`: `a0e71985051a7e6d8c5b974ee7ee42b817ddaf9b`
   - `serverdata`: `b769f12701251d9baf05abd851b60be3121b0246`
-- Startup validation: the cluster reported ready for players at schema version 272; SWG remained running with zero restarts, Oracle remained healthy, the focused error scan was empty, and all 12 published TCP/UDP ports plus both persistent mounts were unchanged. The generated object-template and quest CRC catalogs are byte-identical to the prior image, so no database/catalog mutation was required.
+- Startup validation: the cluster reported ready for players; SWG remained running with zero restarts, Oracle remained healthy with zero restarts, the focused error scan was empty, and all 12 published TCP/UDP ports plus both persistent mounts were unchanged. The generated object-template and quest CRC catalogs are byte-identical to the prior image, and runtime inspection confirms collision damage remains disabled.
 - Superseded undeployed candidate: `swg-swg:atmo-corellia-6f99-c59e-546f`, image ID `sha256:67cd643efe4b359d7003bccbd0fd5e3cc382e9f1525bdb782e9513ce1c2cfa42`.
 
 ### Client Build
 
 - Source checkout: `E:\SWG Source Client Source Code\client-tools`
 - Installed source revision: `feature/atmospheric-flight-corellia` at `68844a58c`
+- Current source/candidate revision: `feature/atmospheric-flight-corellia` at `8353563eb`
 - Supported build: rebuild `clientGame` and then `SwgClient`, Release/Win32 only
 - Installed executable: `SwgClient_r.exe`, 29,019,136 bytes, built 2026-12-05 15:23:05 -06:00, SHA-256 `348013C4E3FE137C21C0ABAE10CB89030618B6C5132BBCABE9B680171AA76743`; built from `68844a58c`
+- Uninstalled candidate executable: `SwgClient_r.exe`, 29,019,136 bytes, built 2026-12-05 18:15:32 -06:00, SHA-256 `0CE9F6A798079888452A3F8F937697BB5A764944FF678C9D1FEADA5A1DBD8D64`; built from `8353563eb`
 - Client asset package revision: loose overrides from `client-assets` `00f542c6`; installed 2026-12-04
 - Installed loose assets:
   - `string/en/space/space_interaction.stf` SHA-256 `87FC5C6015FB970264E719D46ADC5D7FFA0DB4AE697EE98E458DDE95CF1382F7`
@@ -85,10 +87,13 @@ Every client build must record its `client-tools` commit, `client-assets` commit
 - Atmospheric flight shipped on live in Game Update 21 on September 15, 2011, not in 2009 or 2010. The final target includes the GU21 hotfix series and GU22 changes made before shutdown.
 - The original final client archives at `E:\SWGSource Client v3.0` are the primary implementation artifact. `hotfix_59_shared_00.tre` contains the original atmospheric command list, including `inviteShip` and `landShip`.
 - Live supported the original ten ground planets. The current administrator-only implementation allowlist contains Corellia and Tatooine.
+- Live explicitly supported POB ships, passengers, and gunners through `/inviteShip`, `/escapePod`, the escape hatch, and `/kickFromShip`; POB restoration is a later compatibility phase rather than a speculative extension.
 - Live launch was initiated from the ship control device or toolbar. `Land Ship` and `/landShip` immediately stored the ship rather than creating a persistent grounded state.
 - Above 6000 meters, live exposed the existing `ENTER SPACE` HUD button and a hyperspace-point selection flow.
+- The shutdown-era notes and recovered client hook document atmosphere-to-space only. No live evidence has been found for space-to-atmosphere entry; that reverse transition remains excluded for vanilla fidelity.
+- Hotfix 21.6 restored a shoulder-fired missile launcher for ground defense against ships. It used crafted missile packs, had a 500-meter air/ground PvP range, and was later adjusted in GU22 for armor mitigation and independent launcher cooldowns.
 - Live terrain impacts caused damage proportional to ship mass and speed. Current source remnants only reflect/correct the transform; the damage rule is not present and must be reconstructed separately.
-- `atmosphericFlightCollisionDamageEnabled` is a server-side, fail-closed development switch. Missing, empty, malformed, and explicit `false` values disable damage; no damage consumer exists yet.
+- `atmosphericFlightCollisionDamageEnabled` is a server-side, fail-closed development switch. Missing, empty, malformed, and explicit `false` values disable damage. The initial consumer scales chassis damage by current/max mass and normal impact speed/max speed, rate-limits repeat contact to 500 ms, and stops at 1 HP until the combat phase defines atmospheric destruction/ejection.
 - The baseline `logoutServer` command explicitly disallows the `pilotingShip` state, so typed airborne `/logout` doing nothing is vanilla command-table behavior. The Escape menu button displayed as `Logout` uses the client's disconnect-from-cluster path. Airborne lifecycle validation must use that menu action and wait 15 seconds at character selection before reconnecting, avoiding a connection-teardown race.
 - `serverdata` already contains the final atmospheric command allowlist and all ten airspace string keys. `client-assets` contains the `ENTER SPACE` HUD widget, and `client-tools` contains its dormant code hook.
 - The official `dsrc:atmo` and `src:atmo` branches are old prototypes and substantially behind current masters.
@@ -130,7 +135,9 @@ Every client build must record its `client-tools` commit, `client-assets` commit
 | Tatooine-06 | `swg-swg:atmo-observation-seed-df312-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Validate stationary visibility, direct house/factory collision, world-cell portal containment, ship-centered streaming, civic and terrain regression, then land/relaunch | Failed: player structures vanished; installed client hash matched the candidate, and stale server trigger membership prevented relaunch observations |
 | Tatooine-07 | `swg-swg:atmo-trigger-lifecycle-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Launch, wait two minutes, land/relaunch, repeat after reconnect, then test direct house/factory collision and out-and-back visibility | Structure visibility, collision, and relaunch passed. Airborne Escape-menu Logout failed: reconnecting after a 15-second wait returned the character to the active ship |
 | Tatooine-08 | `swg-swg:atmo-immediate-logout-1ca7-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Validate `OnImmediateLogout` land/store, reconnect containment, absence of duplicate ships, relaunch, and structure regression | Passed: airborne Escape-menu Logout stored the ship and reconnect returned the character to the ground; server remained stable |
-| Tatooine-09 | `swg-swg:atmo-waypoint-c658-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Fly away from launch, create name-only current-position waypoints at two locations, regress explicit coordinates and ground waypoints, then land and reconnect | Build and deployment passed; awaiting in-game validation |
+| Tatooine-09 | `swg-swg:atmo-waypoint-c658-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Fly away from launch, create name-only current-position waypoints at two locations, regress explicit coordinates and ground waypoints, then land and reconnect | Passed; current-position waypoints followed the atmospheric ship, including forms with and without an explicit Y coordinate |
+| Tatooine-10 | `swg-swg:atmo-radial-3e6d-345a-b769` | `68844a58c`; installed executable SHA-256 `348013C4...AA76743` | `00f542c6` loose overrides | Open the SCD radial, launch, immediately reopen it and verify only `Land Ship`; land, immediately reopen it and verify only `Launch Ship`; repeat once without closing the datapad | Build, deployment, and startup passed; awaiting in-game validation |
+| Tatooine-11 | `swg-swg:atmo-damage-a0e7-3e6d-b769` | `8353563eb`; uninstalled candidate SHA-256 `0CE9F6A7...1DBD8D64` | `00f542c6` loose overrides | With damage still disabled, regress terrain/building collision and verify chassis HP is unchanged; only after a deliberate config-enable deployment, repeat low/medium/high-speed impacts and verify mass/speed scaling and the 1 HP floor | Full client/server builds and default-off deployment passed; client installation and both runtime stages pending |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
@@ -148,12 +155,13 @@ Add one row per meaningful server deployment or manually installed client execut
 | AF-008 | No usable long-range planetary waypoint guidance | Resolved and validated in Corellia-06 beyond 3,300 meters |
 | AF-009 | Persistent roll makes low-altitude flight difficult | Existing ten-second Ship Autolevel validated in Corellia-06 |
 | AF-010 | Atmospheric ships cannot engage ground targets | Expected in the first slice; air-to-ground combat remains deferred |
-| AF-011 | Airborne `/waypoint name` uses the contained character's stale launch coordinate | DSRC `c65802b56` substitutes the active atmospheric ship's world location only for current-position waypoint fallbacks; deployed for Tatooine-09 and awaiting in-game validation |
-| AF-012 | Atmospheric `Launch Ship` briefly appeared once after landing at Mos Eisley while Tatooine was disabled | Transient and not reproduced after leaving and returning to the bay; launch revalidates the planet server-side, so treat as a possible stale radial until reproduced |
+| AF-011 | Airborne `/waypoint name` uses the contained character's stale launch coordinate | Resolved and validated in Tatooine-09 by DSRC `c65802b56`; current-position fallbacks use the active atmospheric ship while explicit and ordinary ground waypoints remain unchanged |
+| AF-012 | The SCD can retain stale `Launch Ship` after launch or stale `Land Ship` after landing | Reproduced on both transitions; the conditional radial is cached because successful launch/land did not dirty the SCD object menu |
 | AF-013 | Tatooine player structures disappear together after a delay while hovering or rotating, do not recreate on close approach, and return only after landing | Resolved; stationary visibility passed in Tatooine-05 and the complete relaunch/out-and-back lifecycle passed in Tatooine-07 |
 | AF-014 | Ship passes through a visible player house and wearables factory even though weapon fire strikes both and plays impact effects | Resolved and validated in Tatooine-07 with client `68844a58c`; minor partial clipping is accepted |
 | AF-015 | After landing and relaunching, building appearances vanish while independent signs and the shuttle remain | Resolved and validated in Tatooine-07 by server trigger-lifecycle commit `345a39bf`; distant structures recreate normally on approach |
 | AF-016 | Escape-menu Logout while airborne leaves the character in the active ship after reconnect | Resolved and validated in Tatooine-08 by DSRC `1ca7a278e` |
+| AF-017 | Live-style mass/speed collision damage was absent | Client `8353563eb` and server `a0e71985` implement the default-off, nonlethal development path; both builds and the disabled deployment pass, while client installation and enabled runtime testing remain pending |
 
 ## Risks and Blockers
 
@@ -270,3 +278,13 @@ Add one row per meaningful server deployment or manually installed client execut
 - Built `swg-swg:atmo-waypoint-c658-345a-b769` on Kuat. Release server/chat, all 5,697 Java sources, datatables, MIFs, TPFs, templates, and CRC processing passed; image inspection confirmed the compiled waypoint helper and exact component revisions, and both generated CRC catalogs match the prior image byte-for-byte.
 - Preserved the prior image as `swg-swg:rollback-pre-waypoint-20261205-172044` and backed up the integrity-checked chat database and shutdown log under `/opt/swg/backups/atmo-waypoint-20261205-172044` with verified checksums.
 - Gracefully saved and stopped only SWG in 43 seconds, then deployed the waypoint candidate. Schema 272 remained current, the cluster reached ready with zero SWG restarts, Oracle remained healthy, all 12 port bindings and both persistent mounts were unchanged, and the focused startup-error scan was empty.
+- Ran Tatooine-09 and confirmed current-position waypoints follow the atmospheric ship, resolving AF-011.
+- Reclassified AF-012 after stale radial entries were observed on both launch and land transitions. The conditional SCD menu was not invalidated after its state changed.
+- Published DSRC `3e6d0dd19`, which calls `sendDirtyObjectMenuNotification()` only after a successful launch or land transition.
+- Built and deployed `swg-swg:atmo-radial-3e6d-345a-b769`. Release server/chat, all 5,697 Java sources, datatables, MIFs, TPFs, templates, and CRC processing passed. The cluster reached ready at schema 272 with zero restarts, Oracle healthy, all 12 port bindings and both mounts unchanged, and the focused startup-error scan empty.
+- Preserved the prior image as `swg-swg:rollback-pre-radial-20261205-180304`; the saved shutdown completed in 41 seconds and the backup chat database, integrity result, logs, metadata, and checksums all verified.
+- Published client-tools `8353563eb` and src `a0e71985` for the first default-off atmospheric collision-damage path. The client reports normal impact strength through the existing `CM_updateShipOnCollision` message; the server validates the active atmospheric objvar and configuration before applying rate-limited, mass/speed-scaled chassis damage capped at 1 HP.
+- Rebuilt `clientGame` and linked `SwgClient_r.exe` in Release/Win32 successfully. The 29,019,136-byte candidate has SHA-256 `0CE9F6A798079888452A3F8F937697BB5A764944FF678C9D1FEADA5A1DBD8D64` and awaits manual installation.
+- Built `swg-swg:atmo-damage-a0e7-3e6d-b769` on Kuat. Release server/chat, all 5,697 Java sources, datatables, MIFs, TPFs, templates, and CRC generation passed. Image inspection confirmed the exact component revisions and `atmosphericFlightCollisionDamageEnabled=false`; both generated CRC catalogs match the prior image byte-for-byte.
+- Preserved the prior image as `swg-swg:rollback-pre-damage-20261205-183105`, backed up the integrity-checked chat database and logs under `/opt/swg/backups/atmo-damage-20261205-183105`, and verified every recorded checksum.
+- Gracefully saved and stopped only SWG in 56 seconds, then deployed the damage-gated candidate. The cluster reached ready with zero SWG restarts, Oracle remained healthy with zero restarts, all ports and persistent mounts were unchanged, and the focused startup-error scan was empty.

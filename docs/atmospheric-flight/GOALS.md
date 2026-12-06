@@ -50,16 +50,15 @@ Atmospheric flight must have a server-side kill switch. Planet support and tunin
 | `client-tools` | Game client C++, rendering, cameras, streaming, HUD, and supporting tools |
 | `swg-main` | Cross-repository documentation, coordination, and tested component revision tracking |
 
-## Deferred Work
+## Restoration Roadmap
 
-The first playable slice does not include:
+The first playable slice deliberately excluded the following final-live systems. With its observation, collision, navigation, and recovery defects resolved, restore them in this order:
 
-- Multiple planets
-- POB ships or passengers
-- Atmospheric weapons, PvE, PvP, or GCW airspace
-- Space AI and atmospheric NPC encounters
-- Atmosphere-to-space transitions through the live `ENTER SPACE` flow above 6000 meters
-- Generalized launch facilities or public player access
-- Polish beyond what is required to test the complete call-to-store lifecycle safely
+1. Finish transition polish and live mass/speed collision damage behind the existing default-off server switch.
+2. Restore the one-way live `ENTER SPACE` flow above 6000 meters. Do not add space-to-atmosphere entry without new live-era evidence.
+3. Validate and enable the remaining eight original planets. Kashyyyk and Mustafar remain excluded.
+4. Restore live POB, passenger, gunner, invite, kick, and escape behavior.
+5. Restore ship-to-ship, air-to-ground, ground-to-air, PvE, PvP, and GCW airspace behavior together, including the live shoulder-fired missile launcher counterplay.
+6. Remove the god-mode launch requirement only after ordinary-player transition safety and combat counterplay pass, while retaining the kill switch and planet allowlist.
 
-These features should be reconsidered only after the Corellia slice is repeatable and the building-visibility defect is understood. Physical touchdown, persistent grounded ships, and entering or exiting a landed ship are not part of the original live workflow and are not restoration goals.
+Physical touchdown, persistent grounded ships, and entering or exiting a landed ship are not part of the original live workflow and are not restoration goals.
