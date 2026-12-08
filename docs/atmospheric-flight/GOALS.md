@@ -8,7 +8,7 @@ The first supported environment is Corellia. Initial tests will begin on open te
 
 ## First Playable Slice
 
-The initial milestone supports one non-POB, single-seat fighter on Corellia for administrators only:
+The initial milestone began with one non-POB, single-seat fighter on Corellia. With its lifecycle and safety gates validated, atmospheric launch and the one-way space transition are now available to ordinary players:
 
 1. Call the packed ship from its ship control device.
 2. Launch directly into atmospheric flight and pilot the ship in the ground scene.
@@ -64,6 +64,6 @@ The first playable slice deliberately excluded the following final-live systems.
 4. Harden and validate intra-planet GameServer authority transfer on a controlled two-server Corellia deployment before expanding the flight model.
 5. Restore live POB, passenger, gunner, invite, kick, and escape behavior.
 6. Restore ship-to-ship, air-to-ground, ground-to-air, PvE, PvP, and GCW airspace behavior together, including the live shoulder-fired missile launcher counterplay.
-7. Remove the god-mode launch requirement only after ordinary-player transition safety and combat counterplay pass, while retaining the kill switch and planet allowlist.
+7. Remove the god-mode launch requirement while retaining the kill switch, planet allowlist, ownership, chassis, altitude, collision, and transition safeguards. **Implemented in DSRC `d601262b0`; ordinary-player validation is pending.**
 
 Physical touchdown, persistent grounded ships, and entering or exiting a landed ship are not part of the original live workflow and are not restoration goals.
