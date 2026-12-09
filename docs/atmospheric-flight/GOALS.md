@@ -64,6 +64,6 @@ The first playable slice deliberately excluded the following final-live systems.
 4. Harden and validate intra-planet GameServer authority transfer on a controlled two-server Corellia deployment before expanding the flight model.
 5. Restore live POB, passenger, gunner, invite, kick, and escape behavior.
 6. Restore ship-to-ship, air-to-ground, ground-to-air, PvE, PvP, and GCW airspace behavior together, including the live shoulder-fired missile launcher counterplay.
-7. Remove the god-mode launch requirement while retaining the kill switch, planet allowlist, ownership, chassis, altitude, collision, and transition safeguards. **Implemented in DSRC `d601262b0`; ordinary-player validation is pending.**
+7. Remove the god-mode launch requirement while retaining the kill switch, planet allowlist, ownership, chassis, altitude, collision, and transition safeguards. **Implemented in DSRC `d601262b0`; ordinary-player launch and ground observation are validated.**
 
 Physical touchdown, persistent grounded ships, and entering or exiting a landed ship are not part of the original live workflow and are not restoration goals.
