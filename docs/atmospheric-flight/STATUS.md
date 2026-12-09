@@ -1,6 +1,6 @@
 # Atmospheric Flight Status
 
-Last updated: 2026-12-08 (America/Chicago)
+Last updated: 2026-12-09 (America/Chicago)
 
 ## Current Phase
 
@@ -15,6 +15,8 @@ The stock starport Invite/Accept launch successfully boards Miranda, proving the
 The follow-up launch successfully placed Miranda aboard, but both Miranda and Liandra received `no such command` from the HUD's Leave Ship Station button because an atmospheric POB remains in the ground command scene. DSRC `be4430c8b` exposes the stock `pilotShip`, `unpilotShip`, and `leaveStation` definitions in that table without importing unrelated space commands. Client-assets `c87e15ca` distributes the identical compiled IFF; both clients must restart before station and boundary testing.
 
 Passenger flight, station changes, both Corellia authority crossings, atmosphere-to-space travel, landing, and escape-pod ejection now pass. The remaining gunner test showed exterior NPCs only briefly after entering a turret and then removed them, because the atmospheric ship's trigger-volume observations were delivered only to the controlling pilot client. Source `35a9339e` shares each active atmospheric player ship's trigger-volume entries and exits with every contained player client and refreshes those observations after containment or authority restoration. The server-only candidate is deployed for the persistent passenger/gunner visibility and ground-targeting regression; no client rebuild is required.
+
+Passenger gunner observation now persists, confirming that ordinary ground NPC targeting—not visibility—is the remaining test limitation. A default-off development facility is published across source `75b2bedf`, serverdata `8577d154d`, and client-tools `91861de77`: while explicitly enabled on both sides, an administrator gunner may acquire eligible living ground NPCs with the normal `X` and `Tab` controls and reduce them only to 1 HP. It excludes players, pets, mounts, invulnerable or non-PvP targets, auto turrets, non-atmospheric ships, and targets beyond 500 meters. Kuat has the server half temporarily enabled for QA; the matching Release/Win32 client build and local client setting are pending. DSRC `9eb0c9bfa` and client-assets `e4305d74` also expose the existing stock `/kickFromShip` command in the ground command table.
 
 The full planet sweep passed basic flight, terrain and structure collision, navigation, landing/store, and atmosphere-to-space launch. Every result used one GameServer per ground planet. The first two-GameServer Corellia crossing reproduced an invalid handoff: the client lost the ship HUD and rendered the contained pilot airborne at the ship's world position. Both GameServers remained healthy, but both attempted to add the incoming ship copy to network trigger volumes while it was not yet in the world. The in-world trigger guard removed those warnings, but the next crossing still lost the ship entirely from the client.
 
@@ -46,13 +48,13 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `bb126cc` plus this status update | Published; records the atmospheric POB station-command deployment and passenger-observation deployment |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `be4430c8b` | Published, fully compiled, and deployed; adds only the three stock POB station lifecycle commands to the atmospheric ground command table |
-| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `35a9339e` | Published, fully compiled, and deployed; active atmospheric POB trigger-volume observations are shared with all contained player clients and refreshed after containment or authority restoration |
-| `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `1b6161313` | Published; records `atmosphericFlightPobEnabled=false` as the normal fail-closed default |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `4127d01` plus this status update | Published; records the passenger-observation and guarded NPC-gunnery deployments |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `9eb0c9bfa` | Published, fully compiled, and deployed; exposes the unchanged stock `kickFromShip` command in the atmospheric ground table |
+| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `75b2bedf` | Published, fully compiled, and deployed; adds the fail-closed, administrator-only atmospheric NPC-gunnery test path |
+| `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `8577d154d` | Published and deployed; both POB and NPC-gunnery development gates default to `false` |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
-| `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `c87e15ca` | Published and installed; distributes the exact `210c14cf4` Release client plus the atmospheric and POB station command assets |
-| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `ed72cc9d1` | Published and built; opens the stock group-launch invitation window from an atmospheric POB SCD; installation and gameplay validation pending |
+| `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `e4305d74` | Published; distributes the validated ground command IFF containing the stock `kickFromShip` row; the prior tested executable remains published |
+| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `91861de77` | Published; adds guarded NPC acquisition for atmospheric QA; manual Release/Win32 build and installation pending |
 
 Update this table whenever a project branch is created, rebased, merged, built, deployed, or tested.
 
@@ -68,10 +70,11 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-pob-observers-enabled-b390-35a9-be44`
-- Image ID: `sha256:8b9bc6b53c93a30718ff1c4b67d4883919cdb5943705ed06caf05c5406fdcf91`
-- Running container ID: `90969029f6342879d99e97aab9d8fcbdd007224713aa210f16ac4472055b9d25`
-- Deployed: 2026-12-08 23:16 America/Chicago
+- Running image: `swg-swg:atmo-npc-gunnery-enabled-75b2-9eb0-8577`
+- Image ID: `sha256:ee2e9d96d38d7a3cd1011cfd8151001d8ce41f0af0a7926c740f8ce2fad74179`
+- Deployed: 2026-12-09 00:19 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-npc-gunnery-20261209-001955`, image ID `sha256:8b9bc6b53c93a30718ff1c4b67d4883919cdb5943705ed06caf05c5406fdcf91`
+- NPC-gunnery deployment backup: `/opt/swg/backups/atmo-npc-gunnery-20261209-001955`; the saved SWG-only shutdown completed cleanly, the corrected stationchat copy passes SQLite integrity, and the recorded SHA-256 manifest verifies.
 - Immediate rollback: `swg-swg:rollback-pre-pob-observers-20261208-231454`, image ID `sha256:a3d1f4280c48b353002e3cc707cf3deaf4a7237ddf113f5e149853f1bd2b3f73`
 - Passenger-observer deployment backup: `/opt/swg/backups/atmo-pob-observers-20261208-231454`; the saved SWG-only shutdown completed cleanly in 60 seconds, copied and live chat integrity are `ok`, and every recorded SHA-256 checksum passes.
 - Immediate rollback: `swg-swg:rollback-pre-pob-stations-20261208-205834`, image ID `sha256:499e06018bb78629f70b63af1be39b9114b363841eaf488abbf6befe17da2ed9`
@@ -99,25 +102,24 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 - Retained test image: `swg-swg:atmo-collision-damage-enabled-2308-3e6d-b769`, image ID `sha256:fe960b1c72d48073c20fe014d29d6d3bf817bef22d6ae3056acc8122b9aa0455`.
 - Older rollback images retained include `swg-swg:rollback-pre-collision-policy-20261205-223405`, `swg-swg:rollback-pre-damage-20261205-183105`, `swg-swg:rollback-pre-radial-20261205-180304`, `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
-  - `swg-main`: `b390f5129d98060bfa3461b8dff49adaee5d48c4`
-  - `dsrc`: `be4430c8b0f729641b70d5960c7ef4e47f3bcbba`
-  - `configs`: `6f5e8514ade6132b973d20e3ddbf2276280cba3`
-  - `src`: `35a9339ee73589f6e7b00c6acb0829cb7c3eb388`
-  - `serverdata`: `1b6161313d363cb584331bdc6f30e2ab259b5ee8`
-- Startup validation: schema 272 was already current; 37 PlanetServers and 38 GameServers started, including exactly two Corellia GameServers and `space_corellia`; the cluster reported ready for players; SWG remained running with zero restarts and no OOM event; Oracle remained healthy with zero restarts; the focused error scan was empty; all 12 published TCP/UDP bindings and both persistent mounts were unchanged; runtime inspection confirms collision damage remains disabled and the temporary POB test gate is enabled.
+  - `dsrc`: `9eb0c9bfa2cedb3ed1f418d70a8f37f65f6400c8`
+  - `configs`: `6f5e8514ade6132b973d20e3ddbf2276280cba3d`
+  - `src`: `75b2bedf0903e11e14e47919c74618e9aa123226`
+  - `serverdata`: `8577d154d53feb3a8f16c9ae0f61f59c856cc4fa`
+- Startup validation: schema 272 was already current; 37 PlanetServers and 38 GameServers started, including exactly two Corellia GameServers and `space_corellia`; the cluster reported ready for players; SWG remained running with zero restarts and no OOM event; Oracle remained healthy with zero restarts; the focused fatal/segfault/assert/OOM/exception scan was empty; published ports were unchanged; runtime inspection confirms collision damage remains disabled while the temporary POB and NPC-gunnery QA gates are enabled.
 - Superseded undeployed candidate: `swg-swg:atmo-corellia-6f99-c59e-546f`, image ID `sha256:67cd643efe4b359d7003bccbd0fd5e3cc382e9f1525bdb782e9513ce1c2cfa42`.
 
 ### Client Build
 
 - Source checkout: `E:\SWG Source Client Source Code\client-tools`
 - Installed source revision: `feature/atmospheric-flight-corellia` at `ed72cc9d1`
-- Current source revision: `feature/atmospheric-flight-corellia` at `ed72cc9d1`
+- Current source revision: `feature/atmospheric-flight-corellia` at `91861de77`
 - Supported build: `SwgClient`, Release/Win32 only; the solution target rebuilt the required dependencies and linked successfully
 - Installed executable: `SwgClient_r.exe`, 29,021,184 bytes, SHA-256 `327F7BF5DF159A057A3B44A2D75A668DE095F77B7FCBCFDF357E269E41159AB2`; built from `ed72cc9d1`; publication is pending gameplay validation
-- Client asset package revision: `client-assets` `07b01cc6`; exact executable published 2026-12-07
+- Client asset package revision: `client-assets` `e4305d74`; it retains the last tested executable and adds the validated `kickFromShip` ground command table
 - Installed loose assets:
   - `string/en/space/space_interaction.stf` SHA-256 `87FC5C6015FB970264E719D46ADC5D7FFA0DB4AE697EE98E458DDE95CF1382F7`
-  - `datatables/command/command_table_ground.iff` SHA-256 `AD3DEB49A7BBC257AAC2DF65FF50A91739D7DBFDE22C1C0980EA830F10208AB0`
+  - published `datatables/command/command_table_ground.iff` SHA-256 `97398352B9FFEB63FB65C59D7B54764523342792C97FDA5BB134DDD19DA8E7A7`
 - Previous executable and command table are recoverable under `E:\SWGSource Client v3.0\_codex_backups\atmo-enter-space-20261206-0010`.
 - Current installed-client result: POB-34 through POB-36 pass the solo YT-1300 authority, landing, waypoint, atmosphere-to-space, return, and packing regressions while retaining the earlier fighter baseline.
 
@@ -525,3 +527,13 @@ Add one row per meaningful server deployment or manually installed client execut
 - Passenger testing then passed atmospheric boarding, station changes, both Corellia authority crossings, atmosphere-to-space travel, ordinary landing, and escape-pod ejection. From a gunner station, however, exterior NPCs appeared for only a few seconds and could not be targeted or hit. The same NPCs remained visible to the pilot, isolating the first failure to passenger observation delivery rather than the ship-wide visibility policy. Stuck running and turret drift during two-client testing remain classified as focus-loss input artifacts unless reproduced with cleared input while stationary.
 - Published source `35a9339e`. A player ship's network trigger volume now delivers entries and exits to the controlling client and every contained player client, with client deduplication. Active atmospheric POBs replay their current trigger-volume memberships to passenger clients after containment or authority restoration, covering initial boarding and multiserver handoff without changing inactive ships or the client.
 - The legacy server workflow passed, and Kuat compiled and linked both modified native units plus the complete Java/content pipeline into `swg-swg:atmo-pob-observers-enabled-b390-35a9-be44` (`sha256:8b9bc6b53c93a30718ff1c4b67d4883919cdb5943705ed06caf05c5406fdcf91`). Captured `/opt/swg/backups/atmo-pob-observers-20261208-231454`, retained the predecessor as `swg-swg:rollback-pre-pob-observers-20261208-231454`, and completed a clean 60-second saved SWG-only cutover without restarting Oracle. Kuat is ready with 37 PlanetServers, 38 GameServers, both Corellia authorities plus `space_corellia`, zero restarts/OOMs, healthy Oracle, unchanged mounts, POB enabled, collision damage disabled, and an empty focused startup-error scan. Persistent passenger/gunner NPC visibility and targeting are pending; no client rebuild is required.
+
+### 2026-12-09 guarded atmospheric NPC gunnery and kick command
+
+- Confirmed the passenger gunner continues to observe exterior NPCs. Ordinary ground NPCs are intentionally absent from stock ship target acquisition and damage handling, so this is a test-policy gap rather than another observation failure.
+- Published source `75b2bedf` and client-tools `91861de77` with the matching default-off `atmosphericFlightDebugNpcGunneryEnabled` gate. When both sides explicitly enable it, a God-mode gunner in an active atmospheric player ship may acquire eligible living NPC creatures with `X` or `Tab` within 500 meters. The server independently validates the gunner, ship, scene, target type, PvP eligibility, and range before applying average equipped-weapon damage capped at 1 remaining HP. Players, pets, mounts, invulnerable or non-PvP NPCs, auto turrets, and ordinary space or ground combat remain unchanged.
+- Published serverdata `8577d154d` with the new gate explicitly `false`. The normal image therefore remains fail-closed; only Kuat's temporary test overlay enables the server side. Collision damage remains disabled and POB testing remains enabled.
+- Published DSRC `9eb0c9bfa`, exposing the existing stock `kickFromShip` row in the ground command table. Published client-assets `e4305d74` with the exact generated 6,637-byte IFF, SHA-256 `97398352B9FFEB63FB65C59D7B54764523342792C97FDA5BB134DDD19DA8E7A7`; SWG Asset Studio decoding confirmed exactly one `kickFromShip` definition.
+- The first native build exposed a missing network-ID include and an invalid private attribute call. Source `75b2bedf` corrected both by including `NetworkIdManager` and routing the authority-safe capped damage through the public attribute setter. The complete native server/chat, Java, datatable, TPF/template, and CRC build then passed in `swg-swg:atmo-npc-gunnery-base-75b2-9eb0-8577` (`sha256:62356525487d28382c8e54b9a9f692cb9e9563a2cd4184d424ce4dc5f23e1900`).
+- Captured `/opt/swg/backups/atmo-npc-gunnery-20261209-001955`, retained the predecessor as `swg-swg:rollback-pre-npc-gunnery-20261209-001955`, and deployed the explicit test layer `swg-swg:atmo-npc-gunnery-enabled-75b2-9eb0-8577` (`sha256:ee2e9d96d38d7a3cd1011cfd8151001d8ce41f0af0a7926c740f8ce2fad74179`). The initial Compose command accidentally selected the default `docker` project and created only isolated empty resources; they were removed, and the successful cutover used explicit project `swg`. The real Oracle container and data volume were never replaced or modified.
+- Final validation found the cluster ready with exactly 37 PlanetServers and 38 GameServers, two Corellia authorities, zero SWG or Oracle restarts, no OOM event, healthy Oracle, unchanged ports, no stray `docker-*` resources, and an empty focused fatal/segfault/assert/OOM/exception scan. The client half still requires Russ's manual Release/Win32 build, installation, and explicit local gate before gameplay testing.
