@@ -1,6 +1,6 @@
 # Atmospheric Flight Status
 
-Last updated: 2026-12-07 (America/Chicago)
+Last updated: 2026-12-08 (America/Chicago)
 
 ## Current Phase
 
@@ -9,6 +9,8 @@ Last updated: 2026-12-07 (America/Chicago)
 The fighter slice is enabled and administrator-validated on all ten original live planets: Corellia, Tatooine, Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4. Ordinary-player regression begins on Corellia before relying on the broader allowlist. Kashyyyk and Mustafar remain excluded.
 
 POB restoration has completed its guarded solo-pilot slice. The YT-1300 now passes repeated landing, avatar restoration, both Coronet-Tyrena authority crossings, waypoint presentation, fighter/on-foot/indoor/space waypoint regressions, atmosphere-to-space transition, ordinary return travel, and final packing. POB-37 then proved that an airborne fighter or YT-1300 was not observed by a nearby ground character even at five meters, while landing immediately restored mutual visibility; it also proved that the shutdown-era `/inviteShip` workflow is absent from this source baseline. The first POB-38 server candidate successfully created the ship's network volume but exposed the stock `ShipObject::isVisibleOnClient()` ground-scene veto. Source `7c6cf718` permits only ships carrying `atmosphericFlight.active` through that final visibility gate. DSRC `d601262b0` now assigns that marker before unpack so the initial non-god observation succeeds, removes the launch and `ENTER SPACE` god gates, and retains the group, scene/cell, 64-meter, uniqueness, capacity, ownership, planet, chassis, and altitude checks. Client `ed72cc9d1` retains the stock group-launch invitation window. Collision-damage policy is unchanged.
+
+The stock starport Invite/Accept launch successfully boards Miranda, proving the client accepted-member state and command payload are sound. Atmospheric launch still left her behind after the first authority-safe warp candidate because its additional `exists`, `isPlayer`, passenger-group, in-world, and exact-location checks require a locally authoritative passenger object. DSRC `43a5d1070` now validates requested passengers against the pilot group's authoritative member roster and the cluster-aware active-player query while retaining uniqueness, expansion entitlement, and interior capacity checks. The authority-safe cell warp remains unchanged. The new two-server Corellia deployment is ready for the Liandra/Miranda boarding regression.
 
 The full planet sweep passed basic flight, terrain and structure collision, navigation, landing/store, and atmosphere-to-space launch. Every result used one GameServer per ground planet. The first two-GameServer Corellia crossing reproduced an invalid handoff: the client lost the ship HUD and rendered the contained pilot airborne at the ship's world position. Both GameServers remained healthy, but both attempted to add the incoming ship copy to network trigger volumes while it was not yet in the world. The in-world trigger guard removed those warnings, but the next crossing still lost the ship entirely from the client.
 
@@ -40,8 +42,8 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `8d78d2c` plus this status update | Published; records the ordinary-player gate removal, complete build, deployment, and pending validation |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `d601262b0` | Published, fully compiled, and deployed; permits ordinary-player launch/transition and marks ships active before initial observation while retaining all non-god safety checks |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `b761081` plus this status update | Published; records the passenger-warp deployment and the current multiserver-safe passenger-validation deployment |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `43a5d1070` | Published, fully compiled, and deployed; validates invited POB passengers through cluster-safe group and active-player data before requesting the authority-safe cell warp |
 | `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `7c6cf718` | Published, fully compiled, and deployed; active atmospheric ships pass the final ground-client visibility policy while inactive ground ships retain the stock restriction |
 | `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `1b6161313` | Published; records `atmosphericFlightPobEnabled=false` as the normal fail-closed default |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
@@ -62,11 +64,12 @@ Update this table whenever a project branch is created, rebased, merged, built, 
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-player-flight-enabled-b390-7c6c-d601`
-- Image ID: `sha256:064c1705e84ec924df4e6b609eaaf1213b6184ad194cb46aa68448f1f0eaa8f6`
-- Running container ID: `84ca04ba60e35e24e2965d2cf17757aaefe407335a9cc0e18c43b59482161c47`
-- Deployed: 2026-12-07 23:31 America/Chicago
-- Immediate rollback: `swg-swg:rollback-pre-player-flight-20261207-233103`
+- Running image: `swg-swg:atmo-passenger-validation-enabled-b390-7c6c-43a5`
+- Image ID: `sha256:499e06018bb78629f70b63af1be39b9114b363841eaf488abbf6befe17da2ed9`
+- Running container ID: `56b0395609fdc7156cd2798d10ec24ec30a20552301ca1cbd7d5a4a55d89c925`
+- Deployed: 2026-12-08 20:28 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-passenger-validation-20261208-202701`, image ID `sha256:fa603b02662fac95deef325dd3fd0c2685f83859499b78c9a2be51491e125527`
+- Passenger-validation deployment backup: `/opt/swg/backups/atmo-passenger-validation-20261208-202701`; the saved SWG-only shutdown completed cleanly in approximately 53 seconds, copied chat integrity is `ok`, and every recorded SHA-256 checksum passes.
 - Immediate interlock rollback: `swg-swg:rollback-pre-pob-interlock-20261206-200148`, image ID `sha256:6f1b6179d3229ccc71c0f9741a825f25a04c13479bb397577548d744459b53b3`
 - POB interlock backup: `/opt/swg/backups/pob-interlock-20261206-200148`; the saved SWG-only shutdown completed cleanly in 38 seconds, both chat integrity checks report `ok`, and all 21 SHA-256 manifest entries pass.
 - Immediate landing-fix rollback: `swg-swg:rollback-pre-pob-landing-fix-20261206-193553`, image ID `sha256:1c634df3336ea3ce3b354b549ca2bda9ba191f4e3f51da77bebe12aac91c927b`
@@ -90,11 +93,11 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 - Retained test image: `swg-swg:atmo-collision-damage-enabled-2308-3e6d-b769`, image ID `sha256:fe960b1c72d48073c20fe014d29d6d3bf817bef22d6ae3056acc8122b9aa0455`.
 - Older rollback images retained include `swg-swg:rollback-pre-collision-policy-20261205-223405`, `swg-swg:rollback-pre-damage-20261205-183105`, `swg-swg:rollback-pre-radial-20261205-180304`, `swg-swg:atmo-corellia-tatooine-6f99-c59e-fbb8`, `swg-swg:atmo-corellia-6038-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-c59e-d0b6`, `swg-swg:atmo-corellia-a4d5-d0b6`, `swg-swg:atmo-corellia-eac4-d0b6`, `swg-swg:atmo-corellia-6be1-d0b6`, and `swg-swg:all-master-f664-e601-ddbb-final`
 - Image component revisions:
-  - `swg-main`: `6e2ff68cf7d5a3d93914d03afbba6c1f5ba86b00`
-  - `dsrc`: `8aa562a14531a776812f7eeff7bb98f38730c429`
-  - `configs`: `c59e9c00fc57c8942ddb4a74f92d16f81ff131a1`
-  - `src`: `2807923d56a1d4ed41f6b206a91dc8a8fc8847c9`
-  - `serverdata`: `10c83c7a5d3b4b42da35cbe4a334594cc0b3486c`
+  - `swg-main`: `b390f5129d98060bfa3461b8dff49adaee5d48c4`
+  - `dsrc`: `43a5d1070ef9058c2d8d9d62ce4e3d87a3f91bf4`
+  - `configs`: `6f5e8514ade6132b973d20e3ddbf2276280cba3`
+  - `src`: `7c6cf71870eefa8a50b99e05a939c40ae95df5a3`
+  - `serverdata`: `1b6161313d363cb584331bdc6f30e2ab259b5ee8`
 - Startup validation: schema 272 was already current; 37 PlanetServers and 38 GameServers started, including exactly two Corellia GameServers and `space_corellia`; the cluster reported ready for players; SWG remained running with zero restarts and no OOM event; Oracle remained healthy with zero restarts; the focused error scan was empty; all 12 published TCP/UDP bindings and both persistent mounts were unchanged; runtime inspection confirms collision damage remains disabled and the temporary POB test gate is enabled.
 - Superseded undeployed candidate: `swg-swg:atmo-corellia-6f99-c59e-546f`, image ID `sha256:67cd643efe4b359d7003bccbd0fd5e3cc382e9f1525bdb782e9513ce1c2cfa42`.
 
@@ -506,3 +509,6 @@ Add one row per meaningful server deployment or manually installed client execut
 - Published DSRC `d55220591`. Atmospheric POB boarding now reserves only real interior-cell starts, preserves the stock one-based launch index, and requests an authority-safe `warpPlayer()` into the airborne ship cell using the ship's world position plus the selected cell-local coordinates. Turret-only starts are excluded from this passenger slice. Validation failures and successful warp requests receive distinct customer-service records.
 - Built full Release image `swg-swg:atmo-passenger-warp-b390-7c6c-d552` and POB-enabled deployment image `swg-swg:atmo-passenger-warp-enabled-b390-7c6c-d552` (`sha256:fa603b02662fac95deef325dd3fd0c2685f83859499b78c9a2be51491e125527`). Native server/chat, all 5,697 Java sources, datatables, MIFs, TPFs, templates, and CRC processing passed; the compiled class contains the new rejection and warp-request records.
 - Captured `/opt/swg/backups/atmo-passenger-warp-20261208-192820`, retained the prior image as `swg-swg:rollback-pre-passenger-warp-20261208-192820`, and completed a clean saved SWG-only deployment without restarting Oracle. Schema 272 is current; the cluster is ready with exactly 37 PlanetServers and 38 GameServers, including Corellia preload 1 and 2 plus `space_corellia`; SWG and healthy Oracle have zero restarts/OOMs; all 12 bindings and both persistent mounts are unchanged; POB remains enabled, collision damage remains disabled, and the focused startup-error scan is empty. Two-character boarding validation is pending.
+- Normal starport group launch successfully carried Miranda aboard the YT-1300, while atmospheric group launch with the same accepted invitation still left her on the ground. This isolates the defect from the client invitation list and command payload to the atmospheric server path. Its local-object validation rejected remote passengers before the authority-safe warp could run.
+- Published DSRC `43a5d1070`. Atmospheric POB validation now uses the pilot group's authoritative member roster and cluster-aware `isPlayerActive()` query instead of `exists()`, `isPlayer()`, remote `getGroupObject()`, `isInWorld()`, and local location/range calls. Valid IDs must remain unique, grouped, active, space-entitled, and within interior capacity. Requested, accepted, rejected, and warp-requested records are emitted to the server log.
+- Built and deployed `swg-swg:atmo-passenger-validation-enabled-b390-7c6c-43a5` (`sha256:499e06018bb78629f70b63af1be39b9114b363841eaf488abbf6befe17da2ed9`). The complete Java, datatable, template, and CRC pipeline passed and the unchanged native binaries were checksum-verified. Captured `/opt/swg/backups/atmo-passenger-validation-20261208-202701`, retained the exact predecessor as `swg-swg:rollback-pre-passenger-validation-20261208-202701`, and completed a clean saved SWG-only cutover without restarting Oracle. The cluster is ready with 37 PlanetServers, 38 GameServers, Corellia preload 1 and 2 plus `space_corellia`, zero restarts/OOMs, healthy Oracle, unchanged ports/mounts, and an empty focused startup-error scan. Liandra/Miranda atmospheric boarding validation is pending; no client rebuild is required.
