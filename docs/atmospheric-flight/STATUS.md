@@ -236,22 +236,42 @@ Run this only after the ten-planet sweep and after preserving the current full-w
 | NPC-QA-41 | `swg-swg:atmo-npc-gunnery-enabled-fe78-f5be-8577` | `5ee895abf`; installed SHA-256 `301DDB3A...82E13C9` | Installed `f7efe25f` | Retest protected NPC acquisition through the actual `X` variable-reticle path and `Tab`, confirm the visible bracket/name, then validate nonlethal turret damage and exclusions | Build and controlled installation passed hash verification; gameplay validation pending |
 | NPC-QA-42 | `swg-swg:atmo-npc-gunnery-enabled-5b32-f5be-8577` | `4366ca2bf`; installed SHA-256 `C94AB6A8...B092A` | Installed `f7efe25f` | Retest acquisition as a non-God player | Passed acquisition; exposed stale upper-right ship statistics for an NPC lock and confirmed the next candidate must support lethal private-server hunting without ever bypassing player PvP |
 | NPC-QA-43 | `swg-swg:atmo-npc-hunting-enabled-77e1-f5be-8577` | `27d422051`; installed SHA-256 `81CFC616...223C` | Installed `f7efe25f` | Acquire a normal ground-targetable NPC with `X` and `Tab`, confirm only creature status is shown, kill it from the turret, verify killer/death handling, reject players/pets/mounts/structures, then retarget a ship | Build, install, deployment, and infrastructure validation passed; gameplay validation pending |
-| NPC-QA-44 | `swg-swg:atmo-npc-aim-enabled-a7c6-f5be-8577` | `3e55b9e81`; installed SHA-256 `AAFEB155...7721C` | Installed `f7efe25f`; binary publication intentionally pending | Target and kill a normal NPC from a POB turret; verify the fixed creature presentation and selected-target tolerance, then switch among NPC, corpse, airborne fighter, and POB targets from fighter, POB pilot, and POB gunner views to regress stock ship acquisition, lead, bracket, MFD, damage, cycling, landing, and relaunch behavior | Release client and full server builds passed; controlled client installation, rollback-safe deployment, and infrastructure validation passed; gameplay validation pending |
+| NPC-QA-44A | `swg-swg:atmo-npc-aim-enabled-a7c6-f5be-8577` | `3e55b9e81`; installed SHA-256 `AAFEB155...7721C` | Installed `f7efe25f`; binary publication intentionally pending | From a POB turret, validate ground-NPC acquisition, fixed creature presentation, selected-target tolerance, obstruction, lethal damage, corpse presentation, and corpse cycling | Infrastructure ready; gameplay pending |
+| NPC-QA-44B | Same candidate as 44A | Same client as 44A | Same assets as 44A | With a second-account character on the ground, prove the debug target pool and damage path never accept a player or bypass ordinary PvP rules | Gameplay pending |
+| NPC-QA-44C | Same candidate as 44A | Same client as 44A | Same assets as 44A | On a planet, validate fighter/POB acquisition and stock ship presentation from fighter, POB pilot, and POB gunner views, including target switching and landing/relaunch cleanup | Gameplay pending |
+| NPC-QA-44D | Same candidate as 44A | Same client as 44A | Same assets as 44A | In normal space, regress stock NPC-ship targeting, presentation, component targeting, combat, destruction, and selection cleanup; player-ship targeting is optional if a second space client is convenient | Gameplay pending |
 | Planets-01 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Enable Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4 in one configuration layer; then validate each planet independently | Passed on all ten original live planets; basic flight, collision, navigation, landing/store, and atmosphere-to-space launch remained functional |
 
 Add one row per meaningful server deployment or manually installed client executable. Do not overwrite prior results.
 
-### NPC-QA-44 Gameplay Procedure
+### NPC-QA-44 Segmented Gameplay Procedure
+
+Run each segment as a separate session and record it independently. A failure pauses only that segment unless its fix changes a code path already validated elsewhere.
+
+#### 44A — Ground NPCs
 
 1. From a POB turret, select a normal living ground NPC with both `X` and `Tab`. Confirm a fixed upper-right creature panel with name, level, range, and health but no process/network ID; the world bracket must remain at least 24 pixels and yellow.
-2. Fire directly and slightly off-center. The selected-target tolerance should make a shot within three meters outside the appearance sphere hit, while an earlier building or terrain intersection must block it. Confirm players, pets, mounts, structures, dead targets, and targets beyond 500 meters remain ineligible.
+2. Fire directly and slightly off-center. A selected-target shot within three meters outside the appearance sphere should hit, while an earlier building or terrain intersection must block it. Confirm pets, mounts, structures, dead targets, and targets beyond 500 meters remain ineligible.
 3. Kill the NPC. Keep it selected and confirm zero health, a dim-gray bracket, no lead indicator, and no ship shields/armor/systems/chassis panel. Press `Tab` and confirm cycling skips the corpse.
-4. With the second account holding an atmospheric fighter stationary, acquire it from an atmospheric fighter and from the POB pilot station using both targeting actions. Confirm the stock ship bracket, predicted lead, range, and ship MFD return with correct shields, armor, systems, and chassis.
-5. In the POB, leave the pilot station and occupy a gunner station while the second-account fighter remains present. Reacquire the fighter and confirm the same stock ship presentation. Then use the fighter to acquire the POB and confirm the POB is represented as a ship, not an NPC.
-6. Switch repeatedly among a living NPC, selected corpse, fighter, and POB. No status panel, bracket, lead marker, or ship percentages may remain from the previous target. Ordinary PvP consent and attackability continue to govern any ship weapon damage.
-7. Land and relaunch both ship types, then repeat ship acquisition once. Confirm cleanup does not leave a stale target and normal ship targeting returns after relaunch.
 
-NPC-QA-44 passes only when both the debug NPC behavior and every stock ship-targeting regression above pass. Do not publish `SwgClient_r.exe` to `client-assets` before that result.
+#### 44B — Ground Players
+
+1. Place the second-account character near the atmospheric ship and attempt acquisition with the same NPC targeting actions. The character must never enter the debug NPC target pool.
+2. Fire directly at and near that character. Debug gunnery must apply no player damage; normal SWG consent and PvP-zone rules remain authoritative in every player state tested.
+
+#### 44C — Atmospheric Ships
+
+1. Launch a fighter and POB on the two accounts. Acquire fighter-to-POB and POB-to-fighter from fighter and POB pilot views with both targeting actions. Confirm the stock ship bracket, predicted lead, range, and correct shields, armor, systems, and chassis MFD.
+2. Leave the POB pilot station, occupy a gunner station, and reacquire the second-account fighter. Confirm the same stock ship presentation, then use the fighter to acquire the POB and confirm it remains represented as a ship.
+3. Switch repeatedly among a living NPC, corpse, fighter, and POB. No panel, bracket, lead marker, or ship percentages may remain from the previous target. Land and relaunch both ships, reacquire them, and confirm cleanup leaves no stale target.
+
+#### 44D — Ships in Normal Space
+
+1. Enter normal space after the planetary segments. Acquire NPC ships with `X`, `Tab`, and ordinary target cycling.
+2. Confirm stock lead prediction, bracket, range, ship MFD, component targeting, weapon hits, destruction, and selection cleanup. The atmospheric debug-NPC presentation and tolerance must not activate in space.
+3. If bringing the second account into space is convenient, also acquire its player ship and confirm normal PvP restrictions. This additional player-ship check is optional; NPC-ship targeting and combat are required.
+
+Do not publish `SwgClient_r.exe` to `client-assets` until 44A through 44D pass. A deferred optional player-ship check in 44D does not block publication.
 
 ## Gameplay Findings
 
