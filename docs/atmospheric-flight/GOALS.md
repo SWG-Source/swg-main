@@ -63,7 +63,12 @@ The first playable slice deliberately excluded the following final-live systems.
 3. Validate and enable the remaining eight original planets. Kashyyyk and Mustafar remain excluded.
 4. Harden and validate intra-planet GameServer authority transfer on a controlled two-server Corellia deployment before expanding the flight model.
 5. Restore live POB, passenger, gunner, invite, kick, and escape behavior.
-6. Restore ship-to-ship, air-to-ground, ground-to-air, PvE, PvP, and GCW airspace behavior together, including the live shoulder-fired missile launcher counterplay.
+6. Restore ship-to-ship, air-to-ground, ground-to-air, PvE, PvP, and GCW airspace behavior together, including the live shoulder-fired missile launcher counterplay and the documented GU 22.2 pilot-fired ground space bombs with 32-meter distance-falloff AOE.
 7. Remove the god-mode launch requirement while retaining the kill switch, planet allowlist, ownership, chassis, altitude, collision, and transition safeguards. **Implemented in DSRC `d601262b0`; ordinary-player launch and ground observation are validated.**
 
 Physical touchdown, persistent grounded ships, and entering or exiting a landed ship are not part of the original live workflow and are not restoration goals.
+
+## Post-Beta Optional Extensions
+
+- Vanilla ship guns remain single-impact weapons; missed bolts may physically strike a different object but do not apply radial damage.
+- A private-server ship-gun splash mode may be added only after beta behind a new default-off configuration setting. Its initial design is restricted to eligible ground NPCs and must never bypass player PvP consent or damage pets, mounts, civic objects, installations, or player structures.

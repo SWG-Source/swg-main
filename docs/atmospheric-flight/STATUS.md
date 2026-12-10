@@ -236,8 +236,8 @@ Run this only after the ten-planet sweep and after preserving the current full-w
 | NPC-QA-41 | `swg-swg:atmo-npc-gunnery-enabled-fe78-f5be-8577` | `5ee895abf`; installed SHA-256 `301DDB3A...82E13C9` | Installed `f7efe25f` | Retest protected NPC acquisition through the actual `X` variable-reticle path and `Tab`, confirm the visible bracket/name, then validate nonlethal turret damage and exclusions | Build and controlled installation passed hash verification; gameplay validation pending |
 | NPC-QA-42 | `swg-swg:atmo-npc-gunnery-enabled-5b32-f5be-8577` | `4366ca2bf`; installed SHA-256 `C94AB6A8...B092A` | Installed `f7efe25f` | Retest acquisition as a non-God player | Passed acquisition; exposed stale upper-right ship statistics for an NPC lock and confirmed the next candidate must support lethal private-server hunting without ever bypassing player PvP |
 | NPC-QA-43 | `swg-swg:atmo-npc-hunting-enabled-77e1-f5be-8577` | `27d422051`; installed SHA-256 `81CFC616...223C` | Installed `f7efe25f` | Acquire a normal ground-targetable NPC with `X` and `Tab`, confirm only creature status is shown, kill it from the turret, verify killer/death handling, reject players/pets/mounts/structures, then retarget a ship | Build, install, deployment, and infrastructure validation passed; gameplay validation pending |
-| NPC-QA-44A | `swg-swg:atmo-npc-aim-enabled-a7c6-f5be-8577` | `3e55b9e81`; installed SHA-256 `AAFEB155...7721C` | Installed `f7efe25f`; binary publication intentionally pending | From a POB turret, validate ground-NPC acquisition, fixed creature presentation, selected-target tolerance, obstruction, lethal damage, corpse presentation, and corpse cycling | Infrastructure ready; gameplay pending |
-| NPC-QA-44B | Same candidate as 44A | Same client as 44A | Same assets as 44A | With a second-account character on the ground, prove the debug target pool and damage path never accept a player or bypass ordinary PvP rules | Gameplay pending |
+| NPC-QA-44A | `swg-swg:atmo-npc-aim-enabled-a7c6-f5be-8577` | `3e55b9e81`; installed SHA-256 `AAFEB155...7721C` | Installed `f7efe25f`; binary publication intentionally pending | Validate ground-NPC acquisition and presentation from ARC-170 pilot, POB pilot, and POB gunner stations; validate actual gun damage, tolerance, obstruction, death, and corpse handling from the ARC pilot gun and POB turret | Infrastructure ready; gameplay pending |
+| NPC-QA-44B | Same candidate as 44A | Same client as 44A | Same assets as 44A | With a second-account character on the ground, prove ARC pilot and POB gunner fire never enter the debug player-damage path and POB-pilot targeting never bypasses ordinary PvP rules | Gameplay pending |
 | NPC-QA-44C | Same candidate as 44A | Same client as 44A | Same assets as 44A | On a planet, validate fighter/POB acquisition and stock ship presentation from fighter, POB pilot, and POB gunner views, including target switching and landing/relaunch cleanup | Gameplay pending |
 | NPC-QA-44D | Same candidate as 44A | Same client as 44A | Same assets as 44A | In normal space, regress stock NPC-ship targeting, presentation, component targeting, combat, destruction, and selection cleanup; player-ship targeting is optional if a second space client is convenient | Gameplay pending |
 | Planets-01 | `swg-swg:atmo-ten-planets-10c8-0f3c-2308` | `061820d0f`; installed SHA-256 `0264814E...E9E7527D` | `badabdbfc` loose overrides | Enable Naboo, Rori, Talus, Dantooine, Lok, Dathomir, Endor, and Yavin 4 in one configuration layer; then validate each planet independently | Passed on all ten original live planets; basic flight, collision, navigation, landing/store, and atmosphere-to-space launch remained functional |
@@ -250,14 +250,17 @@ Run each segment as a separate session and record it independently. A failure pa
 
 #### 44A — Ground NPCs
 
-1. From a POB turret, select a normal living ground NPC with both `X` and `Tab`. Confirm a fixed upper-right creature panel with name, level, range, and health but no process/network ID; the world bracket must remain at least 24 pixels and yellow.
-2. Fire directly and slightly off-center. A selected-target shot within three meters outside the appearance sphere should hit, while an earlier building or terrain intersection must block it. Confirm pets, mounts, structures, dead targets, and targets beyond 500 meters remain ineligible.
-3. Kill the NPC. Keep it selected and confirm zero health, a dim-gray bracket, no lead indicator, and no ship shields/armor/systems/chassis panel. Press `Tab` and confirm cycling skips the corpse.
+1. From the ARC-170 pilot station, select a normal living ground NPC with both `X` and `Tab`. Confirm a fixed upper-right creature panel with name, level, range, and health but no process/network ID; the world bracket must remain at least 24 pixels and yellow.
+2. Fire the ARC pilot-controlled gun directly and slightly off-center. A selected-target shot within three meters outside the appearance sphere should hit, while an earlier building or terrain intersection must block it.
+3. Repeat acquisition, presentation, direct and assisted hits, and obstruction from a POB gunner turret.
+4. From the POB pilot station, validate acquisition, bracket, status, range, cycling, and target cleanup. Do not expect gun damage from a POB pilot station without a pilot-controlled gun; pilot-fired ground missiles are deferred.
+5. Kill an NPC with either tested gun. Keep it selected and confirm zero health, a dim-gray bracket, no lead indicator, and no ship shields/armor/systems/chassis panel. Press `Tab` and confirm cycling skips the corpse.
+6. Change between POB pilot and gunner stations and confirm no target or presentation state remains incorrectly tied to the previous station. Confirm pets, mounts, structures, dead targets, and targets beyond 500 meters remain ineligible.
 
 #### 44B — Ground Players
 
-1. Place the second-account character near the atmospheric ship and attempt acquisition with the same NPC targeting actions. The character must never enter the debug NPC target pool.
-2. Fire directly at and near that character. Debug gunnery must apply no player damage; normal SWG consent and PvP-zone rules remain authoritative in every player state tested.
+1. Place the second-account character near the atmospheric ship and attempt acquisition from the ARC pilot, POB pilot, and POB gunner stations. The character must never enter the debug NPC target pool.
+2. Fire the ARC pilot-controlled gun and a POB turret directly at and near that character. Debug gunnery must apply no player damage; normal SWG consent and PvP-zone rules remain authoritative in every player state tested.
 
 #### 44C — Atmospheric Ships
 
@@ -272,6 +275,11 @@ Run each segment as a separate session and record it independently. A failure pa
 3. If bringing the second account into space is convenient, also acquire its player ship and confirm normal PvP restrictions. This additional player-ship check is optional; NPC-ship targeting and combat are required.
 
 Do not publish `SwgClient_r.exe` to `client-assets` until 44A through 44D pass. A deferred optional player-ship check in 44D does not block publication.
+
+### Deferred Air-to-Ground Ordnance
+
+- Restore vanilla GU 22.2 pilot-fired space-bomb missiles after the current gun-targeting beta. Preserve the documented pilot-only dumb impact point, 250–500 meter firing range, warning marker, battlefield restriction, 32-meter enemy-character AOE, distance falloff, warmup, cooldown, armor, overload, and PvP rules.
+- Ordinary ship guns remain single-impact weapons for vanilla fidelity. A non-vanilla gun-splash option belongs after beta behind a new configuration setting that defaults to `false`; its radius, falloff, eligible NPC-only scope, and hard player/structure exclusions must be designed and reviewed before implementation.
 
 ## Gameplay Findings
 
