@@ -11,7 +11,6 @@ ARG MAKE_JOBS=8
 # in build.properties.
 ARG SWG_MAIN_REPO=https://github.com/SWG-Source/swg-main.git
 ARG SWG_MAIN_REF=master
-ARG SOURCE_REVISION=unknown
 ARG CMAKE_VERSION=3.17.5
 ARG ORACLE_IC=21.18.0.0.0-1
 ARG ORACLE_IC_DIR=2118000
@@ -61,6 +60,7 @@ ENV ORACLE_HOME=/usr/lib/oracle/21/client64 \
 ENV PATH=${ORACLE_HOME}/bin:${PATH} \
     LD_LIBRARY_PATH=${ORACLE_HOME}/lib:${JAVA_HOME}/lib/server
 
+ARG SOURCE_REVISION=unknown
 RUN echo "Source revision cache key: ${SOURCE_REVISION}" \
     && git config --global user.name swg-docker && git config --global user.email swg-docker@localhost \
     && git clone ${SWG_MAIN_REPO} /swg-main \
