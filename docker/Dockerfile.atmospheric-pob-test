@@ -8,6 +8,7 @@ ARG SERVERDATA_REVISION
 
 LABEL swg.atmospheric-pob-test="enabled" \
       swg.atmospheric-debug-npc-gunnery="enabled" \
+      swg.atmospheric-space-bombs="enabled" \
       swg.collision-damage="disabled" \
       swg.fullworld-corellia-servers="2" \
       org.opencontainers.image.revision.src="${SRC_REVISION}" \
@@ -15,9 +16,10 @@ LABEL swg.atmospheric-pob-test="enabled" \
       org.opencontainers.image.revision.configs="${CONFIGS_REVISION}" \
       org.opencontainers.image.revision.serverdata="${SERVERDATA_REVISION}"
 
-RUN sed -i "/^[[:space:]]*atmosphericFlightPobEnabled=/d; /^[[:space:]]*atmosphericFlightDebugNpcGunneryEnabled=/d" /swg-main/serverdata/misc/override.cfg \
-    && printf "\tatmosphericFlightPobEnabled=true\n\tatmosphericFlightDebugNpcGunneryEnabled=true\n" >> /swg-main/serverdata/misc/override.cfg \
+RUN sed -i "/^[[:space:]]*atmosphericFlightPobEnabled=/d; /^[[:space:]]*atmosphericFlightDebugNpcGunneryEnabled=/d; /^[[:space:]]*atmosphericFlightSpaceBombsEnabled=/d" /swg-main/serverdata/misc/override.cfg \
+    && printf "\tatmosphericFlightPobEnabled=true\n\tatmosphericFlightDebugNpcGunneryEnabled=true\n\tatmosphericFlightSpaceBombsEnabled=true\n" >> /swg-main/serverdata/misc/override.cfg \
     && test "$(grep -c '^[[:space:]]*atmosphericFlightPobEnabled=true$' /swg-main/serverdata/misc/override.cfg)" = 1 \
     && test "$(grep -c '^[[:space:]]*atmosphericFlightDebugNpcGunneryEnabled=true$' /swg-main/serverdata/misc/override.cfg)" = 1 \
+    && test "$(grep -c '^[[:space:]]*atmosphericFlightSpaceBombsEnabled=true$' /swg-main/serverdata/misc/override.cfg)" = 1 \
     && test "$(grep -c '^[[:space:]]*atmosphericFlightCollisionDamageEnabled=false' /swg-main/serverdata/misc/override.cfg)" = 1 \
     && test "$(grep -c '^preloadDataTableName=datatables/planet_server/preload_list_atmospheric_corellia2.iff$' /swg-main/exe/linux/localOptions.cfg)" = 1
