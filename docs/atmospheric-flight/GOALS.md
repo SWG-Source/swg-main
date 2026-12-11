@@ -72,3 +72,5 @@ Physical touchdown, persistent grounded ships, and entering or exiting a landed 
 
 - Vanilla ship guns remain single-impact weapons; missed bolts may physically strike a different object but do not apply radial damage.
 - A private-server ship-gun splash mode may be added only after beta behind a new default-off configuration setting. Its initial design is restricted to eligible ground NPCs and must never bypass player PvP consent or damage pets, mounts, civic objects, installations, or player structures.
+- The existing private-server ground-NPC hunting mode remains gun-only and defaults off on both client and server. It is a QA/private-server facility, not restored vanilla behavior.
+- Ordinary guided missiles remain ship-target weapons. Atmospheric space-bomb damage will not reuse the NPC-gunnery override; any later implementation must independently reproduce the documented GCW/PvP eligibility, battlefield, falloff, and protection rules.

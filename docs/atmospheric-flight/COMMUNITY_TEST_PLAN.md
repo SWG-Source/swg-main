@@ -7,6 +7,14 @@
 - Server: `swg-swg:atmo-spacebomb-enabled-7ba6-f5be-decd`, with the default-off NPC-gunnery and atmospheric-space-bomb settings explicitly enabled only for the test server.
 - Distribution remains on feature branches until every mandatory safety test passes.
 
+## Completed Local Validation
+
+- Fighter and POB launch, flight, navigation, collision, landing, storage, relaunch, disconnect recovery, and one-way atmosphere-to-space transition pass.
+- Passenger boarding, station changes, gunner observation, both Corellia authority crossings, escape-pod ejection, and POB landing pass.
+- Fighter, POB pilot, and POB gunner ground-NPC gun targeting and lethal damage pass under the explicit QA switch. Players and player-controlled targets are rejected server-side; the switch defaults to `false` on client and server.
+- Atmospheric Mk I/Mk II space bombs launch, consume ammunition, use the stock zero-energy-per-shot launcher data, and display terrain-impact effects. They do not damage ground NPCs or any other object in this candidate.
+- Ordinary guided missiles still acquire and damage NPC ships in space. Normal-space targeting, component selection, weapon damage, destruction, and cleanup pass.
+
 ## Mandatory Coverage
 
 ### ARC-170 and Additional Fighters
@@ -32,18 +40,19 @@
 
 ### Normal Space Regression
 
-1. Acquire and destroy NPC ships with X, Tab, next, and previous targeting actions.
-2. Confirm stock ship MFD, lead, component targeting, weapon damage, destruction, and selection cleanup.
-3. If two space clients are available, confirm ordinary player-ship acquisition and PvP restrictions.
+1. With two space clients, confirm ordinary player-ship acquisition and PvP restrictions.
+2. Switch between player ships, NPC ships, and components; confirm that the locally passed stock ship MFD, lead, damage, destruction, and cleanup behavior remains intact.
 
-### Atmospheric Space Bombs
+### Atmospheric Space-Bomb Edge Coverage
 
-1. Equip a fighter with the stock Player Spacebomb Mk I or Mk II launcher and its matching ammunition. Record the launcher slot, initial ammo count, and reactor energy.
-2. Launch on a supported planet, point at unobstructed terrain within 400 meters, hold the missile trigger through the stock two-second acquisition period, and fire. Confirm the original projectile and terrain-impact effects appear at the aimed location.
-3. Confirm one accepted shot consumes the expected ammunition and energy. A rejected or out-of-range shot must not consume either.
-4. Repeat against rising terrain and with a building closer than the sampled terrain. Record whether the visual path intersects the building; this first server slice resolves authoritative terrain only and applies no damage.
-5. Confirm the bomb cannot damage creatures, players, atmospheric ships, civic objects, installations, or player structures in this candidate.
-6. Land normally, enter space with the same ship, and regress ordinary target-guided missile acquisition, firing, impact, ammo use, and damage against an NPC ship.
+1. Repeat the locally passed shot against rising terrain and with a building closer than the sampled terrain. Record whether the visual path intersects the building; this first server slice resolves authoritative terrain only.
+2. Confirm rejected and out-of-range shots consume neither ammunition nor energy.
+3. Confirm bombs cannot damage creatures, players, atmospheric ships, civic objects, installations, faction bases, or player structures in this candidate.
+4. Confirm ordinary guided missiles cannot acquire or damage ground NPCs and still work against ships after entering space.
+
+## Production-Default Verification
+
+Before distributing a beta server profile, verify that `atmosphericFlightDebugNpcGunneryEnabled`, `atmosphericFlightSpaceBombsEnabled`, `atmosphericFlightCollisionDamageEnabled`, and `atmosphericFlightPobEnabled` are all `false` unless that beta explicitly includes the corresponding feature. A QA image may override individual settings, but its override file must not be distributed as the production profile.
 
 ## Reporting
 
@@ -51,4 +60,4 @@ Report the character, account count, ship/chassis, station, planet or space zone
 
 ## Deferred Features
 
-Atmospheric bomb damage, shoulder-fired ground-to-air missiles, attackable anti-air turrets, GCW airspace combat/scoring, and optional ship-gun splash damage are separate combat/PvP work and are not expected in this visual-flight candidate.
+Atmospheric bomb damage, shoulder-fired ground-to-air missiles, attackable anti-air turrets, faction-base damage, battlefield rules, GCW airspace combat/scoring, and optional ship-gun splash damage are separate combat/PvP work and are not expected in this visual-flight candidate. General ground-NPC hunting remains a default-off gun-only private-server facility and will not be extended to missiles.
