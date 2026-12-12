@@ -6,6 +6,7 @@
 - Published candidate: client-assets `83958340` still contains the preceding executable and must not be treated as the NPC-override-removal candidate until the rebuilt executable is published.
 - Server: `swg-swg:atmo-recovery-enabled-f506-5862-c1f7`, with PvP, POB, and atmospheric-space-bomb settings explicitly enabled only for the test server; collision self-damage remains disabled. The temporary NPC-gunnery override is absent.
 - A feature-branch community beta may be distributed after the beta-entry gate below passes. Mandatory community coverage remains required before final merge or production release.
+- Restuss, advanced PvP regions, battlefields, faction-base combat, and ground-to-air defense are unsupported in this beta. Do not interpret ordinary duel/faction PvP results as validation of those systems.
 
 ## Completed Local Validation
 
@@ -35,7 +36,7 @@
 
 1. Attempt to acquire a nearby neutral or non-consenting player from a fighter pilot, POB pilot, and POB gunner station. The player must never become an attackable ship target without stock consent.
 2. Fire directly at and near that player. No damage may apply without stock PvP authorization.
-3. Repeat with duel, factional, and PvP-zone states available to the test group. Only ordinary SWG PvP rules may authorize player damage.
+3. Repeat with duel and ordinary factional states outside Restuss, advanced PvP regions, and battlefields. Only ordinary SWG PvP rules may authorize player damage.
 4. Confirm pets, mounts, structures, civic objects, installations, and player buildings remain excluded.
 
 ### Fighter PvP and Destruction
@@ -67,7 +68,13 @@ Run this phase only after the focused fighter PvP and destruction checks pass an
 3. Confirm the ship retains one combat identity established by the launch pilot or an explicit ship override. Changing stations must not silently rewrite that identity, and a non-pilot faction command must be rejected.
 4. Confirm ship attacks are authorized as attacks by the ship. GCW rewards must be granted only to individually eligible same-side crew members; an opposing-faction crew member must not receive credit for defeating their own faction.
 5. Outside restricted regions, mixed faction alone must not reject a consensual group launch or ordinary landing.
-6. When Restuss or another faction-restricted landing area is enabled for testing, attempt same-side, opposing, neutral, Combatant, and Special Forces passenger combinations. Deny the landing if any occupant fails that region's same-faction/PvP requirements, and leave the ship and every occupant airborne and recoverable.
+
+### Unsupported PvP Regions
+
+1. Do not use this beta to validate or operate atmospheric combat in Restuss, advanced PvP regions, battlefields, or faction-restricted landing areas.
+2. The current landing path does not validate every occupant against regional faction and PvP requirements, and atmospheric ships have not been proven to inherit a contained pilot's special-region PvP state.
+3. If a ship enters one of these areas during beta, report the planet, coordinates, crew factions/statuses, region messages, targetability, and landing result. Do not treat any observed combat result as supported behavior.
+4. Final support requires positive region/controller identification, ship combat-state synchronization, fail-closed mixed-crew launch and landing rules, GCW reward validation, and live-style ground-to-air counterplay.
 
 ### Atmospheric Player Ships
 
@@ -98,4 +105,6 @@ Report the character, account count, ship/chassis, station, planet or space zone
 
 ## Deferred Features
 
-Atmospheric bomb damage, shoulder-fired ground-to-air missiles, attackable anti-air turrets, faction-base damage, battlefield rules, GCW airspace combat/scoring, and optional ship-gun splash damage are separate combat/PvP work and are not expected in this visual-flight candidate. General ground-NPC hunting is not part of the candidate.
+The next required combat implementation after beta packaging is the live shoulder-fired ground-to-air missile launcher. Restore its crafted missile packs, approximately 500-meter ground/air PvP range, atmospheric-ship acquisition, independent launcher cooldown, ammunition use, armor mitigation, line-of-sight/range rejection, and stock PvP authorization. It must never attack ground players, ordinary NPCs, structures, or non-consenting ships. Test fighter and POB targets, mixed crews, misses, authority crossings, destruction recovery, and regional eligibility before enabling Restuss atmospheric combat.
+
+Atmospheric bomb damage, attackable anti-air turrets, faction-base damage, battlefield rules, GCW airspace combat/scoring, and optional ship-gun splash damage remain separate work. General ground-NPC hunting is not part of the candidate.

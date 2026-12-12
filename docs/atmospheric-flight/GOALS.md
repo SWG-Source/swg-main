@@ -71,6 +71,20 @@ The first playable slice deliberately excluded the following final-live systems.
 
 Physical touchdown, persistent grounded ships, and entering or exiting a landed ship are not part of the original live workflow and are not restoration goals.
 
+## Beta Combat Boundary
+
+- The feature-branch beta supports ordinary duel/faction ship PvP outside special PvP regions. Restuss, advanced PvP regions, battlefields, faction-base combat, and GCW airspace scoring remain unsupported until their region controllers and ship-state behavior are positively restored and tested.
+- Current Restuss content contains player entry/exit handling for `restuss_event_pvp_region`, but the static Restuss map region is normal and the special region creation path is absent from the compiled content inspected. Atmospheric landing currently performs no special-region or whole-crew eligibility check.
+- The live shoulder-fired ground-to-air launcher is required counterplay before Restuss atmospheric combat is enabled. Its restoration is required post-beta work rather than an optional private-server extension.
+- Until that work passes, beta documentation—not a hardcoded Restuss coordinate rule—defines the unsupported region boundary. The global atmospheric and PvP configuration switches remain the enforceable fail-closed controls for server operators.
+
+## Required Post-Beta Combat Work
+
+1. Restore the live shoulder-fired launcher with crafted missile packs, the documented 500-meter ground/air PvP envelope, independent cooldowns, armor mitigation, ammunition consumption, and server-authoritative target/range/LOS/PvP checks.
+2. Restore or positively identify Restuss and other special PvP region controllers, then synchronize eligible atmospheric ships with pilot/region combat state without changing passenger faction identities.
+3. Deny ineligible special-region launch or landing for the entire crew, leaving the active ship and all occupants airborne and recoverable on failure.
+4. Validate same-side, opposing, neutral, Combatant, Special Forces, and mixed-faction crews; GCW credit; fighter/POB destruction; authority transfer; and region entry/exit behavior before production enablement.
+
 ## Post-Beta Optional Extensions
 
 - Vanilla ship guns remain single-impact weapons; missed bolts may physically strike a different object but do not apply radial damage.
