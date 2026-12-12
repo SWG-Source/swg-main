@@ -32,7 +32,7 @@ Atmospheric flight must have a server-side kill switch. Planet support and tunin
 - Terrain and registered-structure impacts may damage only the active non-POB fighter's chassis; collision reports never damage the struck object.
 - Fighter-to-fighter contact damages neither ship, and ramming cannot damage NPC, civic, installation, or player structures.
 - Atmospheric ship weapons damage another player ship only when the server PvP switch and stock SWG consent/faction rules both authorize the attack.
-- A destroyed atmospheric ship never enters the space-station or planetary-origin respawn path; its occupants recover safely on terrain and the damaged ship returns to packed storage exactly once.
+- A destroyed atmospheric ship transfers to its planet's corresponding space zone and completes the stock nearest-station tow and repair path exactly once. Ground crash-site unpacking is an emergency fallback only if that transfer fails.
 - Each tested server build, client asset package, and client executable is traceable to exact repository commits.
 
 ## Engineering Constraints
@@ -74,6 +74,6 @@ Physical touchdown, persistent grounded ships, and entering or exiting a landed 
 ## Post-Beta Optional Extensions
 
 - Vanilla ship guns remain single-impact weapons; missed bolts may physically strike a different object but do not apply radial damage.
-- A private-server ship-gun splash mode may be added only after beta behind a new default-off configuration setting. Its initial design is restricted to eligible ground NPCs and must never bypass player PvP consent or damage pets, mounts, civic objects, installations, or player structures.
-- The existing private-server ground-NPC hunting mode remains gun-only and defaults off on both client and server. It is a QA/private-server facility, not restored vanilla behavior.
+- A private-server ship-gun splash mode may be considered only after beta behind a new default-off configuration setting. Its initial design would be restricted to eligible ground NPCs and must never bypass player PvP consent or damage pets, mounts, civic objects, installations, or player structures.
+- The temporary general ground-NPC targeting and damage override used to validate atmospheric guns is removed before beta. Vanilla targeting remains authoritative; ordinary creatures such as womp rats must not be acquired or damaged by ship guns.
 - Ordinary guided missiles remain ship-target weapons. Atmospheric space-bomb damage will not reuse the NPC-gunnery override; any later implementation must independently reproduce the documented GCW/PvP eligibility, battlefield, falloff, and protection rules.
