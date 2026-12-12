@@ -3,8 +3,8 @@
 ## Candidate
 
 - Client source: `client-tools` `feature/atmospheric-flight-corellia` at `9299ff253`.
-- Published candidate: client-assets `dd72e232`, 29,026,304-byte `SwgClient_r.exe`, SHA-256 `E28BEFB6D006FF4A9D8472D9C017A39C761D22742B248B1BBDCB8E22F9EF78AF`.
-- Server: `swg-swg:atmo-spacebomb-enabled-7ba6-f5be-decd`, with the default-off NPC-gunnery and atmospheric-space-bomb settings explicitly enabled only for the test server.
+- Published candidate: client-assets `83958340`, retaining the 29,026,304-byte `SwgClient_r.exe` and adding the PvP ground command IFF with SHA-256 `715DE41479CF38BC41E39A16D97885E488C80688263DA45105F38D54074A33D8`.
+- Server: `swg-swg:atmo-pvp-enabled-d079-d05b-585a`, with PvP, POB, NPC-gunnery, and atmospheric-space-bomb settings explicitly enabled only for the test server; collision self-damage remains disabled.
 - Distribution remains on feature branches until every mandatory safety test passes.
 
 ## Completed Local Validation
@@ -30,6 +30,14 @@
 2. Fire directly at and near that player. The debug NPC damage path must apply no damage.
 3. Repeat with duel, factional, and PvP-zone states available to the test group. Only ordinary SWG PvP rules may authorize player damage.
 4. Confirm pets, mounts, structures, civic objects, installations, and player buildings remain excluded.
+
+### Fighter PvP and Destruction
+
+1. Before consent, fire guns and a guided missile directly at the opposing fighter. Neither may apply damage.
+2. Establish a reciprocal ship duel and verify guns consume shields, armor, components, and chassis through the stock combat path. End the duel and confirm further hits apply no damage.
+3. Re-establish the duel and destroy one fighter. Confirm one destruction effect and notification, legal kill credit, safe pilot recovery on terrain at the crash point, packed ship storage, retained repair consequences, and successful repair/relaunch.
+4. Repeat destruction near a Corellia GameServer boundary and after one pilot reconnects. Recovery must occur exactly once without a stranded pilot, duplicate ship, origin warp, disconnect, or server restart.
+5. Repeat the lethal test with a POB containing a pilot, gunner, and standing passenger. Every occupant must recover once and the POB must pack through its landing interlock; report this community-only destructive test separately from fighter results.
 
 ### Mixed-Faction POB Crews
 
@@ -61,7 +69,7 @@
 
 ## Production-Default Verification
 
-Before distributing a beta server profile, verify that `atmosphericFlightDebugNpcGunneryEnabled`, `atmosphericFlightSpaceBombsEnabled`, `atmosphericFlightCollisionDamageEnabled`, and `atmosphericFlightPobEnabled` are all `false` unless that beta explicitly includes the corresponding feature. A QA image may override individual settings, but its override file must not be distributed as the production profile.
+Before distributing a beta server profile, verify that `atmosphericFlightPvpEnabled`, `atmosphericFlightDebugNpcGunneryEnabled`, `atmosphericFlightSpaceBombsEnabled`, `atmosphericFlightCollisionDamageEnabled`, and `atmosphericFlightPobEnabled` are all `false` unless that beta explicitly includes the corresponding feature. A QA image may override individual settings, but its override file must not be distributed as the production profile.
 
 ## Reporting
 
