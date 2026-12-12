@@ -5,7 +5,7 @@
 - Client source: `client-tools` `feature/atmospheric-flight-corellia` at `5bf3ec2b1`; manual Release/Win32 rebuild is pending.
 - Published candidate: client-assets `83958340` still contains the preceding executable and must not be treated as the NPC-override-removal candidate until the rebuilt executable is published.
 - Server: `swg-swg:atmo-recovery-enabled-f506-5862-c1f7`, with PvP, POB, and atmospheric-space-bomb settings explicitly enabled only for the test server; collision self-damage remains disabled. The temporary NPC-gunnery override is absent.
-- Distribution remains on feature branches until every mandatory safety test passes.
+- A feature-branch community beta may be distributed after the beta-entry gate below passes. Mandatory community coverage remains required before final merge or production release.
 
 ## Completed Local Validation
 
@@ -14,6 +14,14 @@
 - Fighter, POB pilot, and POB gunner firing paths were validated with a temporary ground-NPC override. That override and its configuration setting are now removed from both client and server.
 - Atmospheric Mk I/Mk II space bombs launch, consume ammunition, use the stock zero-energy-per-shot launcher data, and display terrain-impact effects. They do not damage ground NPCs or any other object in this candidate.
 - Ordinary guided missiles still acquire and damage NPC ships in space. Normal-space targeting, component selection, weapon damage, destruction, and cleanup pass.
+- Consensual fighter combat applies stock shield, armor, component, and chassis damage and produces one destruction. The destroyed occupied fighter successfully transferred from Corellia to the separate `space_corellia` server process, completed the stock nearest-station tow and full PvP repair, and remained usable afterward.
+
+## Beta Entry Gate
+
+1. Build `client-tools` commit `5bf3ec2b1` in Release/Win32 and record the executable size and SHA-256 hash.
+2. Install the byte-identical executable in the test client, confirm launch and landing once, then publish it to the atmospheric `client-assets` feature branch. Do not publish the older `E28BEFB6...8AF` executable as the override-removal candidate.
+3. Confirm the retired atmospheric NPC-gunnery configuration key and QA override are absent and all production-facing atmospheric feature defaults remain fail-closed.
+4. Publish the exact source, DSRC, serverdata, client-tools, client-assets, and documentation revisions with this test plan. Keep all changes on feature branches during beta.
 
 ## Mandatory Coverage
 
@@ -32,11 +40,15 @@
 
 ### Fighter PvP and Destruction
 
+The basic consensual destruction, cross-scene transfer, station tow, PvP auto-repair, and ship-reuse path has passed locally. Community testing must broaden its timing, authority, and policy coverage:
+
 1. Before consent, fire guns and a guided missile directly at the opposing fighter. Neither may apply damage.
 2. Establish a reciprocal ship duel and verify guns consume shields, armor, components, and chassis through the stock combat path. End the duel and confirm further hits apply no damage.
-3. Re-establish the duel and destroy one fighter. Confirm one destruction effect and notification, transfer to the corresponding space zone, the stock nearest-station tow, retained repair consequences, and successful repair/relaunch.
-4. Repeat destruction near a Corellia GameServer boundary and after one pilot reconnects. Recovery must occur exactly once without a stranded or invisible pilot, duplicate ship, planetary-origin warp, disconnect, or server restart.
-5. Repeat the lethal test with a POB containing a pilot, gunner, and standing passenger. Every occupant must transfer and recover once at the nearest space station; report this community-only destructive test separately from fighter results.
+3. On the two-GameServer Corellia configuration, establish valid PvP away from the Coronet-Tyrena boundary and verify targeting and damage before crossing.
+4. Cross the boundary and verify uninterrupted control, target presentation, and combat after the destination GameServer assumes authority. Destroy the transferred fighter close to the boundary.
+5. Confirm exactly one destruction notification, one transfer from the destination ground authority to `space_corellia`, one nearest-station tow, one stock PvP repair, and a usable ship afterward. A stranded or invisible pilot, duplicate or stale planetary ship, crash-site fallback, disconnect, repeated recovery, or server restart fails the test.
+6. Repeat the authority-destruction test in the opposite crossing direction and once after the defending pilot reconnects.
+7. Repeat the lethal test with a POB containing a pilot, gunner, and standing passenger. Every occupant must transfer and recover once at the nearest space station; report this community-only destructive test separately from fighter results.
 
 ### Post-PvP Ground Creature and Collection Regression
 
@@ -82,7 +94,7 @@ Before distributing a beta server profile, verify that `atmosphericFlightPvpEnab
 
 ## Reporting
 
-Report the character, account count, ship/chassis, station, planet or space zone, PvP state, targeting action, expected result, observed result, and screenshots or logs for every failure. A crash, disconnect, player-damage bypass, stale cross-type target panel, or inability to land blocks release.
+Report the character, account count, ship/chassis, station, planet or space zone, PvP state, targeting action, expected result, observed result, and screenshots or logs for every failure. For authority tests also record the crossing direction, approximate boundary location, timestamps, and relevant source GameServer, destination GameServer, and space-server logs. A crash, disconnect, player-damage bypass, stale cross-type target panel, duplicate recovery, or unusable ship blocks final release.
 
 ## Deferred Features
 

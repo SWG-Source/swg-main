@@ -653,9 +653,9 @@ After 44C passes locally, the fingerprinted executable may be published only to 
 
 ### Remaining local and community validation
 
-- The focused local test is now fighter-versus-fighter PvP: prove pre-consent immunity, reciprocal-duel damage and termination, persistence through landing/repair, then destroy one fighter and validate the corresponding-space-zone transfer, nearest-station tow, repair consequences, and relaunch.
-- Womp-rat validation is deliberately deferred until the fighter PvP phase passes and the NPC-override-removal client is rebuilt. That later phase uses the Chronicle `Kill any Womp Rats` objective to prove normal on-foot kills still progress while fighter/POB targeting and gunfire cannot acquire, damage, or gain credit from ordinary creatures. The rare `A Womp Rat Tusk` item for `Tusken Valuables` is supplemental collection coverage, not a release blocker.
-- POB destruction support is compiled and deployed but its destructive regression, ARC-170 coverage, additional chassis, faction/helper PvP, bounty/guild/PvP-zone rules, faction bases, anti-air turrets, battlefield restrictions, GCW scoring, and populated multi-client combat are assigned to community testing.
+- The focused local gate is now the Release/Win32 build of client-tools `5bf3ec2b1`, installation and smoke test of the resulting executable, and publication of that exact binary to the atmospheric client-assets feature branch. The currently published `E28BEFB6...8AF` executable predates removal of the temporary client NPC-targeting override and is not the beta candidate.
+- Womp-rat validation follows the now-passed fighter PvP baseline and remains deferred until the NPC-override-removal client is rebuilt. That later phase uses the Chronicle `Kill any Womp Rats` objective to prove normal on-foot kills still progress while fighter/POB targeting and gunfire cannot acquire, damage, or gain credit from ordinary creatures. The rare `A Womp Rat Tusk` item for `Tusken Valuables` is supplemental collection coverage, not a release blocker.
+- Intra-Corellia authority-boundary destruction in both directions and after reconnect is assigned to the published community beta plan. POB destruction support is compiled and deployed, but its destructive regression, ARC-170 coverage, additional chassis, faction/helper PvP, bounty/guild/PvP-zone rules, faction bases, anti-air turrets, battlefield restrictions, GCW scoring, and populated multi-client combat are also assigned to community testing.
 - The production baseline keeps PvP, NPC gunnery, atmospheric space bombs, collision self-damage, and POB atmospheric flight fail-closed. Test images may enable individual features explicitly; their settings are not production defaults.
 
 ### 2026-12-12 atmospheric fighter PvP candidate
@@ -675,6 +675,13 @@ After 44C passes locally, the fingerprinted executable may be published only to 
 
 ### 2026-12-12 revised PvP and collection test order
 
-- Fighter PvP destruction and live-style station recovery remain the immediate local gate.
+- Fighter PvP destruction and live-style station recovery were the immediate local gate and now pass as recorded below.
 - The ordinary-creature negative regression now follows PvP as a distinct phase. DSRC contains both the deterministic Chronicle relic `saga_relic_destroy_womprat_social` (`Kill any Womp Rats`) and the rare `A Womp Rat Tusk` item for `Tusken Valuables`; the Chronicle objective is the primary regression and the rare collection drop is supplemental.
 - No new NPC targeting or damage switch will be introduced for this test. Vanilla atmospheric ships must be unable to acquire or damage womp rats, while normal on-foot kills must retain corpse, loot, and Chronicle progress behavior.
+
+### 2026-12-12 fighter recovery pass and beta handoff
+
+- The replacement live-style recovery passed. A destroyed occupied fighter left Corellia, transferred to the separate `space_corellia` process, completed exactly one stock nearest-station tow, received the expected full stock PvP repair, and remained usable afterward. This completes the local baseline destruction/recovery test.
+- The existing community authority check is expanded into a two-stage test: first cross the Coronet-Tyrena GameServer boundary and prove combat continues under the destination authority, then destroy the transferred fighter near that boundary and prove a single handoff into `space_corellia` followed by a single tow and usable repaired ship. Repeat in both crossing directions and after a defender reconnect.
+- The authority-destruction scenario is mandatory before final merge but is no longer a blocker to publishing the feature-branch community beta. Beta entry is limited to rebuilding and smoke-testing client `5bf3ec2b1`, publishing its exact executable and hash to client-assets, verifying fail-closed production defaults, and publishing exact repository revisions with the community plan.
+- Configuration inspection passes: the retired NPC-gunnery key is absent from source, DSRC, serverdata, and the affected client files; native collision-damage, space-bomb, and PvP defaults remain `false`. The checked-in feature-branch serverdata profile deliberately enables atmospheric flight and PvP while leaving collision damage, space bombs, and POB disabled; Kuat may continue to enable additional features only through its explicit QA image layer.
