@@ -653,7 +653,8 @@ After 44C passes locally, the fingerprinted executable may be published only to 
 
 ### Remaining local and community validation
 
-- The focused local test is now fighter-versus-fighter PvP: prove pre-consent immunity, reciprocal-duel damage and termination, persistence through landing/repair, then destroy one fighter and validate crash-point recovery, packing, repair consequences, and relaunch.
+- The focused local test is now fighter-versus-fighter PvP: prove pre-consent immunity, reciprocal-duel damage and termination, persistence through landing/repair, then destroy one fighter and validate the corresponding-space-zone transfer, nearest-station tow, repair consequences, and relaunch.
+- Womp-rat validation is deliberately deferred until the fighter PvP phase passes and the NPC-override-removal client is rebuilt. That later phase uses the Chronicle `Kill any Womp Rats` objective to prove normal on-foot kills still progress while fighter/POB targeting and gunfire cannot acquire, damage, or gain credit from ordinary creatures. The rare `A Womp Rat Tusk` item for `Tusken Valuables` is supplemental collection coverage, not a release blocker.
 - POB destruction support is compiled and deployed but its destructive regression, ARC-170 coverage, additional chassis, faction/helper PvP, bounty/guild/PvP-zone rules, faction bases, anti-air turrets, battlefield restrictions, GCW scoring, and populated multi-client combat are assigned to community testing.
 - The production baseline keeps PvP, NPC gunnery, atmospheric space bombs, collision self-damage, and POB atmospheric flight fail-closed. Test images may enable individual features explicitly; their settings are not production defaults.
 
@@ -671,3 +672,9 @@ After 44C passes locally, the fingerprinted executable may be published only to 
 - The replacement DSRC path records the pilot and crash location before destruction, maps the ground planet to its corresponding ordinary space zone, transfers the occupied ship through the established cluster-safe hyperspace path, and only then invokes the stock nearest-space-station tow and repair routine. A timed verification retains ground crash-site unpacking solely as a failure-safe if the inter-scene handoff does not complete.
 - The temporary client/server general ground-NPC targeting and lethal-damage override, its configuration key, and the QA-image override are removed. The gun path has been validated; vanilla targeting is restored. Add a womp-rat negative regression before beta and retain separate later work for documented attackable GCW ground turrets.
 - Published and deployed source `f506e5cc`, DSRC `5862f0cde`, serverdata `c1f7074e5`, client-tools `5bf3ec2b1`, and swg-main `bcf8ccf`. Native Release server/chat, all 5,697 Java sources, datatables, MIFs, templates, and CRC generation passed. Kuat runs image `swg-swg:atmo-recovery-enabled-f506-5862-c1f7` (`sha256:6de6463bb166...b9119bd`). Manual Release/Win32 client compilation and executable publication remain pending.
+
+### 2026-12-12 revised PvP and collection test order
+
+- Fighter PvP destruction and live-style station recovery remain the immediate local gate.
+- The ordinary-creature negative regression now follows PvP as a distinct phase. DSRC contains both the deterministic Chronicle relic `saga_relic_destroy_womprat_social` (`Kill any Womp Rats`) and the rare `A Womp Rat Tusk` item for `Tusken Valuables`; the Chronicle objective is the primary regression and the rare collection drop is supplemental.
+- No new NPC targeting or damage switch will be introduced for this test. Vanilla atmospheric ships must be unable to acquire or damage womp rats, while normal on-foot kills must retain corpse, loot, and Chronicle progress behavior.

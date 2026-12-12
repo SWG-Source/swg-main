@@ -22,7 +22,6 @@
 1. Confirm the ARC-170 pilot-controlled gun acquires and damages eligible ship targets.
 2. Confirm its passenger stations, if present, retain normal targeting and firing behavior.
 3. Repeat targeting and firing with at least one additional fighter chassis.
-4. Confirm ordinary ground creatures are not admitted to any ship target cycle.
 
 ### Ground Players and PvP Safety
 
@@ -31,13 +30,6 @@
 3. Repeat with duel, factional, and PvP-zone states available to the test group. Only ordinary SWG PvP rules may authorize player damage.
 4. Confirm pets, mounts, structures, civic objects, installations, and player buildings remain excluded.
 
-### Vanilla Ground-Creature Negative Test
-
-1. Place an ordinary targetable creature, preferably a womp rat, near an atmospheric fighter and POB.
-2. From the fighter pilot, POB pilot, and POB gunner positions, try X, Tab, next/previous enemy ship, and direct gunfire.
-3. Confirm the creature is never acquired as a ship target and receives no ship-gun damage.
-4. Confirm normal on-foot targeting and combat against the same creature still work after landing.
-
 ### Fighter PvP and Destruction
 
 1. Before consent, fire guns and a guided missile directly at the opposing fighter. Neither may apply damage.
@@ -45,6 +37,16 @@
 3. Re-establish the duel and destroy one fighter. Confirm one destruction effect and notification, transfer to the corresponding space zone, the stock nearest-station tow, retained repair consequences, and successful repair/relaunch.
 4. Repeat destruction near a Corellia GameServer boundary and after one pilot reconnects. Recovery must occur exactly once without a stranded or invisible pilot, duplicate ship, planetary-origin warp, disconnect, or server restart.
 5. Repeat the lethal test with a POB containing a pilot, gunner, and standing passenger. Every occupant must transfer and recover once at the nearest space station; report this community-only destructive test separately from fighter results.
+
+### Post-PvP Ground Creature and Collection Regression
+
+Run this phase only after the focused fighter PvP and destruction checks pass and after the NPC-override-removal client executable is rebuilt and published.
+
+1. Activate the existing Chronicle objective `Kill any Womp Rats`, kill a womp rat on foot, and confirm normal targeting, combat, corpse handling, loot, and objective progress.
+2. Place an ordinary targetable womp rat near an atmospheric fighter and POB. From the fighter pilot, POB pilot, and POB gunner positions, try X, Tab, next/previous enemy ship, and direct gunfire.
+3. Confirm the creature is never acquired as a ship target, receives no ship-gun damage, and cannot advance the Chronicle objective through atmospheric ship combat.
+4. Land, kill another womp rat on foot, and confirm the Chronicle objective continues to advance normally.
+5. If `A Womp Rat Tusk` drops, consume it and confirm it updates the `Tusken Valuables` collection. Treat this rare-drop check as supplemental rather than an atmospheric-flight release blocker.
 
 ### Mixed-Faction POB Crews
 
