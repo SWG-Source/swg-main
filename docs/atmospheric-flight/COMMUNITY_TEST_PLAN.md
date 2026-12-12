@@ -4,7 +4,7 @@
 
 - Client source: `client-tools` `feature/atmospheric-flight-corellia` at `c0006f9ac`; the Release/Win32 build passed with zero errors. The 29,037,568-byte executable has SHA-256 `290F6DA073E3DBEBDFBE35B040C2B8DAF5CDD43A0B5BFCBE6947474BBBF592DA`.
 - Published candidate: client-assets `4d38677c` contains that exact executable and the 9,765-byte ground command IFF, SHA-256 `2A711BDADA1CDE9CECC4B6CDEF89ED0C8E2D8C605E30E8EA40A303CB5F30EC95`.
-- Server: `swg-swg:atmo-ground-missile-enabled-f506-3cbf-c1f7` (`sha256:aad646af7b4d...c7ef15`), built from source `f506e5cc`, DSRC `3cbfa663b`, configs `6f5e8514`, and serverdata `c1f7074e5`. PvP, POB, and atmospheric-space-bomb settings are explicitly enabled only for Kuat testing; collision self-damage remains disabled. The temporary NPC-gunnery override is absent.
+- Server: `swg-swg:atmo-ground-missile-enabled-f506-3cbf-c1f7` (`sha256:230d8efb1daa...72ebd`), built from source `f506e5cc`, DSRC `dcc306962`, configs `6f5e8514`, and serverdata `c1f7074e5`. The compose tag is retained for deployment compatibility; image labels are authoritative. PvP, POB, and atmospheric-space-bomb settings are explicitly enabled only for Kuat testing; collision self-damage remains disabled. The temporary NPC-gunnery override is absent.
 - A feature-branch community beta may be distributed after the beta-entry gate below passes. Mandatory community coverage remains required before final merge or production release.
 - Restuss, advanced PvP regions, battlefields, and faction-base combat are unsupported in this beta. A live-style ground-to-air launcher candidate is included for focused testing, but its success does not validate those regional systems.
 
@@ -62,6 +62,8 @@ The basic consensual destruction, cross-scene transfer, station tow, PvP auto-re
 6. Load three launchers. Confirm each launcher has an independent cooldown but no more than two launchers may cool down concurrently. A third firing attempt must be rejected until one cooldown expires.
 7. Confirm ordinary use of the tagged launcher cannot damage a womp rat, another ground NPC, a player, a pet, a mount, a civic object, an installation, or a player structure. Repeat the womp-rat Chronicle checks below after the launcher test.
 8. Repeat against a POB with pilot, gunner, and standing passenger, then against a fighter across both Corellia authority directions. Target selection, damage, destruction, one recovery transfer, crew recovery, ammunition, and cooldown state must remain correct.
+9. Repeat once after both characters relog and once after the fighter crosses a Corellia GameServer boundary. The ship must restore its declared PvP state without requiring another faction command. Record the exact rejection message for any failed selection or shot.
+10. Negative policy checks are mandatory: group the shooter with the pilot, use the same faction, set either pilot covert, and remove the ship's declared space-faction state in separate trials. Each state must block acquisition or firing without ammunition loss; ungrouping and restoring opposing Special Forces state must make the ship attackable again.
 
 ### Post-PvP Ground Creature and Collection Regression
 
