@@ -31,6 +31,15 @@
 3. Repeat with duel, factional, and PvP-zone states available to the test group. Only ordinary SWG PvP rules may authorize player damage.
 4. Confirm pets, mounts, structures, civic objects, installations, and player buildings remain excluded.
 
+### Mixed-Faction POB Crews
+
+1. Record the pilot and passenger characters' ground faction, pilot track, and PvP status, then accept an atmospheric POB group launch with opposing or neutral factions represented.
+2. Confirm boarding, pilot/gunner/interior station use, both Corellia authority crossings, `ENTER SPACE`, ordinary return, landing, and disembarkation without altering either character's personal faction.
+3. Confirm the ship retains one combat identity established by the launch pilot or an explicit ship override. Changing stations must not silently rewrite that identity, and a non-pilot faction command must be rejected.
+4. Confirm ship attacks are authorized as attacks by the ship. GCW rewards must be granted only to individually eligible same-side crew members; an opposing-faction crew member must not receive credit for defeating their own faction.
+5. Outside restricted regions, mixed faction alone must not reject a consensual group launch or ordinary landing.
+6. When Restuss or another faction-restricted landing area is enabled for testing, attempt same-side, opposing, neutral, Combatant, and Special Forces passenger combinations. Deny the landing if any occupant fails that region's same-faction/PvP requirements, and leave the ship and every occupant airborne and recoverable.
+
 ### Atmospheric Player Ships
 
 1. Launch a fighter and POB on separate accounts; acquire each ship from fighter, POB pilot, and POB gunner views.

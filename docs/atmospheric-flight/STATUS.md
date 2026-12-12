@@ -44,6 +44,9 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 - Work will start from current masters rather than from an existing atmospheric branch.
 - Existing public work is reference material and will be ported only in small, reviewed units.
 - The first slice began administrator-only and limited to a non-POB, single-seat fighter; DSRC `d601262b0` removes the god-mode gate after lifecycle validation while retaining all other safety checks.
+- Mixed-faction POB crews remain legal, matching the stock group-launch path. The ship has one combat identity established by its pilot or explicit ship/battlefield override; passengers retain their personal faction for rewards and ground behavior.
+- Only the current pilot may change the ship's space allegiance. Ship attacks continue to use the ship as the attacker, while stock GCW kill credit independently filters every crew member by personal faction and pilot tier.
+- Ordinary landing remains crew-faction agnostic. When faction-restricted destinations such as the Restuss PvP region are restored, landing must fail closed if any occupant is not eligible for that ship faction and region; a mixed crew must never bypass a PvP boundary.
 - Atmospheric collision damage is self-damage only: terrain and registered structures may damage the active fighter, while ship contact damages neither ship.
 - Ramming never applies damage to the collided object, including player buildings and installations.
 - Private-server ground-NPC hunting remains limited to ship guns behind the matching client/server `atmosphericFlightDebugNpcGunneryEnabled` switch. It defaults to `false`, never admits player-controlled targets, and is not part of vanilla production behavior.
@@ -648,6 +651,6 @@ After 44C passes locally, the fingerprinted executable may be published only to 
 
 ### Remaining local and community validation
 
-- The final focused local test is two-account atmospheric ship acquisition: fighter-to-POB and POB-to-fighter targeting, stock ship presentation/component selection, landing/relaunch, and reacquisition across the Corellia GameServer boundary. Damage remains disabled for this acquisition test.
+- The final focused local test is two-account atmospheric ship acquisition with a mixed-faction POB crew: fighter-to-POB and POB-to-fighter targeting, stock ship presentation/component selection, non-pilot faction-command rejection, station changes without silent allegiance changes, landing/relaunch, grounded-player exclusion, and reacquisition across the Corellia GameServer boundary. Damage remains disabled for this acquisition test.
 - ARC-170 coverage, additional fighter chassis, ground-player/PvP safety, faction bases, invasion or anti-air turrets, battlefield restrictions, GCW scoring, and populated multi-client combat require community testing.
 - The production baseline keeps NPC gunnery, atmospheric space bombs, collision self-damage, and POB atmospheric flight fail-closed in `serverdata`. Test images may enable individual features explicitly; their settings are not production defaults.

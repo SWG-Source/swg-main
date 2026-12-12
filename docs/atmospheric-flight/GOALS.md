@@ -25,6 +25,7 @@ Atmospheric flight must have a server-side kill switch. Planet support and tunin
 - Static/buildout, server-controlled, and portallized buildings remain visible through approach, departure, and return flights around Coronet.
 - Normal ground gameplay remains unchanged when atmospheric flight is disabled.
 - Launching, piloting, landing/storing, logging out, and reconnecting do not duplicate or strand the ship or player.
+- Mixed-faction group members may crew a POB. The ship retains one pilot-controlled combat identity, individual crew retain personal faction/reward eligibility, and mixed crews cannot bypass faction-restricted landing rules.
 - Crossing an intra-planet GameServer boundary preserves uninterrupted control, ship/pilot identity, observation streaming, collision behavior, landing, reconnect recovery, and the atmosphere-to-space transition.
 - Authoritative and proxy copies of a ground player ship keep trigger-volume membership current before, during, and after authority transfer, without repeated transfers or stale observer state.
 - Invalid movement or collision correction does not cause uncontrolled bouncing, repeated loading, or client/server transform oscillation.
