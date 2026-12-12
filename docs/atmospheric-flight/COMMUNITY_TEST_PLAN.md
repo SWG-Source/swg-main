@@ -2,9 +2,9 @@
 
 ## Candidate
 
-- Client source: `client-tools` `feature/atmospheric-flight-corellia` at `c0006f9ac`; the Release/Win32 build passed with zero errors. The 29,037,568-byte executable has SHA-256 `290F6DA073E3DBEBDFBE35B040C2B8DAF5CDD43A0B5BFCBE6947474BBBF592DA`.
-- Published candidate: client-assets `4d38677c` contains that exact executable and the 9,765-byte ground command IFF, SHA-256 `2A711BDADA1CDE9CECC4B6CDEF89ED0C8E2D8C605E30E8EA40A303CB5F30EC95`.
-- Server: `swg-swg:atmo-ground-missile-enabled-f506-3cbf-c1f7` (`sha256:230d8efb1daa...72ebd`), built from source `f506e5cc`, DSRC `dcc306962`, configs `6f5e8514`, and serverdata `c1f7074e5`. The compose tag is retained for deployment compatibility; image labels are authoritative. PvP, POB, and atmospheric-space-bomb settings are explicitly enabled only for Kuat testing; collision self-damage remains disabled. The temporary NPC-gunnery override is absent.
+- Client source: `client-tools` `feature/atmospheric-flight-corellia` at `5a9e00052`; manual Release/Win32 compilation is pending. It adds hostile-consenting ground-player acquisition and correct ground-player bracket/status presentation without treating a character as a ship.
+- Published candidate: client-assets `00a9f5b2` retains the last validated 29,037,568-byte executable and publishes the generated 10,126-byte ground command IFF, SHA-256 `FE5488BE3A12CAC674137E079CE0CE41EDE3AAB656D7FEE80E970E3C66954615`. Replace the executable after the `5a9e00052` build passes.
+- Server: `swg-swg:atmo-ground-missile-enabled-f506-3cbf-c1f7` (`sha256:5e537403a292...5124f`), built from source `26c3bb46`, DSRC `928aee87a`, configs `6f5e8514`, and serverdata `c1f7074e5`. The compose tag is retained for deployment compatibility; image labels are authoritative. PvP, POB, and atmospheric-space-bomb settings are explicitly enabled only for Kuat testing; collision self-damage remains disabled. The temporary NPC-gunnery override is absent.
 - A feature-branch community beta may be distributed after the beta-entry gate below passes. Mandatory community coverage remains required before final merge or production release.
 - Restuss, advanced PvP regions, battlefields, and faction-base combat are unsupported in this beta. A live-style ground-to-air launcher candidate is included for focused testing, but its success does not validate those regional systems.
 
@@ -19,8 +19,8 @@
 
 ## Beta Entry Gate
 
-1. Build `client-tools` commit `c0006f9ac` in Release/Win32 and record the executable size and SHA-256 hash. **Passed.**
-2. Publish the byte-identical executable and generated ground command IFF to the atmospheric `client-assets` feature branch, then install them in the test client and confirm launch and landing once. Publication passed at `4d38677c`; installation/gameplay smoke testing is pending.
+1. Build `client-tools` commit `5a9e00052` in Release/Win32 and record the executable size and SHA-256 hash. **Pending manual build.**
+2. Publish the byte-identical executable to the atmospheric `client-assets` feature branch, then install it with the generated command IFF from `00a9f5b2` and confirm launch and landing once. Command-IFF publication passed; executable publication and gameplay smoke testing are pending.
 3. Confirm the retired atmospheric NPC-gunnery configuration key and QA override are absent and all production-facing atmospheric feature defaults remain fail-closed.
 4. Publish the exact source, DSRC, serverdata, client-tools, client-assets, and documentation revisions with this test plan. Keep all changes on feature branches during beta.
 5. Pass the focused ground-to-air launcher checks below before opening the wider community beta.
@@ -35,10 +35,11 @@
 
 ### Ground Players and PvP Safety
 
-1. Attempt to acquire a nearby neutral or non-consenting player from a fighter pilot, POB pilot, and POB gunner station. The player must never become an attackable ship target without stock consent.
-2. Fire directly at and near that player. No damage may apply without stock PvP authorization.
-3. Repeat with duel and ordinary factional states outside Restuss, advanced PvP regions, and battlefields. Only ordinary SWG PvP rules may authorize player damage.
-4. Confirm pets, mounts, structures, civic objects, installations, and player buildings remain excluded.
+1. Attempt to acquire a nearby neutral or non-consenting player from a fighter pilot, POB pilot, and POB gunner station. The player must never become an attackable target without stock consent.
+2. Establish duel or ordinary factional consent outside Restuss, advanced PvP regions, and battlefields. Confirm an eligible hostile ground player inside 500 meters can be acquired by closest/next/previous enemy and variable-reticle ship targeting, receives a red character bracket and ordinary creature status, and never displays ship shields, armor, components, or chassis.
+3. Fire pilot and manually operated gunner weapons. Confirm ship-weapon minimum/maximum damage, general efficiency, armor efficiency, and the stock PvP reduction apply to the character; ground armor, buffs, and abilities do not mitigate this live-style path. Auto turrets and missiles remain out of scope.
+4. Remove consent, group the characters, cross 500 meters, enter a battlefield, incapacitate the target, and place a friendly/neutral character nearby in separate trials. Acquisition or damage must fail closed in every case.
+5. Confirm pets, empty mounts, vehicles, structures, civic objects, installations, and player buildings remain excluded. Repeat with the hostile player mounted: the rider may be damaged, but the mount itself must remain immune.
 
 ### Fighter PvP and Destruction
 
@@ -57,7 +58,7 @@ The basic consensual destruction, cross-scene transfer, station tow, PvP auto-re
 1. Use the character-builder frog's heavy-weapon menu to issue a `Shoulder-Fired Missile Launcher (Atmospheric)`. Use the crafting QA path to make ordinary crafted space missile packs. The launcher is a QA acquisition path for this candidate; a production recipe or vendor is not implied.
 2. With the launcher empty, use its radial and select one crafted missile pack. Confirm the pack is consumed, its count becomes launcher ammunition, and its damage/refire attributes appear on the launcher. Repeat with at least two missile-pack types. A space-bomb pack must require a mastered Commando; ordinary packs have no profession requirement.
 3. Launch a consenting hostile fighter. From the ground, run `/ui action targetClosestEnemyShip`, `/ui action targetNextEnemyShip`, and `/ui action targetPreviousEnemyShip`. Confirm the commands select only attackable atmospheric player ships, order them by distance, and never acquire a ground player, creature, structure, landed/packed ship, NPC ship, or non-consenting player ship.
-4. Fire through the launcher radial and from a toolbar slot. Confirm the shared 2.5-second warmup, ammunition consumption, visible launch/impact effects, pack-derived refire time, permanent Weapon Overload 2.5 damage multiplier, and stock shield/armor/component/chassis damage path.
+4. Fire through the launcher radial, from a toolbar slot, and with `/fireAtmosphericMissile`. The command must use only the tagged launcher equipped in `hold_r` and must share the radial's target, warmup, cooldown, ammunition, and impact validation. Confirm the shared 2.5-second warmup, ammunition consumption, visible launch/impact effects, pack-derived refire time, permanent Weapon Overload 2.5 damage multiplier, and stock shield/armor/component/chassis damage path.
 5. Move the target during warmup, behind solid cover, and across the 500-meter boundary. Invalid shots must cancel without consuming ammunition. Repeat at 499 and 501 meters and with PvP consent removed.
 6. Load three launchers. Confirm each launcher has an independent cooldown but no more than two launchers may cool down concurrently. A third firing attempt must be rejected until one cooldown expires.
 7. Confirm ordinary use of the tagged launcher cannot damage a womp rat, another ground NPC, a player, a pet, a mount, a civic object, an installation, or a player structure. Repeat the womp-rat Chronicle checks below after the launcher test.
