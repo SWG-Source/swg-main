@@ -61,13 +61,13 @@ Live GU21 terrain impacts damaged ships in proportion to current mass and speed.
 
 | Repository | Working location | Snapshot branch | Snapshot commit | Project branch | State |
 | --- | --- | --- | --- | --- | --- |
-| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `9377599` plus this status update | Published; Docker source-revision cache invalidation is reproducible and the QA layer enables atmospheric space bombs while production defaults remain off |
-| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `d05bb53c6` | Published, fully compiled, and deployed; restores ground-scene space-PvP commands and diverts atmospheric destruction to safe planetary recovery |
-| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `d07992de` | Published, fully compiled, and deployed; gates atmospheric player-ship projectile and missile damage behind stock PvP authorization plus a default-off server switch |
-| `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `585a54c39` | Published and deployed on Kuat; explicitly enables atmospheric PvP for QA while collision self-damage remains disabled |
+| `swg-main` | `D:\Git Repository\swg-main` | `master` base | `7f6b77e80896f5506d39d62b050372afb2375e3e` | `feature/atmospheric-flight-corellia` at `bcf8ccf` plus this status update | Published; tracked QA overlay no longer contains the retired NPC-gunnery setting |
+| `dsrc` | `D:\Git Repository\dsrc` | `master` | `f6643827be1e08d7b6f9b3e5ce3081c89df1e528` | `feature/atmospheric-flight-corellia` at `5862f0cde` | Published, fully compiled, and deployed; transfers destroyed atmospheric ships to the corresponding space zone before invoking stock station recovery |
+| `src` | `D:\Git Repository\src` | `master` | `e601edfae09763c34af9c00d10ab8ef78b51299e` | `feature/atmospheric-flight-corellia` at `f506e5cc` | Published, fully compiled, and deployed; removes the temporary NPC damage override while retaining atmospheric PvP and space bombs |
+| `serverdata` | `D:\Git Repository\serverdata` | `master` | `ddbb7881c1d11bd432d8402c9e80503088392477` | `feature/atmospheric-flight-corellia` at `c1f7074e5` | Published and deployed on Kuat; retired NPC-gunnery key removed, PvP enabled for QA, collision self-damage disabled |
 | `configs` | `D:\Git Repository\configs` | `master` | `4c5a76261b6dcb20a9f2e5b68e8a60404162adb9` | `feature/atmospheric-flight-corellia` at `c59e9c0` | Published; Linux server configuration loads the serverdata runtime override last |
 | `client-assets` | `D:\Git Repository\client-assets` | `master` | `6236f1d5335be0e448bf56310acbc756077a144e` | `feature/atmospheric-flight-corellia` at `83958340` | Published; retains the tested executable and adds the 8,686-byte ground command IFF with the five live space-PvP commands, SHA-256 `715DE414...74A33D8` |
-| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `9299ff253` | Published and Release/Win32 linked; restores terrain-directed atmospheric Mk I/II space-bomb firing while retaining stock space behavior |
+| `client-tools` | `E:\SWG Source Client Source Code\client-tools` | `master` | `949451032647e45e42c3aaef3f41b132c8af36e3` | `feature/atmospheric-flight-corellia` at `5bf3ec2b1` | Published; temporary NPC targeting/UI override removed. Manual Release/Win32 build and executable publication are pending |
 
 Update this table whenever a project branch is created, rebased, merged, built, deployed, or tested.
 
@@ -77,16 +77,17 @@ Update this table whenever a project branch is created, rebased, merged, built, 
 
 - Host: `russ-andrews@192.168.0.185`
 - Superproject checkout: `/opt/swg/swg-main`
-- Superproject state: detached at `7f6b77e80896f5506d39d62b050372afb2375e3e`
+- Superproject state: `feature/atmospheric-flight-corellia` at `bcf8ccf`; build image records exact component revisions independently.
 - Submodule gitlinks are not initialized in this checkout and point at older revisions. Do not use them as the deployed revision record.
 - Existing unrelated untracked files must be preserved:
   - `docker/Dockerfile.codex`
   - `docker/docker-compose.yml.bak`
 - Running server container: `swg-swg-1`
-- Running image: `swg-swg:atmo-spacebomb-enabled-7ba6-f5be-decd`
-- Image ID: `sha256:fcb78f3661e5d93d8adc4b03e9550cd9085fdca00afa873f77eed24201d941ce`
-- Deployed: 2026-12-10 21:29 America/Chicago
-- Immediate rollback: `swg-swg:rollback-pre-spacebomb-20261210-212750`, image ID `sha256:9f0417cd3fd4cad97c512a27b5bcac1a42ef342648aebdd16b1948f0202a639b`
+- Running image: `swg-swg:atmo-recovery-enabled-f506-5862-c1f7`
+- Image ID: `sha256:6de6463bb166da36d5ad1d77f92a0bd9583ec70d66b2d43b05eb90de0b9119bd`
+- Deployed: 2026-12-12 13:08 America/Chicago
+- Immediate rollback: `swg-swg:rollback-pre-recovery-20261212-130646`
+- Destruction-recovery deployment backup: `/opt/swg/backups/atmo-recovery-20261212-130646`; pre/post station-chat integrity is `ok`, the checksum manifest passes, Oracle remained healthy, and the cluster returned with 38 `SwgGameServer`, 37 `PlanetServer`, one station-chat process, all 12 bindings, zero restarts/OOMs, and no focused startup errors.
 - Atmospheric space-bomb deployment backup: `/opt/swg/backups/atmo-spacebomb-20261210-212750`; the saved SWG-only shutdown completed in 67 seconds, live and copied station-chat databases report `ok`, all recorded checksums pass, Oracle remained healthy, and the deployed cluster is ready with 38 `SwgGameServer` and 37 `PlanetServer` processes, 12 port bindings, zero restarts/OOMs, and no focused startup errors.
 - Previous NPC-aim rollback: `swg-swg:rollback-pre-npc-aim-20261209-235250`, image ID `sha256:08e621f770ffd41c42ffff8256d0a72503006740b25055236cc4fcea14161615`
 - NPC presentation/aim deployment backup: `/opt/swg/backups/atmo-npc-aim-20261209-235250`; the copied station chat database and live database pass SQLite integrity, the image/container/config manifest was recorded, Oracle remained healthy, and only the SWG service was recreated. The candidate has 38 `SwgGameServer` and 37 `PlanetServer` processes, reports ready, has zero restarts/OOM events, and exposes all expected TCP/UDP ports.
@@ -669,4 +670,4 @@ After 44C passes locally, the fingerprinted executable may be published only to 
 - The first fighter PvP destruction test proved shield/armor/chassis combat and destruction, but the ground-scene copy then emitted the stock station-tow message while leaving the pilot invisible with disabled control. The cause was invoking space-only recovery while the destroyed ship still belonged to a planetary scene; the temporary crash-site pack workaround avoided the invalid warp but did not match the live station recovery model.
 - The replacement DSRC path records the pilot and crash location before destruction, maps the ground planet to its corresponding ordinary space zone, transfers the occupied ship through the established cluster-safe hyperspace path, and only then invokes the stock nearest-space-station tow and repair routine. A timed verification retains ground crash-site unpacking solely as a failure-safe if the inter-scene handoff does not complete.
 - The temporary client/server general ground-NPC targeting and lethal-damage override, its configuration key, and the QA-image override are removed. The gun path has been validated; vanilla targeting is restored. Add a womp-rat negative regression before beta and retain separate later work for documented attackable GCW ground turrets.
-- Source, DSRC, client-tools, serverdata, swg-main, build, deployment, and executable revisions remain pending until compilation and runtime validation complete.
+- Published and deployed source `f506e5cc`, DSRC `5862f0cde`, serverdata `c1f7074e5`, client-tools `5bf3ec2b1`, and swg-main `bcf8ccf`. Native Release server/chat, all 5,697 Java sources, datatables, MIFs, templates, and CRC generation passed. Kuat runs image `swg-swg:atmo-recovery-enabled-f506-5862-c1f7` (`sha256:6de6463bb166...b9119bd`). Manual Release/Win32 client compilation and executable publication remain pending.

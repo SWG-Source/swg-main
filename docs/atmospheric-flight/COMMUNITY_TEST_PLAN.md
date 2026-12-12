@@ -2,9 +2,9 @@
 
 ## Candidate
 
-- Client source: `client-tools` `feature/atmospheric-flight-corellia` at `9299ff253`.
-- Published candidate: client-assets `83958340`, retaining the 29,026,304-byte `SwgClient_r.exe` and adding the PvP ground command IFF with SHA-256 `715DE41479CF38BC41E39A16D97885E488C80688263DA45105F38D54074A33D8`.
-- Server: replacement candidate pending deployment, with PvP, POB, and atmospheric-space-bomb settings explicitly enabled only for the test server; collision self-damage remains disabled. The temporary NPC-gunnery override has been removed.
+- Client source: `client-tools` `feature/atmospheric-flight-corellia` at `5bf3ec2b1`; manual Release/Win32 rebuild is pending.
+- Published candidate: client-assets `83958340` still contains the preceding executable and must not be treated as the NPC-override-removal candidate until the rebuilt executable is published.
+- Server: `swg-swg:atmo-recovery-enabled-f506-5862-c1f7`, with PvP, POB, and atmospheric-space-bomb settings explicitly enabled only for the test server; collision self-damage remains disabled. The temporary NPC-gunnery override is absent.
 - Distribution remains on feature branches until every mandatory safety test passes.
 
 ## Completed Local Validation
