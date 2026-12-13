@@ -1,5 +1,11 @@
 # Fixed atmospheric rat target practice
 
+## Slice 1 client accepted and published
+
+2026-12-13: the user built client-tools `41c3a0529`, tested space combat, and confirmed the helper circle appears only in atmosphere. Published client-assets `ff6d40a702bc75c175038e9495ed2ea5f9ca900c` contains the tested executable (29,047,296 bytes; SHA-256 `6A2391A1848FC023ED34604E3CD60C237837FA85D19BB97B7246AD631F5821B4`). Build output, installed copy and publication copy match. The installed checkout was synchronized without replacing the running executable; verified backup: `E:\SWG-client-backups\slice1-final-20261213-010042`.
+
+Slice 1 implementation and the final user client regression are accepted. Remaining rollout item: deploy `swg-swg:rat-final-b53003c` (image ID `sha256:d3467d1558f805a1d498f33481a38a61c28760ffd02171ede9a0e977dc160e82`) to remove the stationary rat diagnostic exception. Kuat was checked and still runs `swg-swg:ground-speed-30d3214`; publishing this client did not restart the server. Aim-centre discrepancies and launcher-equipped NPC conversation clicks remain documented follow-ups; no further aim tuning is included in this slice.
+
 ## Atmospheric aim circle and overhead-shot investigation
 
 2026-12-13 follow-up: the user confirmed rat kills, Ship Gun Mastery progress through 4/25, and corrected overhead label placement. Loot suppression and the live PvP speed boundary still need explicit gameplay verification.

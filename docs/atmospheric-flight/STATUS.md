@@ -4,6 +4,10 @@ Last updated: 2026-12-13 (America/Chicago)
 
 ## Current Phase
 
+Slice 1 implementation and final client regression accepted: the user tested the new build in space and confirmed the aiming helper is atmosphere-only. Tested client published as client-assets `ff6d40a702` from client-tools `41c3a0529`; build/installed/published SHA-256 hashes match, and the installed checkout is synchronized. Rat kills, collection progress and HUD placement were confirmed in prior gameplay. Further aim tuning is deferred to feedback.
+
+One rollout item remains: deploy prepared image `swg-swg:rat-final-b53003c` (DSRC `b53003cd0`) to restore the normal >7 m/s rat speed requirement regardless of diagnostic settings. Source is pushed, production Java compilation and targeted regressions passed. Kuat still runs `swg-swg:ground-speed-30d3214` with stationary rat diagnostics enabled; this client publication did not restart it. See [slice 1 publication](RAT_TARGET_PRACTICE.md#slice-1-client-accepted-and-published). Earlier entries below are chronological deployment history.
+
 Deployed: combined image `swg-swg:ground-speed-30d3214` is live on Kuat with immediate rat damage and the shared ground-player speed gate. Saved-stop/database/chat backup checks passed; cluster ready with 38 GameServers and 37 PlanetServers, Oracle healthy, zero restarts/OOMs. User-built client `98a92d861` is installed and matches build output. Stationary rat diagnostics remain enabled; PvP still requires >7 m/s. Gameplay confirmation remains pending. See [current rat deployment](RAT_TARGET_PRACTICE.md#current-deployment-immediate-damage-hud-anchor-and-shared-speed-gate).
 
 Latest prepared server follow-up: DSRC `30d3214dd` shares the >7 m/s ship-to-ground hit gate across rats and ground-player PvP, consistent with GU22 notes. Stationary diagnostics remain rat-only. The candidate includes immediate rat damage; the HUD build remains client-tools `98a92d861`. Java compilation and targeted harnesses pass; deployment and in-game PvP speed checks remain pending. See [shared speed policy](RAT_TARGET_PRACTICE.md#shared-ship-to-ground-speed-policy).
