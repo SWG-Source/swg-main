@@ -1,5 +1,7 @@
 # Atmospheric Flight Community Test Plan
 
+For the merged-`master` Slice 1 beta, use the [current beta test plan](SLICE_1_BETA_TEST_PLAN.md) and [patch notes](SLICE_1_BETA_PATCH_NOTES.md). This page records the earlier feature-branch candidate and its test history.
+
 ## Candidate
 
 - Client source: `client-tools` `feature/atmospheric-flight-corellia` at `5a9e00052`; manual Release/Win32 compilation is pending. It adds hostile-consenting ground-player acquisition and correct ground-player bracket/status presentation without treating a character as a ship.
