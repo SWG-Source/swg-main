@@ -1,6 +1,20 @@
 # Atmospheric launcher ground-attack fix
 
-## Candidate status
+## Missile impact follow-up — 2026-12-12
+
+DSRC `8bba25d00` moves `applyAtmosphericGroundMissile` from the player-character script to `space.combat.combat_ship`, the script attached to the targeted ship. The launcher now requests a tracking rocket with a trail. At impact, the ship rechecks eligibility, applies damage through the existing ship damage routine, and reports measured shield, armor/component and chassis loss to attacker and pilot. Rejections produce a reason and a server log entry; launch acceptance alone is not reported as damage.
+
+Legacy migration copies ammunition, ammunition type, damage range, refire and cooldown individually and verifies them before deleting the original. The previous root copy selected a scalar marker and omitted those child fields.
+
+Client-tools `a05955d8b` replaces the nonexistent icon alias with the verified static rocket collection artwork (`ak_prime_rocket_01`). **The new icon requires the user's VS2013 Release/Win32 build; it is not in the previously installed executable.**
+
+The user confirmed that a freshly created launcher loses free targeting, ground NPCs no longer take launcher damage, and ship guns can damage an ungrouped ground player. Ordinary ground NPC immunity remains intentional. No ship-gun targeting or damage code changed in this follow-up; the reported difficulty acquiring players remains a separate usability observation.
+
+Validation: all three modified Java scripts compile in an isolated container and the release image. `javap` confirms the handler on the ship class and its absence from the player class. Source whitespace checks pass. Gameplay validation remains required: rocket travel and impact, actual shield/component/chassis loss, rejection after a target becomes ineligible, legacy-item migration and ammo preservation, and the icon after the client build.
+
+Deployment: `swg-swg:missile-impact-8bba25d`, image `sha256:49014f57517afb17f7f526d457942728ec0322c678f89a8907ee21d6db7ce415`, using `/opt/swg/dsrc-build/compose.launcher-fix.yml`. SWG saved and stopped in 60 seconds. Post-save schema export, SQLite integrity and backup checksums passed; Oracle stayed healthy. Backup: `/opt/swg/backups/missile-impact-20261212-MpD9s5`. The restarted cluster reports ready for players with 38 GameServers, 37 PlanetServers, zero restarts/OOMs and healthy Oracle. Native source remains `26c3bb46`; serverdata remains `7ad386e1b`. No template registry changes were needed. The previous image `swg-swg:launcher-release-09fb-7ad3` remains compatible for image rollback; preserve ongoing database progress.
+
+## Earlier deployment
 
 Deployed to Kuat on 2026-12-12 after the player reproduced free-targeted heavy-weapon damage against ground players and Meatlumps. The prior zero-base-damage workaround did not isolate the ordinary combat path. **Gameplay regression remains pending.** DSRC `09fb7b2cf`, serverdata `7ad386e1b`, client-tools `58ffec2d7`, and client-assets `ceaf89dc` are published.
 
