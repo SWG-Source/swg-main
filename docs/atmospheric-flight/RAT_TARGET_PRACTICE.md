@@ -1,5 +1,21 @@
 # Fixed atmospheric rat target practice
 
+## Atmospheric aim circle and overhead-shot investigation
+
+2026-12-13 follow-up: the user confirmed rat kills, Ship Gun Mastery progress through 4/25, and corrected overhead label placement. Loot suppression and the live PvP speed boundary still need explicit gameplay verification.
+
+Client source now keeps the cyan 12-pixel gun-aim circle visible for atmospheric pilots/gunners without enabling diagnostics. It uses the existing projected aim point, including the selected-rat projectile transform, and remains hidden in space, on foot and in free camera. Yellow target-centre and magenta last-shot markers remain diagnostic-only. This source change requires a client build; it is not yet installed.
+
+Latest server evidence is `/opt/swg/dsrc-build/reports/rat-angle-latest.log`; matching client evidence is in `E:\SWGSource Client v3.0\rat-diagnostics.log` around 06:47 UTC. Target 3782517734 received shots approximately 67 degrees downward: two missed at 1.611 m from its server collision centre (radius 0.414 m plus 1 m tolerance), then one registered an assisted hit at 1.357 m. Terrain was clear to those target-depth points. Terrain reported at the eventual endpoint of a missed shot is beyond the target and does not establish that terrain blocked the rat.
+
+The client repeatedly projected centre (2908.250, 37.818, -4790.250), while the server used (2908.692, 37.802, -4791.622): a 1.44 m disagreement. The client's aim ray was within approximately 0.13 m of its own centre. Thus overhead firing is possible, but apparent alignment can disagree with server collision geometry. The underlying cause is not yet established: client/server object positions, local collision centres, orientation and movement timing must be distinguished. The user confirmed a successful overhead kill and deferred further aim tuning. Proposed extra shape diagnostics were removed from this final candidate; native code remains unchanged. Preserve this discrepancy for future feedback.
+
+## Slice 1 final candidate
+
+Client-tools `41c3a0529` and DSRC `b53003cd0` are pushed. Prepared server image: `swg-swg:rat-final-b53003c`; build log `/opt/swg/dsrc-build/reports/rat-final-b53003c.log`. Production Java compilation passed; bytecode confirms the speed check immediately warns/returns on failure without a diagnostic exception. No live restart was performed. Client `user.cfg` temporary diagnostic overlay/logging block was removed, with backup `E:\SWG-client-backups\rat-final-config-20261213-005124\user.cfg`; the permanent cyan circle requires the new client build.
+
+The atmospheric circle is retained. The rat stationary-speed diagnostic exception is removed: both rats and ground-player PvP require finite ship speed strictly greater than 7 m/s, regardless of diagnostic logging. The updated production-library harness passed speed boundaries, all diagnostic settings, PvP guards, damage/kill attribution and all five collection milestones. Client compilation and a space-combat regression are the remaining user build/test steps. The server source change needs deployment before the speed requirement is restored live. Slice 1 is pending that final regression; further aim tuning is deferred to feedback.
+
 ## Current deployment: immediate damage, HUD anchor and shared speed gate
 
 Deployed to Kuat on 2026-12-13: `swg-swg:ground-speed-30d3214`, image ID `sha256:11b99b4c1ef17bedd4036283f303cb94c83620fe150275cba42a17654bd5e04a`. Native src `48a80554`, DSRC `30d3214dd`, native method and matching Java base class/library were verified in the live container. Saved shutdown completed in 46 seconds; post-save schema export, chat integrity and backup checksums passed. Backup: `/opt/swg/backups/ground-speed-20261213-Oe9WWr`. Cluster reports ready for players with 38 GameServers and 37 PlanetServers, Oracle healthy, zero restarts/OOMs and no Exception/FATAL/ERROR/UnsatisfiedLink matches in the checked startup log. Native binary SHA-256: `629cdc2217971b613fb0742c6834564c3d1a72e3c0192d9387e59a47ffd1c8a8`. Immediate rollback image: `swg-swg:rat-diagnostic-94c7d68`, preserving the database; no schema changes.
