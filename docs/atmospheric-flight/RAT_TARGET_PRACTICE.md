@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-DSRC `6d0dd86d4`; client-tools `9eb4ba559`. The client needs the user's VS2013 Release/Win32 build; the previously published executable does not expose rat targeting. No client executable has been built or copied by the agent for this change.
+DSRC `6d0dd86d4`; client-tools `9eb4ba559`; client-assets `c2fb2ccb5dab7737b52bfc982855dfe69c425999`. The user built and deployed the VS2013 Release/Win32 client. That executable is now published with server-authorized rat targeting; build output, installed client and published copy are byte-identical at 29,042,176 bytes, SHA-256 `313FB6CB1C207105B78CD1036333A2EBD9B864D6F0ACAA3E6C34C297E624C776`. In-game rat validation remains pending.
 
 The live baseline is [Hotfix 21.5](https://swglegends.com/wiki/index.php?title=Hotfix_21.5): rats/womp rats may be shot with ship guns, excluding Storyteller and pets; qualifying hits require ship movement around character running speed; ship kills do not yield loot or harvestable resources; the Ship Gun Mastery collection awards badges and titles.
 
@@ -34,7 +34,7 @@ Once prices are evidenced, register the dedicated launcher as a static item with
 
 - Modified Java scripts compile in the isolated container and release image.
 - The harness at `/opt/swg/dsrc-build/RatPracticeTest.java` exercises the production library with stubbed engine APIs: all 14 rat types; 11 exclusions; marker set/clear; speed boundary and invalid floats; warning throttling; scene/cell/range/attackability/weapon guards; nonlethal-to-on-foot transition; duplicate kill callbacks; and 400 kills producing exactly five completed, capped counters. This does not substitute for live native/client tests.
-- Source whitespace checks pass. The client source uses existing APIs and awaits the manual VS2013 build.
+- Source whitespace checks pass. The user completed the manual VS2013 build and deployment; executable equality is verified across build, installation and publication. This does not establish gameplay correctness.
 - Gameplay gate: fighter/POB selection and cycling; stationary versus moving shots; ground obstruction; eligible kill damage, credited player and collection counters; suppressed loot and harvesting; pet/Storyteller/other-NPC immunity; ordinary on-foot hunts; reconnect and authority crossings; milestone titles/server-first; normal space targeting and player PvP; both frog GCW token types.
 
 ## Scope boundaries
@@ -46,3 +46,5 @@ General target overrides, optional NPC loot and armed humanoid retaliation belon
 Deployed to Kuat on 2026-12-12, image `swg-swg:rat-practice-6d0dd86`, ID `sha256:91c4733e4975fc7a2fcee3397b3f931fdf09ee031b9f9b5b3f6be6444f2c0903`, using `/opt/swg/dsrc-build/compose.launcher-fix.yml`. SWG saved and stopped in 60 seconds; post-save schema export, chat integrity and backup checksums passed. Backup: `/opt/swg/backups/rat-practice-20261212-XUVPyW`. Oracle remained healthy. Cluster ready: 38 GameServers, 37 PlanetServers, zero restarts/OOMs. No native server, schema, template catalog or client assets changed in this deployment.
 
 Compatible image rollback: `swg-swg:missile-damage-1cd49b0`. Preserve the current database. Existing collection progress must not be reset. If rolling the server back, also use the prior client-assets executable (`2b6944ea`): previously persisted rat condition markers may remain, and the prior AI script does not clear them. The prior client ignores that marker.
+
+Client publication on 2026-12-12: client-assets `c2fb2ccb5d` publishes the user-built executable. The installed checkout was advanced to that commit without replacing its executable; tracked files are clean. A verified executable backup is at `E:\SWG-client-backups\rat-targeting-build-20261212-220624`. No server restart was required.
