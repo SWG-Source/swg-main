@@ -2,6 +2,8 @@
 
 ## Ground-player damage follow-up - 2026-12-12
 
+The user subsequently confirmed that shoulder-fired missiles now damage and destroy atmospheric player ships. Incoming-missile warnings and countermeasures are deliberately deferred pending feedback. Launcher vendor sales remain gated on verified live prices; see [slice-one target practice and acquisition status](RAT_TARGET_PRACTICE.md).
+
 The user confirmed the static rocket icon and travelling missile work. The launcher character does not animate; animation and projectile speed remain unchanged. Damage still failed because live logs showed `getShipPilot()` receiving the ground player's creature ID from `space_pilot_command.doNormalDamage` before any hit-point mutation.
 
 DSRC `1cd49b086` removes the unused attacker-pilot lookup, gates ship AI tracking on a ship attacker, and gates shield/armor weapon-effectiveness lookups on a ship attacker. Ground players retain their identity and calculated payload through the existing shield, armor, component and chassis sequence. `intNoPlayerDamage` now recognizes ground players as well as player ships. Existing ship attackers retain AI tracking and weapon ratings; ordinary ground NPC immunity and ship-gun targeting are unchanged.

@@ -89,5 +89,5 @@ Physical touchdown, persistent grounded ships, and entering or exiting a landed 
 
 - Vanilla ship guns remain single-impact weapons; missed bolts may physically strike a different object but do not apply radial damage.
 - A private-server ship-gun splash mode may be considered only after beta behind a new default-off configuration setting. Its initial design would be restricted to eligible ground NPCs and must never bypass player PvP consent or damage pets, mounts, civic objects, installations, or player structures.
-- The temporary general ground-NPC targeting and damage override used to validate atmospheric guns is removed before beta. Vanilla targeting remains authoritative; ordinary creatures such as womp rats must not be acquired or damaged by ship guns.
+- The temporary general ground-NPC targeting and damage override used to validate atmospheric guns is removed before beta. Fixed GU21.5 rat/womp-rat ship targeting is part of slice one, with movement, pet/Storyteller exclusion and no-loot rules. Broader NPC overrides and armed retaliation belong to slice three.
 - Ordinary guided missiles remain ship-target weapons. Atmospheric space-bomb damage will not reuse the NPC-gunnery override; any later implementation must independently reproduce the documented GCW/PvP eligibility, battlefield, falloff, and protection rules.

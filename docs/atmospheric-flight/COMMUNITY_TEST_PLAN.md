@@ -66,15 +66,17 @@ The basic consensual destruction, cross-scene transfer, station tow, PvP auto-re
 9. Repeat once after both characters relog and once after the fighter crosses a Corellia GameServer boundary. The ship must restore its declared PvP state without requiring another faction command. Record the exact rejection message for any failed selection or shot.
 10. Negative policy checks are mandatory: group the shooter with the pilot, use the same faction, set either pilot covert, and remove the ship's declared space-faction state in separate trials. Each state must block acquisition or firing without ammunition loss; ungrouping and restoring opposing Special Forces state must make the ship attackable again.
 
-### Post-PvP Ground Creature and Collection Regression
+### Fixed Rat Target Practice and Collection Regression
 
-Run this phase only after the focused fighter PvP and destruction checks pass and after the NPC-override-removal client executable is rebuilt and published.
+Use client-tools `9eb4ba559` or newer and DSRC `6d0dd86d4` or newer. See [implementation and remaining gates](RAT_TARGET_PRACTICE.md).
 
-1. Activate the existing Chronicle objective `Kill any Womp Rats`, kill a womp rat on foot, and confirm normal targeting, combat, corpse handling, loot, and objective progress.
-2. Place an ordinary targetable womp rat near an atmospheric fighter and POB. From the fighter pilot, POB pilot, and POB gunner positions, try X, Tab, next/previous enemy ship, and direct gunfire.
-3. Confirm the creature is never acquired as a ship target, receives no ship-gun damage, and cannot advance the Chronicle objective through atmospheric ship combat.
-4. Land, kill another womp rat on foot, and confirm the Chronicle objective continues to advance normally.
-5. If `A Womp Rat Tusk` drops, consume it and confirm it updates the `Tusken Valuables` collection. Treat this rare-drop check as supplemental rather than an atmospheric-flight release blocker.
+1. Kill a rat on foot and verify normal loot, harvesting and existing ground objectives.
+2. From a fighter pilot, POB pilot and POB gunner, acquire eligible rats through reticle, closest-target and next/previous cycling; verify creature brackets and health presentation.
+3. Fire while stationary, at 7 m/s, and above 7 m/s. Only the moving-above-threshold shots should damage rats; slow-shot reminders must be throttled.
+4. Kill with ship guns. Only the firing player gains Ship Gun Mastery credit, once per kill; no loot or harvesting is available. Check all five milestones, titles, reconnect persistence and server-first handling.
+5. Nonlethally shoot a rat, then kill it on foot: ordinary loot must remain available. Verify pets, Storyteller rats, unrelated NPCs, indoor targets and targets behind ground obstructions remain protected.
+6. Regress normal space targeting/combat and existing ship/player PvP. Repeat relevant tests across a GameServer boundary.
+7. Get Rebel GCW Tokens and Imperial GCW Tokens from the frog and confirm the correct item names/counts (1,000 each); existing Station Battle and heroic-token choices remain separate.
 
 ### Mixed-Faction POB Crews
 
