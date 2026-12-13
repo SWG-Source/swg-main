@@ -14,21 +14,17 @@ Kill attribution is limited to the synchronous damage call. An AI incapacitation
 
 `bdg_gunner_target_practice` already exists in both source and compiled collection data. Its five independent counter slots have maxima 25, 50, 100, 250 and 400. The code increments unfinished slots once per qualifying kill, uses the existing title/server-first metadata, and announces completed badges. No new collection, slot IDs, thresholds or reward items are introduced. UI titles and server-first behavior still require in-game confirmation.
 
-## Frog tokens and vendor gate
+## Recruiter acquisition and frog tokens
 
-The frog's development-testing menu now offers **Rebel GCW Tokens** and **Imperial GCW Tokens**, 1,000 per selection. These use the existing `item_gcw_rebel_token` and `item_gcw_imperial_token`; they do not replace Station Battle tokens. Heroic-token options already exist.
+The user corrected the acquisition specification on 2026-12-12: faction recruiters only, Private (GCW rank 1) or higher, 165,000 credits. This supersedes the earlier token/Aurilia assumption; no Aurilia or token-vendor entries are added.
 
-Launcher vendor publication remains blocked on exact live prices, as explicitly agreed. [Hotfix 21.6](https://swglegends.com/wiki/index.php?title=Hotfix_21.6) confirms faction recruiters and the Aurilia token vendor but gives no price. No guessed, free or temporary-price rows have been deployed. The launcher remains available from the frog for testing.
+The launcher is added to the existing shared `npc/faction_recruiter/perk_inventory/gcw_rewards.tab` credit rewards list: `requiredGcwRank=1`, `requiredFaction=Either`, `cost=165000`, no profession, skill or additional combat-level requirement, and no declared-status requirement. Both faction recruiters expose it in their Private reward tier to eligible members. Existing recruiter species/expertise/GCW price modifiers apply to the 165,000-credit base price; a fixed final price has not been specified.
 
-Prepared integration mapping:
+The row uses the existing atmospheric launcher template directly. The normal purchase path checks current rank/faction, funds and inventory space. The template attaches the launcher script, which sets its name and marker; it starts empty and loads crafted space missile packs. No static-item registration, localization change or client build is needed. Existing recruiter faction-item handling remains unchanged.
 
-| Source | Currency | Integration |
-| --- | --- | --- |
-| Rebel recruiter | Existing Rebel GCW token (`token17`) | `gcw_rebel_recruiter_vendor.tab` |
-| Imperial recruiter | Existing Imperial GCW token (`token18`) | `gcw_imperial_recruiter_vendor.tab` |
-| Aurilia token vendor | Existing heroic tokens; exact historical quantity/mix unresolved | Existing token-vendor purchase path; do not substitute the buff vendor |
+The table compiled successfully in an isolated container based on the current Kuat image; its compiled output contains the launcher row. This source change is not yet deployed to Kuat. Gameplay acceptance: Rebel and Imperial Private and higher ranks can buy through the Private tier; rank-zero and opposing-faction players cannot buy; displayed price matches the deduction under normal recruiter modifiers; insufficient funds and full inventory do not grant an item; the delivered launcher starts empty, loads ammunition and fires at valid ships. Recheck rank/faction changes while the purchase dialog is open. Aurilia and token vendors must not list it.
 
-Once prices are evidenced, register the dedicated launcher as a static item with its existing template/script and matching name/description localization, then add the verified purchase rows. Newly purchased launchers must be empty, tagged, scripted and loadable. This is outstanding work, not a completed vendor restoration. The similarly named TCG buff launcher is not this item.
+The frog's development-testing menu still offers **Rebel GCW Tokens** and **Imperial GCW Tokens**, 1,000 per selection, for unrelated GCW testing. These are not launcher currency. The frog's heavy-weapon launcher option remains available for QA. The reported launcher-equipped NPC conversation issue remains deferred; see [launcher notes](LAUNCHER_FIX.md#known-issue-npc-conversation-while-launcher-equipped).
 
 ## Validation
 
