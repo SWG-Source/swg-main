@@ -60,7 +60,9 @@ ENV ORACLE_HOME=/usr/lib/oracle/21/client64 \
 ENV PATH=${ORACLE_HOME}/bin:${PATH} \
     LD_LIBRARY_PATH=${ORACLE_HOME}/lib:${JAVA_HOME}/lib/server
 
-RUN git config --global user.name swg-docker && git config --global user.email swg-docker@localhost \
+ARG SOURCE_REVISION=unknown
+RUN echo "Source revision cache key: ${SOURCE_REVISION}" \
+    && git config --global user.name swg-docker && git config --global user.email swg-docker@localhost \
     && git clone ${SWG_MAIN_REPO} /swg-main \
     && cd /swg-main && git checkout ${SWG_MAIN_REF}
 WORKDIR /swg-main
