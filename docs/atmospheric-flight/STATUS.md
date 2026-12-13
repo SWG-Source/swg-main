@@ -1,8 +1,10 @@
 # Atmospheric Flight Status
 
-Last updated: 2026-12-12 (America/Chicago)
+Last updated: 2026-12-13 (America/Chicago)
 
 ## Current Phase
+
+December 13 aiming diagnosis: the latest screenshot still shows displaced labels and an offset visible bolt; the previous candidate has not resolved the reported issue. Client-tools `b572a1b2f`, native src `94c7d68d`, and DSRC `521293faf` add temporary opt-in raw-projection markers, client/server shot traces, and stationary rat damage for testing. Normal speed rules remain the default. Native/Java builds and targeted harnesses pass. Diagnostic image `swg-swg:rat-diagnostic-94c7d68` is deployed with the temporary server switch enabled; saved-stop/backups passed, cluster ready with 38 GameServers/37 PlanetServers and Oracle healthy. Client configuration is prepared locally; the diagnostic client requires the user build. See [temporary diagnostic and test steps](RAT_TARGET_PRACTICE.md#temporary-stationary-aiming-diagnostic).
 
 Latest candidate: client-tools `7abcb4c79` corrects atmospheric target-panel placement and aims at rat collision bounds. Native src `9eb42b69` adds one-meter tolerance only for the selected eligible rat, retaining structure/terrain obstruction and gun-only rules. DSRC `c7770a04f` adds confirmed-damage impact feedback and includes 512m rat visibility. Native/Java compilation and targeted harnesses pass. The user built and installed the client; client-assets `9a497e87e1` publishes the matching executable and the installed checkout is synchronized. Combined server image `swg-swg:rat-tolerance-9eb42b6` is deployed to Kuat. Saved shutdown, database/chat backups and runtime revision checks passed; cluster ready with 38 GameServers/37 PlanetServers, Oracle healthy and zero restarts/OOMs. Gameplay regression remains pending. See [latest rat candidate](RAT_TARGET_PRACTICE.md#latest-candidate-hud-alignment-and-selected-rat-gun-tolerance).
 
