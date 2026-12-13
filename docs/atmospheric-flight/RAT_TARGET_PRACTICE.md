@@ -1,5 +1,17 @@
 # Fixed atmospheric rat target practice
 
+## Shared ship-to-ground speed policy
+
+Built combined image: `swg-swg:ground-speed-30d3214`, ID `sha256:11b99b4c1ef17bedd4036283f303cb94c83620fe150275cba42a17654bd5e04a`. Build log: `/opt/swg/dsrc-build/reports/ground-speed-30d3214.log`. It inherits native src `48a80554` and the immediate-damage JNI/base-class pair. The scratch container is stopped. Live Kuat remains `swg-swg:rat-diagnostic-94c7d68`; no restart occurred during this investigation.
+
+DSRC `30d3214ddb6a56baaa9fb120995b4c0401704087` shares the finite, strictly greater than 7 m/s speed gate across rat practice and ground-player PvP. The preserved [Game Update 22 notes](https://swglegends.com/wiki/index.php?title=Game_Update_22) explicitly require ship movement above approximately character running speed for hits on ground characters, matching the rat rule in [Hotfix 21.5](https://swglegends.com/wiki/index.php?title=Hotfix_21.5). Seven m/s is this project's approximation; the notes do not give an exact number. Speed determines whether a hit counts, not the amount of damage.
+
+The ground-player path now checks ship speed after existing PvP/group/range validation. Both character-target paths share `atmospheric_flight.isShipToGroundSpeedAllowed` and a ten-second warning throttle. Temporary stationary diagnostics remain rat-only and never exempt PvP; nonfinite speeds remain rejected. Future base/armed-NPC damage handlers must use this shared policy. Currently immune NPCs stay immune. Ship-to-ship and ground-launcher-to-ship attacks are outside this rule.
+
+The rat zero-health-damage bug is the separate deferred-combat-queue issue below. Player hits already start combat after queuing damage; that damage path remains unchanged apart from the new speed gate. Native projectile diagnostics reporting `speed=500` refer to bolt velocity, not ship velocity.
+
+Production Java compilation and `ShipGroundSpeedTest.java` passed: negative/zero/below/exact/above threshold, NaN/infinities, stationary PvP rejection with rat diagnostics enabled, warning throttling, PvP/group protections, unchanged damage above the threshold, and rat kill/collection regression. Tests extract production methods with engine stubs; in-game PvP checks remain pending. This server-only change leaves client-tools `98a92d861` as the HUD build revision. The combined candidate includes immediate rat damage; deployment remains pending.
+
 ## Immediate damage and overhead label candidate
 
 December 13 diagnostics confirmed repeated exact hits on rat `3736517640`, `assist=0`, no obstruction and no terrain intersection before the hit. The client reports an outer status page of 1486x615 pixels, much larger than its visible information. A hard 64-meter shooting cutoff has not been demonstrated.
