@@ -4,6 +4,8 @@ Last updated: 2026-12-12 (America/Chicago)
 
 ## Current Phase
 
+Latest candidate: client-tools `7abcb4c79` corrects atmospheric target-panel placement and aims at rat collision bounds. Native src `9eb42b69` adds one-meter tolerance only for the selected eligible rat, retaining structure/terrain obstruction and gun-only rules. DSRC `c7770a04f` adds confirmed-damage impact feedback and includes 512m rat visibility. Native/Java compilation and targeted harnesses pass; user client build, combined-image deployment and gameplay regression remain pending. See [latest rat candidate](RAT_TARGET_PRACTICE.md#latest-candidate-hud-alignment-and-selected-rat-gun-tolerance).
+
 The single-bolt experiment did not resolve hit difficulty. Client-tools `422242741` restores normal barrel bolts at the user's request, retaining collision termination and selected-weapon HUD geometry. The user reports a hit message when aiming at the rat's head; aim-point/collision alignment remains unconfirmed. Replacement client build and the prepared visibility deployment remain pending.
 
 Further Vaksai/Heron QA testing still showed wide cosmetic bolts and rats disappearing near 60m. Client-tools `e69d886f4` uses the server's representative bolt for selected rats and fixes collision termination; DSRC `75fbf97ac` gives eligible rats 512m network visibility. Compilation/harness checks pass; user client build, deployment and gameplay confirmation are pending. See [Vaksai and visibility follow-up](RAT_TARGET_PRACTICE.md#vaksai-bolt-visuals-and-rat-visibility-follow-up).
