@@ -1,5 +1,11 @@
 # Fixed atmospheric rat target practice
 
+## Current deployment: immediate damage, HUD anchor and shared speed gate
+
+Deployed to Kuat on 2026-12-13: `swg-swg:ground-speed-30d3214`, image ID `sha256:11b99b4c1ef17bedd4036283f303cb94c83620fe150275cba42a17654bd5e04a`. Native src `48a80554`, DSRC `30d3214dd`, native method and matching Java base class/library were verified in the live container. Saved shutdown completed in 46 seconds; post-save schema export, chat integrity and backup checksums passed. Backup: `/opt/swg/backups/ground-speed-20261213-Oe9WWr`. Cluster reports ready for players with 38 GameServers and 37 PlanetServers, Oracle healthy, zero restarts/OOMs and no Exception/FATAL/ERROR/UnsatisfiedLink matches in the checked startup log. Native binary SHA-256: `629cdc2217971b613fb0742c6834564c3d1a72e3c0192d9387e59a47ffd1c8a8`. Immediate rollback image: `swg-swg:rat-diagnostic-94c7d68`, preserving the database; no schema changes.
+
+The user built and installed client-tools `98a92d861`. Build output and installed executable match SHA-256 `5417228203625A0D775B1E68753F5333812DDBD3FE4F67D724458ACB309995F6`. This executable has not yet been published to client-assets. Temporary stationary rat diagnostics remain enabled; ground-player PvP requires finite ship speed strictly greater than 7 m/s. In-game health reduction, lethal collection credit/no loot, overhead placement and PvP threshold checks remain pending. The candidate preparation notes below are historical; the combined image is now live.
+
 ## Shared ship-to-ground speed policy
 
 Built combined image: `swg-swg:ground-speed-30d3214`, ID `sha256:11b99b4c1ef17bedd4036283f303cb94c83620fe150275cba42a17654bd5e04a`. Build log: `/opt/swg/dsrc-build/reports/ground-speed-30d3214.log`. It inherits native src `48a80554` and the immediate-damage JNI/base-class pair. The scratch container is stopped. Live Kuat remains `swg-swg:rat-diagnostic-94c7d68`; no restart occurred during this investigation.
