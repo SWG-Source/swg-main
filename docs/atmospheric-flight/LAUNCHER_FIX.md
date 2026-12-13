@@ -8,7 +8,7 @@ Reproduction: equip the atmospheric missile launcher, then click an NPC that sup
 
 ## Ground-player damage follow-up - 2026-12-12
 
-The user subsequently confirmed that shoulder-fired missiles now damage and destroy atmospheric player ships. Incoming-missile warnings and countermeasures are deliberately deferred pending feedback. The recruiter reward is now implemented in source at Private (rank 1), for a 165,000-credit base price with normal recruiter modifiers, and awaits server deployment; see [slice-one target practice and acquisition status](RAT_TARGET_PRACTICE.md).
+The user subsequently confirmed that shoulder-fired missiles now damage and destroy atmospheric player ships. Incoming-missile warnings and countermeasures are deliberately deferred pending feedback. The recruiter reward is deployed to Kuat as DSRC `f7c35e775` at Private (rank 1), for a 165,000-credit base price with normal recruiter modifiers; purchase testing remains pending; see [slice-one target practice and acquisition status](RAT_TARGET_PRACTICE.md).
 
 The user confirmed the static rocket icon and travelling missile work. The launcher character does not animate; animation and projectile speed remain unchanged. Damage still failed because live logs showed `getShipPilot()` receiving the ground player's creature ID from `space_pilot_command.doNormalDamage` before any hit-point mutation.
 
