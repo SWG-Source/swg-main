@@ -4,6 +4,8 @@ Last updated: 2026-12-12 (America/Chicago)
 
 ## Current Phase
 
+Rat testing exposed fighter crosshair/bolt misalignment and missing hit/kill feedback. Source fixes are pushed as client-tools `bf23cb81c` (selected-weapon shot geometry and immediate target depth) and DSRC `9aaf36bfb` (measured damage and per-kill collection feedback). Validation harnesses pass; user client build, server deployment and in-game regression remain pending. See [rat follow-up](RAT_TARGET_PRACTICE.md#fighter-aiming-and-feedback-follow-up).
+
 **Known issue (fix deferred):** With the atmospheric missile launcher equipped, clicking NPCs to talk does nothing (user report, 2026-12-12). Cause and workaround are unverified. See [launcher issue notes](LAUNCHER_FIX.md#known-issue-npc-conversation-while-launcher-equipped).
 
 **The atmospheric flight slice now passes launch, flight, navigation, terrain and structure collision, visibility, landing/store, relaunch, disconnect recovery, radial-menu refresh, gated collision self-damage, and the live-style one-way atmosphere-to-space transition.** Tatooine-13 confirmed that `ENTER SPACE` transitions the active fighter into space, ordinary space combat remains functional, normal space travel returns to the planet, and standard starport landing remains intact. DSRC `d601262b0` removes the development god-mode gates for launch and `ENTER SPACE`; ordinary-player validation is pending. Space-to-atmosphere entry remains excluded because the shutdown-era evidence documents only the outbound transition.
