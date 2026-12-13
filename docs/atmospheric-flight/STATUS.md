@@ -4,6 +4,8 @@ Last updated: 2026-12-12 (America/Chicago)
 
 ## Current Phase
 
+Further Vaksai/Heron QA testing still showed wide cosmetic bolts and rats disappearing near 60m. Client-tools `e69d886f4` uses the server's representative bolt for selected rats and fixes collision termination; DSRC `75fbf97ac` gives eligible rats 512m network visibility. Compilation/harness checks pass; user client build, deployment and gameplay confirmation are pending. See [Vaksai and visibility follow-up](RAT_TARGET_PRACTICE.md#vaksai-bolt-visuals-and-rat-visibility-follow-up).
+
 Rat testing exposed fighter crosshair/bolt misalignment and missing hit/kill feedback. Source fixes are pushed as client-tools `bf23cb81c` (selected-weapon shot geometry and immediate target depth) and DSRC `9aaf36bfb` (measured damage and per-kill collection feedback). Validation harnesses pass. The user-built client is published as client-assets `6fc6b8fbc1` and the installed checkout is synchronized. Kuat now runs `swg-swg:rat-feedback-9aaf36b`; backups and cluster readiness passed. In-game regression remains pending. See [rat follow-up](RAT_TARGET_PRACTICE.md#fighter-aiming-and-feedback-follow-up).
 
 **Known issue (fix deferred):** With the atmospheric missile launcher equipped, clicking NPCs to talk does nothing (user report, 2026-12-12). Cause and workaround are unverified. See [launcher issue notes](LAUNCHER_FIX.md#known-issue-npc-conversation-while-launcher-equipped).
