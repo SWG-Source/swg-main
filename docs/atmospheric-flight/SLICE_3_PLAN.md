@@ -42,6 +42,17 @@ Use client-tools `fec70e4a7` and DSRC `45fda065a` or later. These changes need a
 
 This first pass uses replicated eligibility information. Line of sight, speed, current event session and final damage decisions remain server checks. Faction NPC participation, battlefield and Restuss rules, and broader weapon eligibility remain separate work.
 
+### Invasion vehicle damage checks
+
+Run both cases after vehicle integration and repeat at the end of Slice 3. Bestine's vehicle patrols belong to the attackers, so choose the pilot's faction as the defending side for these checks. Use the same construction progress and comparable ship loadouts.
+
+| Status | Pilot and ship | Bestine defenders | Hostile patrol |
+| --- | --- | --- | --- |
+| Pending | Rebel | Rebel | Imperial AT-ST |
+| Pending | Imperial | Imperial | Rebel AT-XT |
+
+For each case, cycle to the spawned vehicle itself. Record its name, tier and HP before and after a confirmed ship hit. Verify the HP loss came from the pilot's hit using Combat chat or an isolated pass away from ground fighting. Target selection and visual effects alone do not count as a pass. Check that friendly vehicles are excluded from hostile cycling and take no damage from friendly ships.
+
 ## 3. Add the NPC attack override and retaliation
 
 Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
