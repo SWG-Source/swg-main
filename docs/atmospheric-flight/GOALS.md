@@ -6,6 +6,21 @@ Restore atmospheric starship flight as a stable, maintainable SWG Source feature
 
 The first supported environment is Corellia. Initial tests will begin on open terrain and progress into Coronet so that terrain contact, object streaming, building visibility, and urban collision can be evaluated separately.
 
+## Slice 2 — Player faction bases
+
+The [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md) covers player-built HQs, installed defenses, atmospheric combat, repairs and base credit. Use the [community plan](SLICE_2_GCW_TEST_PLAN.md) for independent checks. Reserve a coordinated assault and end-to-end reward verification for a populated server.
+
+## Slice 3 — GCW warfare
+
+Start in Bestine with one tester. Add god-mode invasion controls to the GCW Frog using the existing city controller. Show the city, phase and defending faction. Support starting construction, advancing build progress, beginning combat and cleaning up the test. Keep the normal schedule and regional faction selection intact outside QA.
+
+1. Verify the existing ground invasion and cleanup with one tester before changing atmospheric participation. Check that a scheduled event can still run afterward.
+2. Integrate invasion defenses and faction NPC retaliation. Keep unrelated NPCs protected. Define server-owner targeting overrides and loot rules while preserving the existing womp rat exception.
+3. Review atmospheric bombing, eligible objectives, participation and GCW rewards. Record what can be checked solo and what requires other players.
+4. Invite community coverage for Dearic and Keren. Defer coordinated assaults, opposing teams and mixed-crew reward comparisons until enough players are available.
+
+Plan at least one refinement pass after community feedback. Revisit Special Forces donations during vulnerability, targeting and visual feedback, combat balance and known interaction issues.
+
 ## First Playable Slice
 
 The initial milestone began with one non-POB, single-seat fighter on Corellia. With its lifecycle and safety gates validated, atmospheric launch and the one-way space transition are now available to ordinary players:
