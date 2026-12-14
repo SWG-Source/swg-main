@@ -4,7 +4,7 @@ Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP ref
 
 ## 1. Make the events testable
 
-Start with Bestine. Add a god-mode **City Invasions** menu to the GCW Frog using the existing city controller. Show city, phase, remaining time and defending faction. Start construction, advance it to half or full, begin combat and clean up a QA event. Keep QA overrides local to that event. Refuse to replace a scheduled event already in progress. Verify normal scheduling resumes. Use the same approach for Dearic and Keren.
+Start with Bestine. Add a god-mode **City Invasions** menu to the GCW Frog using the existing city controller. Show city, phase, remaining time and defending faction. Start construction, advance it to half or full, begin combat and clean up a QA event. Keep QA overrides local to that event. Allow a level 50+ god-mode host to end a scheduled invasion only after explicit confirmation. Leave future scheduling intact. Verify normal scheduling resumes. Use the same approach for Dearic and Keren.
 
 For one tester, verify a complete ground event and cleanup first. Capture the state before and after each transition. Leave coordinated assaults, opposing teams and mixed-crew reward comparisons for community sessions or a populated server.
 
@@ -12,7 +12,7 @@ For one tester, verify a complete ground event and cleanup first. Capture the st
 
 The initial server script change adds the menu. It still needs in-game verification. Use a test server where a city-wide event will not disrupt other players. The normal invasion sequence spawns real NPCs and can send event announcements. The Frog skips final victory payouts for QA events.
 
-1. Take the GCW Frog to central Bestine on Tatooine. With god mode and a god level of at least 50, choose **Use → City Invasions → Bestine**. Confirm the displayed status. A running scheduled event should only report status.
+1. Take the GCW Frog to central Bestine on Tatooine. With god mode and a god level of at least 50, choose **Use → City Invasions → Bestine**. Confirm the displayed status. For a scheduled event, select **Override scheduled invasion...**. First test **Keep current invasion** and verify progress is preserved. On a disposable QA event, repeat and explicitly choose **End scheduled invasion for QA**. This clears city-wide progress without victory awards. Wait about six seconds for the defender menu to reopen. If needed, reopen the Frog manually.
 2. Choose **Start with Imperial defenders**. Reopen the city menu after the camp and construction sites appear. Allow at least ten seconds for startup. Verify the defending side and construction timer.
 3. Choose **Build to 50%** and inspect a site. Repeat at **100%**. A later 50% selection should leave completed sites intact. Reopen the menu between actions.
 4. Choose **Begin combat**. Check the ground patrols, defending general and phase timer. This first check covers the ground event. NPC launcher behavior is a later change.
