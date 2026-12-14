@@ -4,6 +4,42 @@ Last updated: 2026-12-13 (America/Chicago)
 
 ## Current Phase
 
+### Slice 2 — Player faction bases ready for community testing
+
+See the [beta patch notes](SLICE_2_BETA_PATCH_NOTES.md) and [community test plan](SLICE_2_GCW_TEST_PLAN.md). Local gameplay confirmed the selected-target HUD, incoming turret fire, turret damage and destruction, and the incoming missile tone. Community checks include repairs, mine persistence, replacement and countermeasures. Coordinated assaults and group reward comparisons can wait for a populated server.
+
+[Slice 3](GOALS.md#slice-3--gcw-warfare) starts with solo city invasion controls for Bestine. City invasions are outside the Slice 2 beta.
+
+## Earlier development and deployment history
+
+The entries below describe earlier builds and plans. Use the linked beta documents above for current scope and test instructions.
+
+### GCW test build — atmospheric launch protection and HQ collision
+
+Native server 79165117 and DSRC 1d944b5d6 add a fallback for selected, marked HQ turrets with no collision extent. The server checks the existing sphere with zero extra tolerance and rejects intervening obstacles and terrain. The pilot receives launch protection notifications at control handoff, five-second intervals, the last three seconds and expiry. Control caps the remaining timer at the configured with-client duration (default 10 seconds).
+
+Verify normal launch and reconnect, then fire while moving above 7 m/s after protection ends. Check actual HP loss in the combat log, repeat behind cover, and verify normal space and rat targeting.
+
+On Kuat, the first nine Firespray requests were rejected while protected. After protection cleared, 35 server trajectories selected the installed Small Block Turret (4057064704). All reported a 3.31 m bounding radius and no collision extent. Thirteen paths passed within that radius, the closest at 0.10 m. None hit the turret. Test a server collision fallback for eligible HQ turrets with missing extents, preserving closer obstacles and terrain.
+
+### Next GCW server change
+
+Start with anti-air support for turrets installed at faction HQs. Use the existing standard Imperial Forward Outpost and Rebel Firespray as the first test pair. The outpost defense table defines two empty turret slots. Issue a Small Block Turret deed from the GCW Frog and donate it through the standard outpost's HQ terminal. The Special Forces outpost rejects turret donations. Revisit that rule during refinement.
+
+HQ defenses identify their parent base and use the ground combat action for ground targets. The anti-air path checks for active opposing declared atmospheric player ships within 500 m and line of sight. Revalidate at impact and use the authoritative ship damage path for shields, armor, components, and chassis. Confirm installed turrets pick up the change and retain their ground targeting.
+
+Verify a visible shot and measurable shield loss on the hostile Firespray. Repeat with the ship undeclared, the same faction, out of range, behind cover, and leaving atmosphere. Verify normal ground turret fire and ordinary space combat. Once that passes, test base objectives and GCW credit as the next step.
+
+Return fire is a separate GCW case. The atmospheric client ground target filter currently accepts eligible creatures and players. Add target selection for hostile HQ turrets together with server-side ship-gun damage rules before testing attacks on the installations. Review whether atmospheric base combat should require a separate ship declaration or use the pilot's ground Special Forces status.
+
+Live reference for the next pass: [Hotfix 21.3](https://swglegends.com/wiki/index.php?title=Hotfix_21.3) documented **invasion turrets**. Opposing faction ships and faction helpers could acquire them with standard enemy targeting and use ship guns within 500 m. Gun armor effectiveness affected damage, and the ship target panel displayed turret health on the chassis line. The turrets returned fire with missiles and ships could use chaff. Use this documented behavior for invasion turret work and treat applying it to player HQ turrets as a separate design decision. First make the current HQ shot visible at the turret and confirm the impact feedback. Then pair ship-to-turret targeting with server-authorized gun damage.
+
+[Hotfix 21.5](https://swglegends.com/wiki/index.php?title=Hotfix_21.5) separately allowed donations of turrets and mines to player Special Forces bases during their vulnerability window. Keep that rule for the refinement pass.
+
+### Next client update
+
+Add a fixed selected-target panel to the atmospheric cockpit HUD for eligible ground targets, using the ship target panel's placement as a reference. The reported womp rat already has an overhead bracket, name, and health bars. The missing piece is a persistent HUD panel. Show name, range, and health for a selected rat or eligible ground player, and clear the panel when selection is cleared or the target becomes unavailable. Verify cockpit and chase views, target cycling, and switching between creature and ship targets in atmosphere. Recheck ordinary ship targeting in space.
+
 Slice 1 implementation and final client regression accepted: the user tested the new build in space and confirmed the aiming helper is atmosphere-only. Tested client published as client-assets `ff6d40a702` from client-tools `41c3a0529`; build/installed/published SHA-256 hashes match, and the installed checkout is synchronized. Rat kills, collection progress and HUD placement were confirmed in prior gameplay. Further aim tuning is deferred to feedback.
 
 One rollout item remains: deploy prepared image `swg-swg:rat-final-b53003c` (DSRC `b53003cd0`) to restore the normal >7 m/s rat speed requirement regardless of diagnostic settings. Source is pushed, production Java compilation and targeted regressions passed. Kuat still runs `swg-swg:ground-speed-30d3214` with stationary rat diagnostics enabled; this client publication did not restart it. See [slice 1 publication](RAT_TARGET_PRACTICE.md#slice-1-client-accepted-and-published). Earlier entries below are chronological deployment history.

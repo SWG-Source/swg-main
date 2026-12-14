@@ -1,5 +1,7 @@
 # Atmospheric Flight Community Test Plan
 
+For player faction bases, see the [Slice 2 beta patch notes](SLICE_2_BETA_PATCH_NOTES.md) and [community test plan](SLICE_2_GCW_TEST_PLAN.md). Pick one check and share partial results.
+
 For the merged-`master` Slice 1 beta, use the [current beta test plan](SLICE_1_BETA_TEST_PLAN.md) and [patch notes](SLICE_1_BETA_PATCH_NOTES.md). This page records the earlier feature-branch candidate and its test history.
 
 ## Candidate
