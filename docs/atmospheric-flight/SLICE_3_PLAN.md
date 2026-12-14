@@ -44,7 +44,7 @@ This first pass uses replicated eligibility information. Line of sight, speed, c
 
 ### Invasion vehicle damage checks
 
-Run both cases after vehicle integration and repeat at the end of Slice 3. Bestine's vehicle patrols belong to the attackers, so choose the pilot's faction as the defending side for these checks. Use the same construction progress and comparable ship loadouts.
+Run both cases with a fresh invasion and repeat at the end of Slice 3. Bestine's vehicle patrols belong to the attackers, so choose the pilot's faction as the defending side for these checks. Use the same construction progress and comparable ship loadouts.
 
 | Status | Pilot and ship | Bestine defenders | Hostile patrol |
 | --- | --- | --- | --- |
@@ -52,6 +52,12 @@ Run both cases after vehicle integration and repeat at the end of Slice 3. Besti
 | Pending | Imperial | Imperial | Rebel AT-XT |
 
 For each case, cycle to the spawned vehicle itself. Record its name, tier and HP before and after a confirmed ship hit. Verify the HP loss came from the pilot's hit using Combat chat or an isolated pass away from ground fighting. Target selection and visual effects alone do not count as a pass. Check that friendly vehicles are excluded from hostile cycling and take no damage from friendly ships.
+
+Use the GCW Frog to complete construction at 100%. Match the pilot’s Special Forces faction and space declaration. Allow about two minutes from regular patrol controller initialization for the first spawn check. Use manual ship guns above the normal minimum speed and within 500 m. Check the AT-AT and Hailfire droid if the event spawns them.
+
+- Confirm a free patrol can fire bolts at a hostile ship. While attacking a tower, player or ground NPC, it should stop firing at ships. Check that switching to ground combat cancels pending ship damage.
+- Check that dead patrols, player-owned vehicles and unrelated NPCs stay out of hostile cycling. End the invasion and check that surviving patrols cannot deal or receive atmospheric damage.
+- Repeat a normal ground kill and verify existing invasion credit and cleanup. Compare with a ship kill and record any differences.
 
 ## 3. Add the NPC attack override and retaliation
 
