@@ -26,6 +26,18 @@ The current client function `ClientShipTargetingNamespace::isAtmosphericGroundTa
 
 **Proposed behavior for review.** Skip targets that the actor cannot legally attack with any supported installed weapon. Keep a valid contact selectable while lining up a pass, recharging or accelerating. Show a reason when a shot is temporarily unavailable. Check weapon-specific eligibility separately for missile locks.
 
+### Bestine flight check
+
+Use client-tools `8cfafecb6` and DSRC `45fda065a` or later. These changes need a rebuilt client and a server running the corresponding scripts. A single pilot can run this check.
+
+1. Use the Frog setup above with Imperial defenders and a Rebel pilot. During construction, confirm the sites do not appear in atmospheric combat cycling. Complete construction and begin combat. Allow the invasion defenses to spawn.
+2. Leave god mode for the flight check. Use a Rebel Special Forces character and match the ship declaration with `/spacepvprebel`. Wait for protection to expire. If the ship is undeclared or mismatched, the client should skip the installations.
+3. In combat, check next, previous, nearest enemy and reticle selection within 500 m. Player-only cycling should skip installations and wildlife. Check the health panel and pointer. Friendly and group controls remain available separately.
+4. Compare Combat chat, ship status and character health. The pilot should remain protected inside the fighter. Ground engagements take priority, so a busy defense may not respond immediately. Confirm a moving manual gun pass above 7 m/s can reduce the selected defense's health.
+5. After cleanup, check that the old targets disappear and no outstanding event hit resolves against the ship. Repeat the friendly exclusion with Rebel defenders if time allows. Leave extra cities and crew variations to community testers.
+
+This first pass uses replicated eligibility information. Line of sight, speed, current event session and final damage decisions remain server checks. Faction NPC participation, battlefield and Restuss rules, and broader weapon eligibility remain separate work.
+
 ## 3. Add the NPC attack override and retaliation
 
 Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
