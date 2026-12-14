@@ -52,6 +52,14 @@ Proposed server table at `datatables/space/atmospheric_npc_targets.tab`
 
 Absent, conflicting or malformed rows grant no new access. Reject loot-only entries. Protect pets, mounts, owned creatures, noncombatants and protected quest actors. Enable armed faction NPCs together with their ability to respond to ships. Check friendlies, hostile patrols, event actors and duplicate rewards. Confirm loot attribution for a pilot and a manual gunner separately.
 
+### One active target per NPC
+
+An NPC fighting a ground player or another NPC cannot also attack a ship. While engaging a ship, the NPC cannot attack a ground target or another ship. Use one shared target and attack cycle for both kinds of combat. A pause between attacks does not free the NPC to engage a second target.
+
+When switching targets, end the previous engagement and cancel any pending action that has yet to fire. Recheck the active target before resolving a queued action. Switching targets must preserve the existing cooldown.
+
+**Bestine check.** Observe a soldier fighting a ground NPC while a hostile fighter passes overhead. Repeat with a ground player when available. Then check the reverse order and switch targets during an attack windup. Verify the soldier only attacks the current target and never runs two attack cycles.
+
 ### NPC responses and presentation
 
 For new NPC entries, require a working response before enabling atmospheric attack or adding the NPC to combat cycling. Use a response profile instead of a yes/no retaliation flag. An individual denial takes precedence over a broad allowance. Keep existing rat behavior separate. Temporary cooldowns do not change eligibility.
