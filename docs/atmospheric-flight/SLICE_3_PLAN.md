@@ -28,10 +28,10 @@ The current client function `ClientShipTargetingNamespace::isAtmosphericGroundTa
 
 ### Bestine flight check
 
-Use client-tools `8cfafecb6` and DSRC `45fda065a` or later. These changes need a rebuilt client and a server running the corresponding scripts. A single pilot can run this check.
+Use client-tools `fec70e4a7` and DSRC `45fda065a` or later. These changes need a rebuilt client and a server running the corresponding scripts. A single pilot can run this check.
 
 1. Use the Frog setup above with Imperial defenders and a Rebel pilot. During construction, confirm the sites do not appear in atmospheric combat cycling. Complete construction and begin combat. Allow the invasion defenses to spawn.
-2. Leave god mode for the flight check. Use a Rebel Special Forces character and match the ship declaration with `/spacepvprebel`. Wait for protection to expire. If the ship is undeclared or mismatched, the client should skip the installations.
+2. Leave god mode for the flight check. Use a Rebel Special Forces character and match the ship declaration with `/spacepvprebel`. Wait for protection to expire. The client should skip installations when the pilot or ship is undeclared. A declared ship can have a ground PvP faction of zero and must still cycle hostile defenses. The server checks the separate space faction and rejects mismatched attacks.
 3. In combat, check next, previous, nearest enemy and reticle selection within 500 m. Player-only cycling should skip installations and wildlife. Check the health panel and pointer. Friendly and group controls remain available separately.
 4. Compare Combat chat, ship status and character health. The pilot should remain protected inside the fighter. Ground engagements take priority, so a busy defense may not respond immediately. Confirm a moving manual gun pass above 7 m/s can reduce the selected defense's health.
 5. After cleanup, check that the old targets disappear and no outstanding event hit resolves against the ship. Repeat the friendly exclusion with Rebel defenders if time allows. Leave extra cities and crew variations to community testers.
