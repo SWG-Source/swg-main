@@ -1,0 +1,72 @@
+# Atmospheric flight — Slice 3 plan
+
+Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. The deployed server still uses Slice 2 rules.
+
+## 1. Make the events testable
+
+Start with Bestine. Add a god-mode **City Invasions** menu to the GCW Frog using the existing city controller. Show city, phase, remaining time and defending faction. Start construction, advance it to half or full, begin combat and clean up a QA event. Keep QA overrides local to that event. Refuse to replace a scheduled event already in progress. Verify normal scheduling resumes. Use the same approach for Dearic and Keren.
+
+For one tester, verify a complete ground event and cleanup first. Capture the state before and after each transition. Leave coordinated assaults, opposing teams and mixed-crew reward comparisons for community sessions or a populated server.
+
+### First solo check on a QA server
+
+The initial server script change adds the menu. It still needs in-game verification. Use a test server where a city-wide event will not disrupt other players. The normal invasion sequence spawns real NPCs and can send event announcements. The Frog skips final victory payouts for QA events.
+
+1. Take the GCW Frog to central Bestine on Tatooine. With god mode and a god level of at least 50, choose **Use → City Invasions → Bestine**. Confirm the displayed status. A running scheduled event should only report status.
+2. Choose **Start with Imperial defenders**. Reopen the city menu after the camp and construction sites appear. Allow at least ten seconds for startup. Verify the defending side and construction timer.
+3. Choose **Build to 50%** and inspect a site. Repeat at **100%**. A later 50% selection should leave completed sites intact. Reopen the menu between actions.
+4. Choose **Begin combat**. Check the ground patrols, defending general and phase timer. This first check covers the ground event. NPC launcher behavior is a later change.
+5. Choose **End QA invasion and clean up**. Verify event objects disappear and the menu returns to idle. Repeat with Rebel defenders. Confirm the original schedule is unchanged. A QA event should close before the next scheduled start.
+
+## 2. Make atmospheric target cycling match combat eligibility
+
+Use one server decision for the acting pilot or gunner, ship, target, region and attack type. Expose enough information to the client to filter eligible targets without duplicating server data. Apply it to next, previous, nearest and reticle combat selection, including airborne player targets. Remove invalid selections and stale HUD indicators when eligibility changes. Preserve ordinary space targeting and noncombat interaction.
+
+The current client function `ClientShipTargetingNamespace::isAtmosphericGroundTarget` uses an enemy check for players. Compare it with server checks for consent, faction, group, protection, life state, range and event participation. Test changes while a target is selected. Recheck eligibility at fire and impact, including unintended hits. A stale client selection must never authorize damage.
+
+**Proposed behavior for review.** Skip targets that the actor cannot legally attack with any supported installed weapon. Keep a valid contact selectable while lining up a pass, recharging or accelerating. Show a reason when a shot is temporarily unavailable. Check weapon-specific eligibility separately for missile locks.
+
+## 3. Add the NPC attack override and retaliation
+
+Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
+
+Proposed server table at `datatables/space/atmospheric_npc_targets.tab`
+
+| Column | Meaning |
+| --- | --- |
+| `npc_id` | Exact NPC definition name used by the server. Verify that variants resolve unambiguously. |
+| `can_attack` | Allow atmospheric attacks when faction, encounter and protection checks also pass. |
+| `can_drop_loot` | Allow ordinary loot processing for an eligible atmospheric kill. Never guarantee a drop or change ordinary ground kills. |
+
+Absent, conflicting or malformed rows grant no new access. Reject loot-only entries. Protect pets, mounts, owned creatures, noncombatants and protected quest actors. Enable armed faction NPCs together with their ability to respond to ships. Check friendlies, hostile patrols, event actors and duplicate rewards. Confirm loot attribution for a pilot and a manual gunner separately.
+
+### NPC responses and presentation
+
+For new NPC entries, require a working response before enabling atmospheric attack or adding the NPC to combat cycling. Use a response profile instead of a yes/no retaliation flag. An individual denial takes precedence over a broad allowance. Keep existing rat behavior separate. Temporary cooldowns do not change eligibility.
+
+- **Faction humanoids.** Prototype one soldier with a launcher ability. Display a temporary visual prop, play a compatible firing animation and synchronize it with the existing missile effect. Restore the normal appearance on completion, interruption, death or despawn. Keep the prop out of inventory, equipment rewards and loot, including when the NPC allows ordinary loot.
+- **Creatures.** Leave Krayt dragons protected until a creature-specific response is working. A thrown rock with an existing creature motion is one option to evaluate. Avoid enabling a whole species before checking its variants.
+- **First launcher test — Bestine invasion.** Use Imperial defenders and a Rebel pilot. Confirm the patrol NPC definition in the running event before enabling the prototype. Start with `gcw_city_imperial_1`, the sole low-tier Imperial entry in `systems/gcw/gcw_patrol.java`. Keep the trial limited to one event NPC. Record the NPC name and distinguish its warning and visual from nearby HQ or invasion turret effects. Verify event cleanup removes the temporary appearance and ends the ability.
+- **Solo check.** Watch the same action from the cockpit and on foot in separate runs. Verify both views show one launch, the normal appearance returns and the launcher never appears on the corpse. Repeat with ordinary loot enabled and disabled.
+
+## 4. Integrate the three GCW environments
+
+| Environment | Work and acceptance checks |
+| --- | --- |
+| City invasions | Connect invasion defenses separately from player HQs. Check construction, active combat, faction changes, cleanup, objectives and participation credit. Ended events must leave no attackable remnants. |
+| Battlefields | Use `library/battlefield.java` to distinguish active PvP, PvE and inactive regions. Check team membership, valid objectives, spectator exclusion, boundaries and event end. Outside ships must not bypass enrollment. |
+| Restuss on Rori | Trace `stage_two_controller.java` attaching `pvp_region.java`. Verify creation and deletion on the running server, including after restart. Check the named event region and faction handling rather than relying on the static map or hardcoded coordinates. |
+
+For each environment, test launch, crossing in both directions, landing, reconnect and destruction. Validate the pilot, each gunner and passengers separately. Preserve identities and keep the crew together on a denied landing. Verify consent, friendly fire, player counterplay and credit without duplicate awards. An absent or inactive controller cannot grant event privileges.
+
+## 5. Expand ship weapons against base objectives
+
+Add guided missile support for eligible base defenses. Start with hostile installed HQ turrets and active invasion turrets. Review other destructible objectives individually, including battlefield objectives. Keep the HQ building, minefields and ground-only objectives protected. Preserve the requirement to finish an HQ on foot. Keep ordinary ship missile targeting intact.
+
+Review atmospheric bombs separately. Define affected targets, distance falloff and event permissions. Check every affected object independently, especially friendly players and protected objects. Neither splash nor a missed shot may bypass the target rules.
+
+## 6. Refine after testing
+
+Keep current defaults during implementation. Measure the minimum speed for ship-to-ground attacks (currently above 7 m/s) and blaster bolt impact behavior before deciding what belongs in server configuration. Distinguish a wider single-target hit from a blast radius that damages multiple eligible targets. The current default is direct hits only. Compare NPC, player and objective results separately.
+
+After community feedback, decide which settings server owners should control, their defaults, bounds and reload behavior. Keep the NPC table separate from global tuning. Revisit Special Forces donations, HUD feedback, launch and landing edge cases, and known player interaction issues.
