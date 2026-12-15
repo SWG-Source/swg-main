@@ -102,6 +102,14 @@ Check a mobile patrol at 45 m/s (1.75x speed bonus). Verify ships, players, womp
 
 For a solo eligible patrol kill, check `GCW_PATROL_CREDIT` against damage taken and `GCW_PATROL_AWARD` against the character's GCW balance. The first records kill participation, the second records the normal reward path. Check a mixed ground and air kill for duplicate credit. At level 90 the ordinary NPC level cutoff is 78. Base awards are 5, 10 and 25 for normal, elite and boss NPCs. No extra Special Forces multiplier is introduced. Verify tangible vehicle deaths separately.
 
+### Kuat follow-up after the 10x objective pass
+
+Kuat recorded 70 unique patrol targets reduced to zero health and 12 vehicle points destroyed by the pilot. The normal patrol award path logged 24 positive adjustments totaling 2,475 GCW points. This was a QA loadout and multiplier test. Repeat with ordinary equipment at 1x for balance.
+
+- Use `SwgClient_HudQA_r.exe` with client-assets `ca4a1351`. Check the radar coordinates and height above terrain while crossing a ridge. Compare an eligible soldier's overhead distance with its target panel. Both should use the ship's world position. With network IDs enabled, the line containing a process number in parentheses and a long object ID is debug text. Check for overlap and stray digits during a long flight. Check terrain occlusion separately.
+- Check red incoming atmospheric damage and yellow outgoing ship-gun damage in Combat. With DSRC `0df3d8076`, check a launcher hit from both players' perspectives. The pilot receives red and the launcher user receives yellow. Verify the following line resets to its normal color.
+- The Frog shows a 30-minute combat countdown. The QA cleanup deadline is 60 minutes and 30 seconds from initial startup or 30 seconds before the next scheduled invasion, whichever is earlier.
+
 ## 3. Add the NPC attack override and retaliation
 
 Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
