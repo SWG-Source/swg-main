@@ -1,6 +1,6 @@
 # Atmospheric flight — Slice 3 plan
 
-Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. The deployed server still uses Slice 2 rules.
+Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. Kuat is testing the Slice 3 movement changes.
 
 ## 1. Make the events testable
 
@@ -71,6 +71,13 @@ Start a fresh invasion with completed construction. Test both faction directions
 - Test completed hostile vehicle points, barricades and towers. Verify HP loss, destruction, credit and cleanup. These objectives should never fire. Friendly structures, construction pylons, damaged vehicle quest props and minefields should remain excluded.
 - End the invasion during combat. Check that old targets stop receiving damage and delayed attacks no longer resolve. Verify normal space targeting outside the atmosphere.
 
+### Kuat movement and objective follow-up
+
+- MotionQA confirmed two Rebel soldier kills and one AT-XT kill. The walker was stationary in the matched samples. Retest a moving walker and compare both factions.
+- Known issues include one reported client pause and possible remaining NPC position jumps. Correlate frame time, object removal and movement updates before changing interpolation again.
+- All 12 Rebel vehicle points in the Imperial pilot trace were marked, but the client reported `enemy=0` and `attackable=0`. Compare server PvP eligibility with client flags on completed enemy points and barricades. Verify cycling, manual selection, damage and destruction from both sides. Preserve friendly and construction exclusions.
+- Compare solo GCW balances before and after an eligible ground kill and an equivalent airborne kill. Verify the credited character and any modifiers. Check walkers separately and rule out duplicate awards.
+
 ## 3. Add the NPC attack override and retaliation
 
 Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
@@ -119,6 +126,8 @@ Add guided missile support for eligible base defenses. Start with hostile instal
 Review atmospheric bombs separately. Define affected targets, distance falloff and event permissions. Check every affected object independently, especially friendly players and protected objects. Neither splash nor a missed shot may bypass the target rules.
 
 ## 6. Refine after testing
+
+Evaluate a capped speed bonus for ship guns against invasion NPC soldiers and mobile ground vehicles using ordinary ship components. Compare slow, medium and fast passes at the same range. Keep the existing minimum speed and exclude ships, players, rats, turrets and static objectives. This is a proposal only.
 
 During refinement, make infantry range, shared cooldown and missile speed configurable on the server. Use 200 m, 24–36 seconds and 75–100 m/s as defaults and fallbacks for invalid settings. Measure from the start of an accepted warning on each ship. Breaking a lock must preserve the remaining interval. Test two soldiers against one ship, two ships independently and a turret firing during the interval.
 
