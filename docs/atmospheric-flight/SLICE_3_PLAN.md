@@ -168,9 +168,16 @@ Review atmospheric bombs separately. Define affected targets, distance falloff a
 
 ## 6. Refine after testing
 
-Review the patrol damage curve with standard ship components. After battlefield testing, consider bounded variation in NPC missile damage and launch timing. Retain the existing shared cooldown and countermeasure window during this test.
+Review the patrol damage curve with standard ship components.
 
-During refinement, make infantry range, shared cooldown and missile speed configurable on the server. Use 200 m, 24–36 seconds and 75–100 m/s as defaults and fallbacks for invalid settings. Measure from the start of an accepted warning on each ship. Breaking a lock must preserve the remaining interval. Test two soldiers against one ship, two ships independently and a turret firing during the interval.
+### NPC missile adjustments after battlefield testing
+
+- [ ] Add server configuration for infantry range and missile speed variation. Keep 200 m and 75–100 m/s as defaults and fallbacks for invalid settings.
+- [ ] Make the shared cooldown configurable. Randomize the interval between warning starts within the configured limits, defaulting to 24–36 seconds per ship. Preserve the countermeasure window and any remaining cooldown after a broken lock.
+- [ ] Evaluate bounded damage variation and an optional NPC missile damage multiplier. Default to 1× with no damage variation. Keep this setting independent of the ship-to-ground PvE multiplier.
+- [ ] Test two soldiers against one ship, two ships independently and a turret firing during the infantry cooldown. Compare results with standard ship components.
+
+### Other refinements
 
 Review the atmospheric enemy selection preference for a client option. Preserve the tested default where Tab and T fall back to practice targets only when no eligible combatant is available. Keep Y and X available for manual selection.
 
