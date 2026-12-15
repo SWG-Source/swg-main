@@ -80,7 +80,11 @@ Start a fresh invasion with completed construction. Test both faction directions
 
 ### Objective and damage QA candidate
 
-Use `SwgClient_MotionQA_r.exe` with DSRC `75de85b87` and serverdata `4c1ff7c28`. Start a fresh invasion so completed objectives register with the same PvP override used by GCW towers. Check `GCW_OBJECTIVE` for the actual and expected faction, then compare the client flags. Test an Imperial pilot against a Rebel vehicle point first. Reverse factions to check hostile barricades, turrets and towers.
+Kuat confirmed soldier GCW credit and selection of hostile Rebel vehicle points. Several ship collisions above the speed threshold produced no reported damage. The follow-up switches static objectives to immediate damage with the standard object damage and disable callbacks.
+
+Use `SwgClient_MotionQA_r.exe` with native server `1d3acd55`, DSRC `39ebe244e` and serverdata `4c1ff7c28`. Start a fresh invasion so completed objectives register with the same PvP override used by GCW towers. Check `GCW_OBJECTIVE` for the actual and expected faction, then compare the client flags. Test an Imperial pilot against a Rebel vehicle point first. Reverse factions to check hostile barricades, turrets and towers.
+
+For completed enemy vehicle points, boss vehicle points, towers and barricades, check `GCW_OBJECTIVE_HIT` for a health reduction and one matching combat message. A 4,500 hit on a fresh 500,000 HP point should leave 495,500 HP, even with Kuat's NPC multiplier. Confirm the last hit reports only remaining HP and the objective disappears once. Verify friendly, invulnerable and expired objectives take no damage.
 
 Ship gun damage scales with ship speed at impact for registered invasion soldiers and mobile vehicles. Use ordinary ship components and compare `base` and `requested` in `GCW_PATROL_HIT`. Interpolate between rows and round to whole damage. Remaining health limits credit.
 
