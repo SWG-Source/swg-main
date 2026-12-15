@@ -40,7 +40,7 @@ Use client-tools `fec70e4a7` and DSRC `45fda065a` or later. These changes need a
 
 **Pending at the end of Slice 3.** Repeat the Bestine check with an Imperial Special Forces pilot, `/spacepvpimperial` and Rebel defenders. Use the same construction level and a comparable ship and shield loadout. Verify hostile turret cycling, turret HP loss, incoming fire, warning tone and pilot protection. Compare the two factions and record any differences.
 
-This first pass uses replicated eligibility information. Line of sight, speed, current event session and final damage decisions remain server checks. Faction NPC participation, battlefield and Restuss rules, and broader weapon eligibility remain separate work.
+This first pass uses replicated eligibility information. Line of sight, speed, current event session and final damage decisions remain server checks. The current NPC test covers city invasion soldier patrols only. Battlefield and Restuss rules and broader weapon eligibility remain separate work.
 
 ### Invasion vehicle damage checks
 
@@ -58,6 +58,16 @@ Use the GCW Frog to complete construction at 100%. Match the pilot’s Special F
 - Confirm a free patrol can fire bolts at a hostile ship. While attacking a tower, player or ground NPC, it should stop firing at ships. Check that switching to ground combat cancels pending ship damage.
 - Check that dead patrols, player-owned vehicles and unrelated NPCs stay out of hostile cycling. End the invasion and check that surviving patrols cannot deal or receive atmospheric damage.
 - Repeat a normal ground kill and verify existing invasion credit and cleanup. Compare with a ship kill and record any differences.
+
+### Invasion patrol and objective regression checks
+
+Start a fresh invasion with completed construction. Test both faction directions. Record the city, defending side, ground declaration, ship declaration, speed, distance, target and observed HP change.
+
+- Clear the current selection. With hostile combatants and womp rats nearby, press T. Combat targets should come before rats. Check reverse cycling and wraparound. Y should still traverse the full list. Tab should select the nearest enemy. Player-only cycling must exclude patrols.
+- Select a walker with X. Compare front, flank and steep overhead passes against its torso. Verify actual HP loss and Combat chat. Repeat behind cover and with a clear miss. Check that a neighboring walker does not take splash damage.
+- Find an opposing soldier from a regular assault or defense patrol. Verify cycling, damage, a lock warning and countermeasures. Have a ground player engage the soldier during a lock. Verify it cannot damage a ship while fighting on the ground. Check ordinary ground rewards and confirm no launcher drops.
+- Test completed hostile vehicle points, barricades and towers. Verify HP loss, destruction, credit and cleanup. These objectives should never fire. Friendly structures, construction pylons, damaged vehicle quest props and minefields should remain excluded.
+- End the invasion during combat. Check that old targets stop receiving damage and delayed attacks no longer resolve. Verify normal space targeting outside the atmosphere.
 
 ## 3. Add the NPC attack override and retaliation
 
