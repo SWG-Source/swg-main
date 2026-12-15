@@ -64,7 +64,7 @@ Use the GCW Frog to complete construction at 100%. Match the pilot’s Special F
 Start a fresh invasion with completed construction. Test both faction directions. Record the city, defending side, ground declaration, ship declaration, speed, distance, target and observed HP change.
 
 - Select a rat with X while hostile combatants are nearby. T and reverse enemy cycling should immediately enter the combat list and stay there through wraparound. Tab should select the nearest eligible combatant. Once only practice targets remain, T and Tab should select rats again. Y should always traverse the full list. Player-only cycling must exclude patrols.
-- Select a walker with X. Compare front, flank and steep overhead passes against its torso. Verify actual HP loss and Combat chat. Repeat behind cover and with a clear miss. Check that a neighboring walker does not take splash damage.
+- Select a walker with X. Compare front, flank and steep overhead passes against its torso. Verify actual HP loss and Combat chat. Check both vehicle hit points and creature health according to the target type. Repeat against a soldier who has no current ground opponent. Confirm a single hit produces one damage report and that the final hit triggers normal death and cleanup once. Repeat behind cover and with a clear miss. Check that a neighboring walker does not take splash damage.
 - Find an opposing soldier from a regular assault or defense patrol. Verify cycling, damage, a lock warning and countermeasures. Time successive infantry warnings from multiple soldiers against one ship. Allow at least 12 seconds between warning starts, even after a countermeasure. Turret warnings and other ships have independent timing. Have a ground player engage the soldier during a lock. Verify it cannot damage a ship while fighting on the ground. Check ordinary ground rewards and confirm no launcher drops.
 - Test completed hostile vehicle points, barricades and towers. Verify HP loss, destruction, credit and cleanup. These objectives should never fire. Friendly structures, construction pylons, damaged vehicle quest props and minefields should remain excluded.
 - End the invasion during combat. Check that old targets stop receiving damage and delayed attacks no longer resolve. Verify normal space targeting outside the atmosphere.
@@ -117,6 +117,10 @@ Add guided missile support for eligible base defenses. Start with hostile instal
 Review atmospheric bombs separately. Define affected targets, distance falloff and event permissions. Check every affected object independently, especially friendly players and protected objects. Neither splash nor a missed shot may bypass the target rules.
 
 ## 6. Refine after testing
+
+Move the shared infantry missile lock interval into server configuration during refinement. Keep 12 seconds as the default and fallback for missing or invalid settings. Measure from the start of an accepted warning on each ship. Breaking a lock must preserve the remaining interval. Test two soldiers against one ship, two ships independently and a turret firing during the interval.
+
+Review the atmospheric enemy selection preference for a client option. Preserve the tested default where Tab and T fall back to practice targets only when no eligible combatant is available. Keep Y and X available for manual selection.
 
 Keep current defaults during implementation. Measure the minimum speed for ship-to-ground attacks (currently above 7 m/s) and blaster bolt impact behavior before deciding what belongs in server configuration. Distinguish a wider single-target hit from a blast radius that damages multiple eligible targets. The current default is direct hits only. Compare NPC, player and objective results separately.
 
