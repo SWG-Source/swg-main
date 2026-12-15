@@ -82,9 +82,9 @@ Start a fresh invasion with completed construction. Test both faction directions
 
 Kuat confirmed soldier GCW credit and selection of hostile Rebel vehicle points. Several ship collisions above the speed threshold produced no reported damage. The follow-up switches static objectives to immediate damage with the standard object damage and disable callbacks.
 
-Use `SwgClient_MotionQA_r.exe` with native server `1d3acd55`, DSRC `39ebe244e` and serverdata `4c1ff7c28`. Start a fresh invasion so completed objectives register with the same PvP override used by GCW towers. Check `GCW_OBJECTIVE` for the actual and expected faction, then compare the client flags. Test an Imperial pilot against a Rebel vehicle point first. Reverse factions to check hostile barricades, turrets and towers.
+Use `SwgClient_MotionQA_r.exe` with native server `1d3acd55`, DSRC `ca7dd183d` and serverdata `4c1ff7c28`. Start a fresh invasion so completed objectives register with the same PvP override used by GCW towers. Check `GCW_OBJECTIVE` for the actual and expected faction, then compare the client flags. Test an Imperial pilot against a Rebel vehicle point first. Reverse factions to check hostile barricades, turrets and towers.
 
-For completed enemy vehicle points, boss vehicle points, towers and barricades, check `GCW_OBJECTIVE_HIT` for a health reduction and one matching combat message. A 4,500 hit on a fresh 500,000 HP point should leave 495,500 HP, even with Kuat's NPC multiplier. Confirm the last hit reports only remaining HP and the objective disappears once. Verify friendly, invulnerable and expired objectives take no damage.
+For completed enemy vehicle points, boss vehicle points, towers and barricades, check `GCW_OBJECTIVE_HIT` for a health reduction and one matching combat message. Kuat confirmed vehicle point damage at 4,500 per hit before scaling. The new QA setting applies 10x to invasion barricades, vehicle points, boss vehicle points and invasion turrets. Check `HQ_RETURN_FIRE` for turrets. A 4,500 base hit on a fresh 500,000 HP vehicle point should leave 455,000 HP on Kuat and 495,500 HP with the live default. Repeat at two valid speeds and verify the damage stays the same. Confirm the last hit reports only remaining HP and the objective disappears once. Verify friendly, invulnerable and expired objectives take no damage.
 
 Ship gun damage scales with ship speed at impact for registered invasion soldiers and mobile vehicles. Use ordinary ship components and compare `base` and `requested` in `GCW_PATROL_HIT`. Interpolate between rows and round to whole damage. Remaining health limits credit.
 
@@ -96,9 +96,9 @@ Ship gun damage scales with ship speed at impact for registered invasion soldier
 | 60 | 2x |
 | 100 and above | 3x |
 
-In `serverdata/misc/override.cfg` under `[GameServer]`, `atmosphericFlightPveShipToGroundDamageMultiplier=1` is the live default. Missing, nonnumeric, nonfinite and nonpositive settings fall back to 1. The Kuat QA image sets this to 10 for faster testing. Multiply the speed factor by this setting before rounding. Check `pveMultiplier` in the hit log. At 10 m/s a 4,500 base hit requests 45,000 on Kuat. At 100 m/s it requests 135,000. The minimum speed still applies. Restore 1 for ordinary equipment balance tests.
+In `serverdata/misc/override.cfg` under `[GameServer]`, `atmosphericFlightPveShipToGroundDamageMultiplier=1` is the live default. Missing, nonnumeric, nonfinite and nonpositive settings fall back to 1. The Kuat QA image sets this to 10 for faster testing. For mobile patrols, multiply the speed factor by this setting before rounding. Check `pveMultiplier` in the hit log. At 10 m/s a 4,500 base hit requests 45,000 on Kuat. At 100 m/s it requests 135,000. The minimum speed still applies. Restore 1 for ordinary equipment balance tests.
 
-Check an intermediate speed such as 45 m/s (1.75x). Confirm there is no multiplier on ships, players, womp rats, turrets or static objectives including vehicle points.
+Check a mobile patrol at 45 m/s (1.75x speed bonus). Verify ships, players, womp rats, towers and player-base defenses receive neither multiplier.
 
 For a solo eligible patrol kill, check `GCW_PATROL_CREDIT` against damage taken and `GCW_PATROL_AWARD` against the character's GCW balance. The first records kill participation, the second records the normal reward path. Check a mixed ground and air kill for duplicate credit. At level 90 the ordinary NPC level cutoff is 78. Base awards are 5, 10 and 25 for normal, elite and boss NPCs. No extra Special Forces multiplier is introduced. Verify tangible vehicle deaths separately.
 
