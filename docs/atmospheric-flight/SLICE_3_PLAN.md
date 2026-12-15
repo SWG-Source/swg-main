@@ -78,6 +78,24 @@ Start a fresh invasion with completed construction. Test both faction directions
 - All 12 Rebel vehicle points in the Imperial pilot trace were marked, but the client reported `enemy=0` and `attackable=0`. Compare server PvP eligibility with client flags on completed enemy points and barricades. Verify cycling, manual selection, damage and destruction from both sides. Preserve friendly and construction exclusions.
 - Compare solo GCW balances before and after an eligible ground kill and an equivalent airborne kill. Verify the credited character and any modifiers. Check walkers separately and rule out duplicate awards.
 
+### Objective and damage QA candidate
+
+Use `SwgClient_MotionQA_r.exe` with DSRC `15ef612be`. Start a fresh invasion so completed objectives register with the same PvP override used by GCW towers. Check `GCW_OBJECTIVE` for the actual and expected faction, then compare the client flags. Test an Imperial pilot against a Rebel vehicle point first. Reverse factions to check hostile barricades, turrets and towers.
+
+Ship gun damage scales with ship speed at impact for registered invasion soldiers and mobile vehicles. Use ordinary ship components and compare `base` and `requested` in `GCW_PATROL_HIT`. Interpolate between rows and round to whole damage. Remaining health limits credit.
+
+| Speed (m/s) | Multiplier |
+| --- | --- |
+| 7 or below | Blocked |
+| Above 7 through 10 | 1x |
+| 30 | 1.5x |
+| 60 | 2x |
+| 100 and above | 3x |
+
+Check an intermediate speed such as 45 m/s (1.75x). Confirm there is no multiplier on ships, players, womp rats, turrets or static objectives including vehicle points.
+
+For a solo eligible patrol kill, check `GCW_PATROL_CREDIT` against damage taken and `GCW_PATROL_AWARD` against the character's GCW balance. The first records kill participation, the second records the normal reward path. Check a mixed ground and air kill for duplicate credit. At level 90 the ordinary NPC level cutoff is 78. Base awards are 5, 10 and 25 for normal, elite and boss NPCs. No extra Special Forces multiplier is introduced. Verify tangible vehicle deaths separately.
+
 ## 3. Add the NPC attack override and retaliation
 
 Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
@@ -127,7 +145,7 @@ Review atmospheric bombs separately. Define affected targets, distance falloff a
 
 ## 6. Refine after testing
 
-Evaluate a capped speed bonus for ship guns against invasion NPC soldiers and mobile ground vehicles using ordinary ship components. Compare slow, medium and fast passes at the same range. Keep the existing minimum speed and exclude ships, players, rats, turrets and static objectives. This is a proposal only.
+Review the patrol damage curve with standard ship components. After battlefield testing, consider bounded variation in NPC missile damage and launch timing. Retain the existing shared cooldown and countermeasure window during this test.
 
 During refinement, make infantry range, shared cooldown and missile speed configurable on the server. Use 200 m, 24–36 seconds and 75–100 m/s as defaults and fallbacks for invalid settings. Measure from the start of an accepted warning on each ship. Breaking a lock must preserve the remaining interval. Test two soldiers against one ship, two ships independently and a turret firing during the interval.
 
