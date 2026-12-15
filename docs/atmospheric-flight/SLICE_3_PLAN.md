@@ -18,6 +18,15 @@ The initial server script change adds the menu. It still needs in-game verificat
 4. Choose **Begin combat**. Check the ground patrols, defending general and phase timer. This first check covers the ground event. NPC launcher behavior is a later change.
 5. Choose **End QA invasion and clean up**. Verify event objects disappear and the menu returns to idle. Repeat with Rebel defenders. Confirm the original schedule is unchanged. A QA event should close before the next scheduled start.
 
+### QA timer checks
+
+Use **Refresh status** on the GCW Frog to read the remaining minutes and seconds. The menu is a snapshot. The map updates less frequently. QA cleanup skips the scheduled event's victory payout.
+
+1. As a Rebel, start with **Imperial defenders** in Bestine. Advance construction to 100% and select **Begin combat** after the camp appears. Check for a fresh 30-minute combat countdown, even if construction only lasted a minute. Verify the previous construction warning and timeout do not disrupt combat.
+2. Keep the defending general alive. Check for a nonzero seconds display in the last minute, then confirm cleanup and an idle menu after timeout. A general death or manual cleanup may end combat earlier.
+3. Start a separate run with **Rebel defenders**. Allow construction to run for 30 minutes and verify the automatic switch to combat. Check that callbacks from the first run do not affect the second.
+4. If **Early QA cleanup** appears, verify the shorter countdown ends at the reserved cutoff. The city must be free at least 30 seconds before the next scheduled start. Verify the regular invasion schedule is unchanged.
+
 ## 2. Make atmospheric target cycling match combat eligibility
 
 Use one server decision for the acting pilot or gunner, ship, target, region and attack type. Expose enough information to the client to filter eligible targets without duplicating server data. Apply it to next, previous, nearest and reticle combat selection, including airborne player targets. Remove invalid selections and stale HUD indicators when eligibility changes. Preserve ordinary space targeting and noncombat interaction.
