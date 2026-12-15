@@ -80,7 +80,7 @@ Start a fresh invasion with completed construction. Test both faction directions
 
 ### Objective and damage QA candidate
 
-Use `SwgClient_MotionQA_r.exe` with DSRC `15ef612be`. Start a fresh invasion so completed objectives register with the same PvP override used by GCW towers. Check `GCW_OBJECTIVE` for the actual and expected faction, then compare the client flags. Test an Imperial pilot against a Rebel vehicle point first. Reverse factions to check hostile barricades, turrets and towers.
+Use `SwgClient_MotionQA_r.exe` with DSRC `75de85b87` and serverdata `4c1ff7c28`. Start a fresh invasion so completed objectives register with the same PvP override used by GCW towers. Check `GCW_OBJECTIVE` for the actual and expected faction, then compare the client flags. Test an Imperial pilot against a Rebel vehicle point first. Reverse factions to check hostile barricades, turrets and towers.
 
 Ship gun damage scales with ship speed at impact for registered invasion soldiers and mobile vehicles. Use ordinary ship components and compare `base` and `requested` in `GCW_PATROL_HIT`. Interpolate between rows and round to whole damage. Remaining health limits credit.
 
@@ -91,6 +91,8 @@ Ship gun damage scales with ship speed at impact for registered invasion soldier
 | 30 | 1.5x |
 | 60 | 2x |
 | 100 and above | 3x |
+
+In `serverdata/misc/override.cfg` under `[GameServer]`, `atmosphericFlightPveShipToGroundDamageMultiplier=1` is the live default. Missing, nonnumeric, nonfinite and nonpositive settings fall back to 1. The Kuat QA image sets this to 10 for faster testing. Multiply the speed factor by this setting before rounding. Check `pveMultiplier` in the hit log. At 10 m/s a 4,500 base hit requests 45,000 on Kuat. At 100 m/s it requests 135,000. The minimum speed still applies. Restore 1 for ordinary equipment balance tests.
 
 Check an intermediate speed such as 45 m/s (1.75x). Confirm there is no multiplier on ships, players, womp rats, turrets or static objectives including vehicle points.
 
