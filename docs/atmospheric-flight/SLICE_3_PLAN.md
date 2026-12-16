@@ -119,6 +119,14 @@ Kuat recorded 70 unique patrol targets reduced to zero health and 12 vehicle poi
 - Check red incoming atmospheric damage and yellow outgoing ship-gun damage in Combat. With DSRC `0df3d8076`, check a launcher hit from both players' perspectives. The pilot receives red and the launcher user receives yellow. Verify the following line resets to its normal color.
 - The Frog shows a 30-minute combat countdown. The QA cleanup deadline is 60 minutes and 30 seconds from initial startup or 30 seconds before the next scheduled invasion, whichever is earlier.
 
+### Rebel offensive on Kuat at 25x
+
+This pass supersedes the earlier tower exclusion. With server `d25e9c73` and DSRC `2e7dd8485`, completed invasion towers also receive the PvE multiplier. Player bases remain excluded.
+
+- [ ] Compare ground and pilot credit with the general's turret and barricade destruction quests active. Check the attacker list before destruction, task progress, and a single award at quest completion (250 GCW base, 2x Special Forces). Repeat without the quest and with mixed contributors. The ship damage paths may omit the pilot from the quest attacker list.
+- [ ] Verify tower destruction increments the invasion items-destroyed statistic when eligible. Vehicle spawn point destruction stops reinforcements. Neither handler grants immediate GCW points. Check these separately from mobile NPC kill awards and final invasion rewards.
+- [ ] Reproduce the intermittent lower HUD target marker and flashing duplicate above it in the Firespray cockpit. Sweep the aim slowly down across the bottom edge and back up. Watch for the lower marker and a second one flashing above it as the normal reticle reaches the joystick dead-zone limit. Compare the projected atmospheric aim point with the constrained reticle center. Compare the same pass in another ship. Record a short clip during banking, target loss and destruction. Compare the projected aim helper, selected target brackets and radar. Confirm a lost target leaves no stale brackets.
+
 ## 3. Add the NPC attack override and retaliation
 
 Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
@@ -182,6 +190,8 @@ Review the patrol damage curve with standard ship components.
 
 ### NPC missile adjustments after battlefield testing
 
+- [ ] Configure PvE missile lockout in seconds by countermeasure type. After a successful break, prevent all atmospheric NPC missile sources from acquiring that ship until the protection expires. Use the longer of the existing cooldown and the type-specific deadline. Default every type to 0 seconds. Missing or invalid settings also fall back to 0. Zero disables only the extra lockout. A successful countermeasure still breaks the current lock and preserves the normal cooldown. Test two positive durations, zero, missing and invalid settings, overlapping sources, expiry, and an unaffected second ship. Bolt fire continues normally.
+- [ ] Give atmospheric PvP a separate lockout in seconds per countermeasure type. Default to 0 (disabled), including missing or invalid settings. Do not inherit PvE values. During protection, a pending player shot waits to acquire lock. After expiry, recheck eligibility and acquire a valid lock before firing. Cancel if the target becomes invalid or the player cancels. Consume ammunition and start refire only when firing. Test PvP and PvE independently with either timer disabled.
 - [ ] Add server configuration for infantry range and missile speed variation. Keep 200 m and 75–100 m/s as defaults and fallbacks for invalid settings.
 - [ ] Make the shared cooldown configurable. Randomize the interval between warning starts within the configured limits, defaulting to 24–36 seconds per ship. Preserve the countermeasure window and any remaining cooldown after a broken lock.
 - [ ] Evaluate bounded damage variation and an optional NPC missile damage multiplier. Default to 1× with no damage variation. Keep this setting independent of the ship-to-ground PvE multiplier.
