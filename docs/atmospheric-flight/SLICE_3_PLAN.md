@@ -186,6 +186,14 @@ Keep ship guns as the default. Treat bombing and guided strikes as independent s
 - [ ] Add a separate `[GameServer]` setting `atmosphericFlightShipToGroundMissilesEnabled=false` for guided attacks against hostile installed HQ turrets and active invasion turrets. Review other destructible objectives individually before enabling them.
 - [ ] Test both switches off, each alone and both on. Enforce faction, PvP and event eligibility, including when an event ends during flight. Keep friendlies, HQ buildings, minefields and ground-only objectives protected. An HQ must still be finished on foot.
 
+### Bomber air-to-ground missile bonuses
+
+- [ ] Identify eligible bomber chassis in a server datatable. Apply one of two independent `[GameServer]` multipliers to guided ship-to-ground missiles only. Both accept positive finite floats and default to 1.0 for missing or invalid values.
+  - `atmosphericFlightBomberMissileVsNonPlayerMultiplier=1.0` covers eligible NPCs, NPC vehicles and destructible ground objectives.
+  - `atmosphericFlightBomberMissileVsPlayerMultiplier=1.0` covers eligible ground players, including eligible mounted players.
+- [ ] Select the multiplier by the actual damage recipient after server eligibility checks. A PvP event does not turn an NPC into a player. Apply the bonus once, preserve normal damage reductions and round only at the end. The settings grant no new targets.
+- [ ] Test with distinct fractional values against each target class and repeat with a fighter as a control. Verify independent fallback to 1.0 and no change to bombs, guns, ground launchers or ship-to-ship missiles.
+
 ### Patrol damage
 
 Review the patrol damage curve with standard ship components.
