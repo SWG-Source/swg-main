@@ -193,6 +193,17 @@ Keep ship guns as the default. Treat bombing and guided strikes as independent s
 - [ ] Use a server-confirmed impact point. Preserve direct damage, exclude the direct recipient from splash and apply distance falloff once per eligible secondary target. Recheck line of sight, faction, event and target permissions per recipient. Never grant additional target types or duplicate kill or quest credit.
 - [ ] Verify zero matches current behavior. Test cover, near misses, clustered enemies, protected players, minefields and server load during sustained fire before selecting upper bounds.
 
+### Community test of splash damage
+
+- [ ] Once implemented, invite community testers to compare direct hits only (both radii zero) with 2 m gun splash and 5 m guided missile splash on the sample server. Enable one at a time, then both. Keep these experimental values out of the shipping defaults.
+- [ ] Repeat the same pass against isolated and clustered objectives on both sides. Report ship, weapon, settings, target, distance, damage lines, unexpected hits through cover and any pauses during sustained fire. Check that a direct hit never receives a second damage entry from its own splash.
+
+### Pilot participation in invasion quests
+
+- [ ] Start with enemy tower destruction. The current tower handler records an invasion statistic. The quest tables list tower construction and defense. Check for a reusable destruction task before proposing a new optional objective. Keep scoreboard credit, quest progress and GCW payouts distinct.
+- [ ] Compare pilot eligibility for the general's existing turret and barricade quests with ground participation. Trace the attacker list and quest signals for direct hits, splash and mixed ground and air contributions. Test a manual gunner separately.
+- [ ] Ask community testers to compare both factions with and without the relevant quest active. Record quest counters and rewards before and after destruction. Verify one credit per eligible contributor and no credit for friendly structures or event cleanup.
+
 ### Bomber air-to-ground missile bonuses
 
 - [ ] Identify eligible bomber chassis in a server datatable. Apply one of two independent `[GameServer]` multipliers to guided ship-to-ground missiles only. Both accept positive finite floats and default to 1.0 for missing or invalid values.
