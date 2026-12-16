@@ -198,11 +198,13 @@ Keep ship guns as the default. Treat bombing and guided strikes as independent s
 - [ ] Once implemented, invite community testers to compare direct hits only (both radii zero) with 2 m gun splash and 5 m guided missile splash on the sample server. Enable one at a time, then both. Keep these experimental values out of the shipping defaults.
 - [ ] Repeat the same pass against isolated and clustered objectives on both sides. Report ship, weapon, settings, target, distance, damage lines, unexpected hits through cover and any pauses during sustained fire. Check that a direct hit never receives a second damage entry from its own splash.
 
-### Pilot participation in invasion quests
+### Pilot participation in existing invasion quests
 
-- [ ] Start with enemy tower destruction. The current tower handler records an invasion statistic. The quest tables list tower construction and defense. Check for a reusable destruction task before proposing a new optional objective. Keep scoreboard credit, quest progress and GCW payouts distinct.
-- [ ] Compare pilot eligibility for the general's existing turret and barricade quests with ground participation. Trace the attacker list and quest signals for direct hits, splash and mixed ground and air contributions. Test a manual gunner separately.
-- [ ] Ask community testers to compare both factions with and without the relevant quest active. Record quest counters and rewards before and after destruction. Verify one credit per eligible contributor and no credit for friendly structures or event cleanup.
+Apply the same quest requirements, contribution rules and rewards to eligible pilots, manual gunners and ground players. The method of destruction alone must not change credit. Keep the existing quest list and objectives unchanged.
+
+- [ ] Start with the general's turret and barricade destruction quests. Compare ground and airborne progress through completion. Trace the attacker list and quest signals for direct hits, splash and mixed contributions.
+- [ ] Verify tower destruction retains its existing invasion statistic. Only grant quest progress where an existing task counts the same action on foot.
+- [ ] Ask community testers to compare both factions with and without the relevant quest active. Check quest counters and rewards for duplicate credit, friendly structure destruction and event cleanup.
 
 ### Bomber air-to-ground missile bonuses
 
