@@ -168,13 +168,25 @@ For new NPC entries, require a working response before enabling atmospheric atta
 
 For each environment, test launch, crossing in both directions, landing, reconnect and destruction. Validate the pilot, each gunner and passengers separately. Preserve identities and keep the crew together on a denied landing. Verify consent, friendly fire, player counterplay and credit without duplicate awards. An absent or inactive controller cannot grant event privileges.
 
-## 5. Expand ship weapons against base objectives
+## 5. Refine after testing
 
-Add guided missile support for eligible base defenses. Start with hostile installed HQ turrets and active invasion turrets. Review other destructible objectives individually, including battlefield objectives. Keep the HQ building, minefields and ground-only objectives protected. Preserve the requirement to finish an HQ on foot. Keep ordinary ship missile targeting intact.
+### Invasion turret missiles
 
-Review atmospheric bombs separately. Define affected targets, distance falloff and event permissions. Check every affected object independently, especially friendly players and protected objects. Neither splash nor a missed shot may bypass the target rules.
+Use the [Hotfix 21.3 notes](https://swglegends.com/wiki/index.php?title=Hotfix_21.3) as the baseline for invasion turrets on both sides. Keep soldier and player-base tuning separate.
 
-## 6. Refine after testing
+- [ ] Select from the 12 non-bomb missile types. Exclude Space Bomb I and II. Randomize stats within the chosen type's limits and weight selection toward higher damage. Apply any configured damage multiplier once.
+- [ ] Favor larger, slower, closer ships. Within 500 m, let fast, distant, small craft avoid some launches. At close range or low speed, always attempt a launch when otherwise eligible. Tune those thresholds during testing.
+- [ ] Preserve countermeasures and shared cooldowns. Test different ship sizes, speeds and distances, and verify the chosen missile type and stat ranges in QA logs.
+
+### Optional ship-to-ground weapons
+
+Keep ship guns as the default. Treat bombing and guided strikes as independent server extensions. Missing or invalid settings disable the corresponding extension. Leave ordinary space combat, ground launchers and turret return fire unchanged.
+
+- [ ] Complete atmospheric bombing behind the existing `[GameServer]` setting `atmosphericFlightSpaceBombsEnabled=false`. Test Space Bomb I and II with a Y-wing and TIE Bomber. Define blast radius and damage falloff. Check each affected target independently at impact, including splash after a miss.
+- [ ] Add a separate `[GameServer]` setting `atmosphericFlightShipToGroundMissilesEnabled=false` for guided attacks against hostile installed HQ turrets and active invasion turrets. Review other destructible objectives individually before enabling them.
+- [ ] Test both switches off, each alone and both on. Enforce faction, PvP and event eligibility, including when an event ends during flight. Keep friendlies, HQ buildings, minefields and ground-only objectives protected. An HQ must still be finished on foot.
+
+### Patrol damage
 
 Review the patrol damage curve with standard ship components.
 
@@ -194,7 +206,7 @@ Review the patrol damage curve with standard ship components.
 - [ ] Give atmospheric PvP a separate lockout in seconds per countermeasure type. Default to 0 (disabled), including missing or invalid settings. Do not inherit PvE values. During protection, a pending player shot waits to acquire lock. After expiry, recheck eligibility and acquire a valid lock before firing. Cancel if the target becomes invalid or the player cancels. Consume ammunition and start refire only when firing. Test PvP and PvE independently with either timer disabled.
 - [ ] Add server configuration for infantry range and missile speed variation. Keep 200 m and 75–100 m/s as defaults and fallbacks for invalid settings.
 - [ ] Make the shared cooldown configurable. Randomize the interval between warning starts within the configured limits, defaulting to 24–36 seconds per ship. Preserve the countermeasure window and any remaining cooldown after a broken lock.
-- [ ] Evaluate bounded damage variation and an optional NPC missile damage multiplier. Default to 1× with no damage variation. Keep this setting independent of the ship-to-ground PvE multiplier.
+- [ ] Evaluate bounded damage variation and an optional NPC missile damage multiplier. Default the multiplier to 1×. Keep invasion turret variation within the selected missile type's limits before scaling. Keep this setting independent of the ship-to-ground PvE multiplier.
 - [ ] Test two soldiers against one ship, two ships independently and a turret firing during the infantry cooldown. Compare results with standard ship components.
 
 ### Other refinements
