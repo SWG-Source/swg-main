@@ -170,6 +170,11 @@ Review atmospheric bombs separately. Define affected targets, distance falloff a
 
 Review the patrol damage curve with standard ship components.
 
+### Fractional damage multipliers
+
+- [ ] Accept positive, finite floating-point values for ship-to-ground PvE damage, incoming PvE damage to ships and any NPC missile damage multiplier. Use 1.0 for missing or invalid settings. Keep fractional precision when combining modifiers and round only the final damage if whole points are required.
+- [ ] Test each setting independently at 0.5, 1.0, 1.25 and 2.5. With other modifiers at 1.0, a 100-point hit should yield 50, 100, 125 and 250 points respectively.
+
 ### Incoming PvE damage to ships
 
 - [ ] Add a server setting for damage that ground NPCs and automated turrets deal to player ships in atmosphere. Use 1× as the default and fallback. Keep it independent of the ship-to-ground multiplier.
