@@ -170,6 +170,11 @@ Review atmospheric bombs separately. Define affected targets, distance falloff a
 
 Review the patrol damage curve with standard ship components.
 
+### Incoming PvE damage to ships
+
+- [ ] Add a server setting for damage that ground NPCs and automated turrets deal to player ships in atmosphere. Use 1× as the default and fallback. Keep it independent of the ship-to-ground multiplier.
+- [ ] Test incoming bolts and missiles with standard ship components at 0.5×, 1× and 2×. Verify the multiplier applies once per hit and leaves player attacks and space combat unchanged. If a missile-specific modifier is added, document and test how the two settings combine.
+
 ### NPC missile adjustments after battlefield testing
 
 - [ ] Add server configuration for infantry range and missile speed variation. Keep 200 m and 75–100 m/s as defaults and fallbacks for invalid settings.
