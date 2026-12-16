@@ -186,6 +186,13 @@ Keep ship guns as the default. Treat bombing and guided strikes as independent s
 - [ ] Add a separate `[GameServer]` setting `atmosphericFlightShipToGroundMissilesEnabled=false` for guided attacks against hostile installed HQ turrets and active invasion turrets. Review other destructible objectives individually before enabling them.
 - [ ] Test both switches off, each alone and both on. Enforce faction, PvP and event eligibility, including when an event ends during flight. Keep friendlies, HQ buildings, minefields and ground-only objectives protected. An HQ must still be finished on foot.
 
+### Optional atmospheric impact radius
+
+- [ ] Keep single-target aim tolerance separate from area damage. Preserve existing collision geometry, cover checks and the 1 m womp rat tolerance.
+- [ ] Evaluate independent server settings `atmosphericFlightShipToGroundGunSplashRadiusMeters` and `atmosphericFlightShipToGroundMissileSplashRadiusMeters`. Both default to 0.0 (direct hits only). Accept bounded finite distances in meters. Fall back to zero for invalid input. Test guns first and evaluate guided missiles separately. Keep bombs and ship-to-ship combat independent.
+- [ ] Use a server-confirmed impact point. Preserve direct damage, exclude the direct recipient from splash and apply distance falloff once per eligible secondary target. Recheck line of sight, faction, event and target permissions per recipient. Never grant additional target types or duplicate kill or quest credit.
+- [ ] Verify zero matches current behavior. Test cover, near misses, clustered enemies, protected players, minefields and server load during sustained fire before selecting upper bounds.
+
 ### Bomber air-to-ground missile bonuses
 
 - [ ] Identify eligible bomber chassis in a server datatable. Apply one of two independent `[GameServer]` multipliers to guided ship-to-ground missiles only. Both accept positive finite floats and default to 1.0 for missing or invalid values.
