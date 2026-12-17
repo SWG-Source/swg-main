@@ -1,6 +1,6 @@
 # Atmospheric flight — Slice 3 plan
 
-Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. Kuat confirmed solo enrollment and manual cleanup at Massassi Isle. The next check is battlefield airspace.
+Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. Kuat confirmed solo enrollment and manual cleanup at Massassi Isle. The next check is Restuss airspace.
 
 ## 1. Make the events testable
 
@@ -34,6 +34,17 @@ The 500 m minimum is a server design choice. It uses height above local terrain.
 2. Approach Massassi Isle from outside. Fly across the center above 500 m, then repeat below 500 m. A low ship should be moved to 525 m above terrain with a warning. Verify steering resumes and the cockpit remains responsive. Repeat across a ridge.
 3. Attempt landing over the field with a fighter and a crewed ship. Confirm the entire crew remains aboard. Leave the boundary and land normally. Test logout over the field and confirm recovery at the original launch point or outside the boundary.
 4. With community testers, verify both directions of air and ground combat are blocked, including gunner fire and delayed impacts. Check that ordinary ground combat, space and Restuss are unaffected.
+
+### Restuss airspace on Rori
+
+Kuat confirmed the Massassi launch restriction and low fly-in correction. Restuss has separate rules based on [Hotfix 21.2](https://swglegends.com/wiki/index.php?title=Hotfix_21.2) and [Hotfix 21.6](https://swglegends.com/wiki/index.php?title=Hotfix_21.6). The exact floor formula is a tuning choice. The existing ground minimum level of 75 also applies to landing.
+
+1. On Rori use **GCW Frog → Restuss - Airspace Status** at god level 50 or above. If the region is inactive, confirm normal flight and landing. Defer restricted cases until the controller creates the region. Check again after restart and event cleanup.
+2. Fly in without a declared factional ship. Expect no forced ground declaration or warp. Descend below one collision diameter or 25 m, whichever is greater. Expect a warning and correction to 25 m above that minimum. Fighter impact damage follows the existing collision damage switch, disabled on Kuat.
+3. Try both allegiance commands inside. Start registration just outside and cross slowly before completion. Expect registration to stop. Confirm an existing declaration survives crossing.
+4. Declare a factional ship outside and enter on a matching ground Special Forces character. Verify low flight, denial above 150 m over terrain and successful landing at or below 150 m. Walk out and verify normal ground PvP exit. Repeat with the opposite faction.
+5. Test a crewed ship with a passenger under level 75, undeclared or on the opposite side. Each should block landing for everyone. Repeat with an eligible crew. Test logout and crash recovery outside the restricted area.
+6. With community testers, verify ordinary PvP damage for eligible opponents and protection for ineligible targets. No additional Restuss NPC types are enabled in this pass.
 
 ### First solo check on a QA server
 
