@@ -1,6 +1,6 @@
 # Atmospheric flight — Slice 3 plan
 
-Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. The next in-game check is solo enrollment and cleanup at Massassi Isle.
+Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. Kuat confirmed solo enrollment and manual cleanup at Massassi Isle. The next check is battlefield airspace.
 
 ## 1. Make the events testable
 
@@ -24,7 +24,16 @@ Massassi Isle has two bases and six capture terminals. Solo QA supplies no oppos
 
 - On foot, use **GCW Frog → Battlefields → Refresh status** to check protection at your current position. Check outside the battlefield before joining, at your faction spawn after joining and near the center of Massassi Isle on Yavin IV (-2500, -7000). Expect protection at the enrolled spawn and in the named battlefield. Recheck outside after exit.
 - The check uses the same region decision as ship gun damage. It does not simulate an incoming hit. With two testers, verify no health loss from either a pilot or a gunner, including shots from outside and a target entering the region before impact. Verify ordinary eligible targets still take damage elsewhere.
-- Preserve the legacy battlefield region checks. GCW matches also require the named `pvp_battlefield_` regions, which use the normal region type. Protect enrolled players within the surrounding battlefield no-build area because the spawn locations can lie outside the named region.
+- Preserve the legacy battlefield region checks. GCW matches also require the named `pvp_battlefield_` regions, which use the normal region type. Protect active participants separately because faction spawns can lie outside the named region. A nearby no-build zone alone does not make a bystander a participant.
+
+### Restricted battlefield airspace
+
+The 500 m minimum is a server design choice. It uses height above local terrain. It does not apply to Restuss. Named battlefield boundaries remain restricted between matches.
+
+1. On foot, check **Refresh status** at a faction spawn during solo QA. Verify atmospheric launch is unavailable and the character cannot board another pilot's atmospheric group launch. End QA and confirm launch works outside the area.
+2. Approach Massassi Isle from outside. Fly across the center above 500 m, then repeat below 500 m. A low ship should be moved to 525 m above terrain with a warning. Verify steering resumes and the cockpit remains responsive. Repeat across a ridge.
+3. Attempt landing over the field with a fighter and a crewed ship. Confirm the entire crew remains aboard. Leave the boundary and land normally. Test logout over the field and confirm recovery at the original launch point or outside the boundary.
+4. With community testers, verify both directions of air and ground combat are blocked, including gunner fire and delayed impacts. Check that ordinary ground combat, space and Restuss are unaffected.
 
 ### First solo check on a QA server
 
@@ -181,7 +190,7 @@ For new NPC entries, require a working response before enabling atmospheric atta
 | Environment | Work and acceptance checks |
 | --- | --- |
 | City invasions | Connect invasion defenses separately from player HQs. Check construction, active combat, faction changes, cleanup, objectives and participation credit. Ended events must leave no attackable remnants. |
-| Battlefields | Use `library/battlefield.java` to distinguish active PvP, PvE and inactive regions. Check team membership, valid objectives, spectator exclusion, boundaries and event end. Outside ships must not bypass enrollment. |
+| Battlefields | Keep matches ground-only. Check participant protection, named and legacy regions, high overflight, launch, landing and cleanup. Outside ships must not bypass enrollment. |
 | Restuss on Rori | Trace `stage_two_controller.java` attaching `pvp_region.java`. Verify creation and deletion on the running server, including after restart. Check the named event region and faction handling rather than relying on the static map or hardcoded coordinates. |
 
 For each environment, test launch, crossing in both directions, landing, reconnect and destruction. Validate the pilot, each gunner and passengers separately. Preserve identities and keep the crew together on a denied landing. Verify consent, friendly fire, player counterplay and credit without duplicate awards. An absent or inactive controller cannot grant event privileges.
