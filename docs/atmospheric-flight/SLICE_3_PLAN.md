@@ -54,9 +54,10 @@ On Kuat, approach from the north at X 5295 with a ground Combatant pilot. The ev
 
 #### Ship allegiance QA
 
-1. Restart the client with the updated shared command table. As the pilot in god mode, use `/spacePvpNeutral` to clear ship registration. Check that ground status and pilot career stay unchanged. Repeat during the countdown and wait 45 seconds to confirm no delayed registration. Verify passengers and ordinary pilots cannot reset ship PvP.
+1. In both space and atmosphere, launch as an ordinary pilot with god mode off. Check that Imperial and Rebel Navy pilots start as Combatants for their Navy and privateers start neutral. Register Special Forces, then use `/spacePvpNeutral` as the pilot. Expect an immediate return to the starting status, including for a privateer with a ground faction. Verify ground PvP, pilot career and normal NPC relationships remain unchanged. Repeat during the countdown and wait 45 seconds to confirm no delayed registration. Verify passengers cannot change the ship's status and the command is blocked in Deep Space and space battlefields.
 2. Outside Restuss, verify an Imperial ground character cannot use `/spacePvpRebel` and a Rebel cannot use `/spacePvpImperial`. Repeat in space and change faction during registration. Check that a neutral privateer can still register either way.
 3. Fly into Restuss as a ground Combatant with a declared ship. Expect the altitude restriction. Repeat with matching ground and ship Special Forces and check low flight. Clear ship PvP while low and verify the server moves the ship up.
+4. With a second tester, verify ordinary opposing player ships can exchange fire as Special Forces and cannot initiate new PvP attacks after either pilot stands down. Check how immediate stand-down affects an active engagement and record any issues for refinement.
 
 #### Restuss soldier combat QA
 
