@@ -44,7 +44,18 @@ Kuat confirmed the Massassi launch restriction and low fly-in correction. Restus
 3. Try both allegiance commands inside. Start registration just outside and cross slowly before completion. Expect registration to stop. Confirm an existing declaration survives crossing.
 4. Declare a factional ship outside and enter on a matching ground Special Forces character. Verify low flight, denial above 150 m over terrain and successful landing at or below 150 m. Walk out and verify normal ground PvP exit. Repeat with the opposite faction.
 5. Test a crewed ship with a passenger under level 75, undeclared or on the opposite side. Each should block landing for everyone. Repeat with an eligible crew. Test logout and crash recovery outside the restricted area.
-6. With community testers, verify ordinary PvP damage for eligible opponents and protection for ineligible targets. No additional Restuss NPC types are enabled in this pass.
+6. With community testers, verify ordinary PvP damage for eligible opponents and protection for ineligible targets.
+
+#### Restuss soldier combat QA
+
+Kuat confirmed the ship allegiance command was blocked inside Restuss. Ground Special Forces status and ship registration are separate. Verify both before entering for combat. Keep high overflight available to neutral ships.
+
+- Require a declared ship and matching ground Special Forces pilot and shooter for Restuss air-to-ground combat. Check both ends of the shot to cover fire across the boundary. Verify changing only ground status inside cannot qualify an unregistered ship.
+- Allow only opposing Restuss troopers and commandos from the event encounters. Start with `restuss_rebel_trooper_st3`, `restuss_elite_rebel_commando`, `restuss_imperial_stormtrooper_st3` and `restuss_elite_dark_trooper`. Exclude the Emperor's Hand and other bosses from aerial cycling, direct damage and splash. Preserve their ground encounters.
+- Give eligible troops missile retaliation with the invasion soldier limits, warnings, countermeasures and shared lock cooldown. Never engage a ship while fighting a ground target. Keep launchers out of loot.
+- Verify the random missile profile at launch when diagnostics are enabled. Light travels at 100 m/s, standard at 87.5 m/s and heavy at 75 m/s. Each uses one third of the configured NPC damage range, from lowest to highest, before the multiplier. With defaults the bands are 350–450, 450–550 and 550–650. All use the same projectile art. Invasion and base defense missile tuning stays separate.
+- Stay within 200 m and in sight of an idle opponent. Verify the three-second warning, countermeasures and a shared 24–36 second soldier lock interval per ship. Fly out of range during a lock and verify no damage. Repeat when the soldier engages a ground target.
+- Trigger the south gate on foot near 5339, 5585 on Rori. Test each faction, protected bosses, ground combat priority, countermeasures and shots from outside the region.
 
 ### First solo check on a QA server
 
