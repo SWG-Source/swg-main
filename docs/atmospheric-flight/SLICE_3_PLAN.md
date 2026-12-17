@@ -18,6 +18,14 @@ Server candidate `slice3-massassi-25fe15e2d` uses the queued GCW controller in `
 4. Test a terminal on foot. Check that captures grant no QA terminal points. Confirm a second tester cannot take over the session. Check that a real queue blocks a new QA start.
 5. Choose **End my solo QA** and verify the normal faction exit, cleared membership and terminal reset. Repeat on the opposite side and allow automatic expiry. Verify the controller resumes normal queue processing, including entries received during QA. Check `GCW_MASSASSI_QA` for confirmation and cleanup with the same request ID.
 
+### Battlefield ground protection
+
+Massassi Isle has two bases and six capture terminals. Solo QA supplies no opposing NPC team. Live [Hotfix 21.6](https://swglegends.com/wiki/index.php?title=Hotfix_21.6) excluded ground players inside battlefields from air-to-ground PvP.
+
+- On foot, use **GCW Frog → Battlefields → Refresh status** to check protection at your current position. Check outside the battlefield before joining, at your faction spawn after joining and near the center of Massassi Isle on Yavin IV (-2500, -7000). Expect protection at the enrolled spawn and in the named battlefield. Recheck outside after exit.
+- The check uses the same region decision as ship gun damage. It does not simulate an incoming hit. With two testers, verify no health loss from either a pilot or a gunner, including shots from outside and a target entering the region before impact. Verify ordinary eligible targets still take damage elsewhere.
+- Preserve the legacy battlefield region checks. GCW matches also require the named `pvp_battlefield_` regions, which use the normal region type. Protect enrolled players within the surrounding battlefield no-build area because the spawn locations can lie outside the named region.
+
 ### First solo check on a QA server
 
 The initial server script change adds the menu. It still needs in-game verification. Use a test server where a city-wide event will not disrupt other players. The normal invasion sequence spawns real NPCs and can send event announcements. The Frog skips final victory payouts for QA events.
