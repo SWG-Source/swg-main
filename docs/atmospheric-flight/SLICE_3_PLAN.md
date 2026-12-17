@@ -1,12 +1,22 @@
 # Atmospheric flight — Slice 3 plan
 
-Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. Kuat is testing the Slice 3 movement changes.
+Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. The next in-game check is solo enrollment and cleanup at Massassi Isle.
 
 ## 1. Make the events testable
 
 Start with Bestine. Add a god-mode **City Invasions** menu to the GCW Frog using the existing city controller. Show city, phase, remaining time and defending faction. Start construction, advance it to half or full, begin combat and clean up a QA event. Keep QA overrides local to that event. Allow a level 50+ god-mode host to end a scheduled invasion only after explicit confirmation. Leave future scheduling intact. Verify normal scheduling resumes. Use the same approach for Dearic and Keren.
 
 For one tester, verify a complete ground event and cleanup first. Capture the state before and after each transition. Leave coordinated assaults, opposing teams and mixed-crew reward comparisons for community sessions or a populated server.
+
+### Massassi Isle solo ground test
+
+Server candidate `slice3-massassi-25fe15e2d` uses the queued GCW controller in `systems/gcw/pvp_battlefield.java`. It looks up `massassi_isle` through the cluster registry. No client rebuild is required. This check covers ground enrollment and cleanup. Flight permissions and weapon eligibility remain separate work.
+
+1. Use a god-mode character with god level 50 or higher. Choose a Rebel or Imperial, leave any group and battlefield queue, and stand outdoors on foot outside combat.
+2. Open **GCW Frog → Battlefields → Refresh status**. Expect a controller ID, Reviewing Queue, and no active or queued players. If the controller is missing or still initializing, record the message and check its registration and terminals.
+3. Choose **Start solo QA**. Expect the usual battlefield warp to the faction spawn on Yavin IV. Check Rebel coordinates near -2188, -7305 or Imperial near -2812, -6695. The standard warp requests covert status. Confirm the timer counts down from 15 minutes, only your side has an active player, and no normal invitation or match reward appears.
+4. Test a terminal on foot. Check that captures grant no QA terminal points. Confirm a second tester cannot take over the session. Check that a real queue blocks a new QA start.
+5. Choose **End my solo QA** and verify the normal faction exit, cleared membership and terminal reset. Repeat on the opposite side and allow automatic expiry. Verify the controller resumes normal queue processing, including entries received during QA. Check `GCW_MASSASSI_QA` for confirmation and cleanup with the same request ID.
 
 ### First solo check on a QA server
 
