@@ -41,10 +41,16 @@ Kuat confirmed the Massassi launch restriction and low fly-in correction. Restus
 
 1. On Rori use **GCW Frog → Restuss - Airspace Status** at god level 50 or above. If the region is inactive, confirm normal flight and landing. Defer restricted cases until the controller creates the region. Check again after restart and event cleanup.
 2. Fly in without matching pilot and ship Special Forces declarations. Expect no forced ground declaration. The minimum is 550 m above local terrain or one ship collision diameter, whichever is greater. This gives 50 m of clearance beyond the 500 m combat range over level terrain. In a fighter, check that holding 550 m is allowed. Descend below it and expect a warning and correction to 575 m. Check the height above terrain with the GCW Frog. Fighter impact damage follows the existing collision damage switch, disabled on Kuat.
-3. Try both allegiance commands inside. Start registration just outside and cross slowly before completion. Expect registration to stop. Confirm an existing declaration survives crossing.
+3. Try both allegiance commands inside the 400 m PvP region. Start registration just outside and cross slowly before completion. Expect registration to stop. Confirm an existing declaration survives crossing.
 4. Declare a factional ship outside and enter on a matching ground Special Forces character. Verify low flight, denial above 150 m over terrain and successful landing at or below 150 m. Walk out and verify normal ground PvP exit. Repeat with the opposite faction.
 5. Test a crewed ship with a passenger under level 75, undeclared or on the opposite side. Each should block landing for everyone. Repeat with an eligible crew. Test logout and crash recovery outside the restricted area.
 6. With community testers, verify ordinary PvP damage for eligible opponents and protection for ineligible targets.
+
+#### Restuss flight boundary QA
+
+Only the altitude check extends to 700 m horizontally from the active event center. Ground PvP, registration, landing checks and the Frog's region status still follow the original 400 m radius. The outer ring can therefore trigger an altitude warning while the Frog reports that you are outside the PvP region.
+
+On Kuat, approach from the north at X 5295 with a ground Combatant pilot. The event center is at 5295, 5690. Stay low at Z 6400, then cross Z 6390 and check for correction to 575 m above terrain in a fighter. The previous launch point at 5308, 6207 is inside the flight restriction. The ground PvP region begins at Z 6090 along that approach. Repeat with matching Special Forces declarations and verify low flight is allowed.
 
 #### Ship allegiance QA
 
