@@ -46,6 +46,12 @@ Kuat confirmed the Massassi launch restriction and low fly-in correction. Restus
 5. Test a crewed ship with a passenger under level 75, undeclared or on the opposite side. Each should block landing for everyone. Repeat with an eligible crew. Test logout and crash recovery outside the restricted area.
 6. With community testers, verify ordinary PvP damage for eligible opponents and protection for ineligible targets.
 
+#### Ship allegiance QA
+
+1. Restart the client with the updated shared command table. As the pilot in god mode, use `/spacePvpNeutral` to clear ship registration. Check that ground status and pilot career stay unchanged. Repeat during the countdown and wait 45 seconds to confirm no delayed registration. Verify passengers and ordinary pilots cannot reset ship PvP.
+2. Outside Restuss, verify an Imperial ground character cannot use `/spacePvpRebel` and a Rebel cannot use `/spacePvpImperial`. Repeat in space and change faction during registration. Check that a neutral privateer can still register either way.
+3. Fly into Restuss as a ground Combatant with a declared ship. Expect the altitude restriction. Repeat with matching ground and ship Special Forces and check low flight. Clear ship PvP while low and verify the server moves the ship up.
+
 #### Restuss soldier combat QA
 
 Kuat confirmed the ship allegiance command was blocked inside Restuss. Ground Special Forces status and ship registration are separate. Verify both before entering for combat. Keep high overflight available to neutral ships.
