@@ -62,6 +62,8 @@ On Kuat, approach from the north at X 5295 with a ground Combatant pilot. The ev
 
 #### Restuss soldier combat QA
 
+Kuat confirmed four lethal hits on Rebel troopers with damage credit but no logged GCW award. The Emperor's Hand stayed protected. Retest one opposing trooper with no competing attackers and compare the pilot's GCW points before and after. Expect one eligible award. Check `GCW_RESTUSS_KILL` alongside `GCW_PATROL_AWARD` for the same target. Verify a nonlethal hit grants nothing and a contested kill stays with normal ground credit processing.
+
 Kuat confirmed the ship allegiance command was blocked inside Restuss. Ground Special Forces status and ship registration are separate. Verify both before entering for combat. Keep high overflight available to neutral ships.
 
 - Require a declared ship and matching ground Special Forces pilot and shooter for Restuss air-to-ground combat. Check both ends of the shot to cover fire across the boundary. Verify changing only ground status inside cannot qualify an unregistered ship.
