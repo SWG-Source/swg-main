@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Java 11+, isolated rule tests. Game callbacks and world state are simulated.
 set -eu
+compiled=${2:-}
 root=$(cd "$(dirname "$0")/../.." && pwd)
+if [ -n "$compiled" ]; then compiled=$(cd "$compiled" && pwd); fi
 cd "${1:-$root/dsrc}/sku.0/sys.server/compiled/game/script/library"
 work=$(mktemp -d)
-trap 'rm -f "$work/Rules.java" "$work/Check.java"; rmdir "$work"' EXIT
+trap 'rm -f "$work/CheckAccess.java" "$work/Rules.java" "$work/Check.java"; rmdir "$work"' EXIT
 cat >"$work/Rules.java" <<'JAVA'
 import java.util.*;
 class Rules {
@@ -158,3 +160,32 @@ cat <<'JAVA'
 JAVA
 } >"$work/Check.java"
 java -ea "$work/Check.java"
+
+# Optional second argument is the compiled game directory containing script/.
+# Resolve the actual bytecode without initializing native game services.
+if [ -n "$compiled" ]; then
+cd "$compiled"
+cat >"$work/CheckAccess.java" <<'JAVA'
+import java.lang.invoke.*;
+import java.net.*;
+import java.io.*;
+class CheckAccess {
+ public static void main(String[] args)throws Exception {
+  URL[] root={new File(".").toURI().toURL()};
+  ClassLoader parent=CheckAccess.class.getClassLoader();
+  ClassLoader loader=new URLClassLoader(root,parent){
+   public Class<?> loadClass(String n)throws ClassNotFoundException {
+    if(n.equals("script.library.space_transition")) return findClass(n);
+    return super.loadClass(n);
+   }
+  };
+  Class<?> target=Class.forName("script.library.space_transition",false,loader);
+  Class<?> caller=Class.forName("script.library.atmospheric_base_turret",false,parent);
+  Class<?> obj=Class.forName("script.obj_id",false,parent);
+  if(target.getClassLoader()==caller.getClassLoader())throw new AssertionError();
+  System.out.println(MethodHandles.publicLookup().in(caller).findStatic(target,"shipCombatantFaction",MethodType.methodType(int.class,obj,obj)));
+ }
+}
+JAVA
+java -cp . "$work/CheckAccess.java"
+fi
