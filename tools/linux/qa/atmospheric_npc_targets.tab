@@ -1,84 +1,84 @@
-npc_id	can_attack	can_drop_loot	response
-s	s	s	s
-stormtrooper	1	0	launcher
-rebel_trooper	1	1	launcher
-crackdown_comm_operator	1	0	launcher
-crackdown_comm_operator_hard	1	0	launcher
-crackdown_command_security_guard	1	0	launcher
-crackdown_command_security_guard_hard	1	0	launcher
-crackdown_elite_sand_trooper	1	0	launcher
-crackdown_elite_sand_trooper_hard	1	0	launcher
-crackdown_imperial_corporal	1	0	launcher
-crackdown_imperial_corporal_hard	1	0	launcher
-crackdown_imperial_exterminator	1	0	launcher
-crackdown_imperial_exterminator_hard	1	0	launcher
-crackdown_imperial_master_sergeant	1	0	launcher
-crackdown_imperial_master_sergeant_hard	1	0	launcher
-crackdown_imperial_noncom	1	0	launcher
-crackdown_imperial_noncom_hard	1	0	launcher
-crackdown_imperial_sergeant	1	0	launcher
-crackdown_imperial_sergeant_hard	1	0	launcher
-crackdown_imperial_sharpshooter	1	0	launcher
-crackdown_imperial_sharpshooter_hard	1	0	launcher
-crackdown_imperial_warrant_officer_ii	1	0	launcher
-crackdown_imperial_warrant_officer_ii_hard	1	0	launcher
-crackdown_rebel_cadet	1	1	launcher
-crackdown_rebel_cadet_hard	1	1	launcher
-crackdown_rebel_comm_operator	1	1	launcher
-crackdown_rebel_comm_operator_hard	1	1	launcher
-crackdown_rebel_command_security_guard	1	1	launcher
-crackdown_rebel_command_security_guard_hard	1	1	launcher
-crackdown_rebel_commando	1	1	launcher
-crackdown_rebel_commando_hard	1	1	launcher
-crackdown_rebel_corporal	1	1	launcher
-crackdown_rebel_corporal_hard	1	1	launcher
-crackdown_rebel_elite_sand_rat	1	1	launcher
-crackdown_rebel_elite_sand_rat_hard	1	1	launcher
-crackdown_rebel_grenadier	1	1	launcher
-crackdown_rebel_grenadier_hard	1	1	launcher
-crackdown_rebel_guard_captain	1	1	launcher
-crackdown_rebel_guard_captain_hard	1	1	launcher
-crackdown_rebel_guardsman	1	1	launcher
-crackdown_rebel_guardsman_hard	1	1	launcher
-crackdown_rebel_liberator	1	1	launcher
-crackdown_rebel_liberator_hard	1	1	launcher
-crackdown_rebel_master_sergeant	1	1	launcher
-crackdown_rebel_master_sergeant_hard	1	1	launcher
-crackdown_rebel_recruit	1	1	launcher
-crackdown_rebel_recruit_hard	1	1	launcher
-crackdown_rebel_rifleman	1	1	launcher
-crackdown_rebel_rifleman_hard	1	1	launcher
-crackdown_rebel_sergeant	1	1	launcher
-crackdown_rebel_sergeant_hard	1	1	launcher
-crackdown_rebel_sharpshooter	1	1	launcher
-crackdown_rebel_sharpshooter_hard	1	1	launcher
-crackdown_rebel_soldier	1	1	launcher
-crackdown_rebel_soldier_hard	1	1	launcher
-crackdown_rebel_squad_leader	1	1	launcher
-crackdown_rebel_squad_leader_hard	1	1	launcher
-crackdown_rebel_warrant_officer_ii	1	1	launcher
-crackdown_rebel_warrant_officer_ii_hard	1	1	launcher
-crackdown_sand_trooper	1	0	launcher
-crackdown_sand_trooper_hard	1	0	launcher
-crackdown_scout_trooper	1	0	launcher
-crackdown_scout_trooper_hard	1	0	launcher
-crackdown_specialist_noncom	1	0	launcher
-crackdown_specialist_noncom_hard	1	0	launcher
-crackdown_storm_commando	1	0	launcher
-crackdown_storm_commando_hard	1	0	launcher
-crackdown_stormtrooper	1	0	launcher
-crackdown_stormtrooper_bombardier	1	0	launcher
-crackdown_stormtrooper_bombardier_hard	1	0	launcher
-crackdown_stormtrooper_captain	1	0	launcher
-crackdown_stormtrooper_captain_hard	1	0	launcher
-crackdown_stormtrooper_hard	1	0	launcher
-crackdown_stormtrooper_medic	1	0	launcher
-crackdown_stormtrooper_medic_hard	1	0	launcher
-crackdown_stormtrooper_rifleman	1	0	launcher
-crackdown_stormtrooper_rifleman_hard	1	0	launcher
-crackdown_stormtrooper_sniper	1	0	launcher
-crackdown_stormtrooper_sniper_hard	1	0	launcher
-crackdown_stormtrooper_squad_leader	1	0	launcher
-crackdown_stormtrooper_squad_leader_hard	1	0	launcher
-crackdown_swamp_trooper	1	0	launcher
-crackdown_swamp_trooper_hard	1	0	launcher
+npc_id	can_attack	can_drop_loot	response	min_pvp_status
+s	s	s	s	s
+stormtrooper	1	0	launcher	combatant
+rebel_trooper	1	1	launcher	combatant
+crackdown_comm_operator	1	0	launcher	combatant
+crackdown_comm_operator_hard	1	0	launcher	combatant
+crackdown_command_security_guard	1	0	launcher	combatant
+crackdown_command_security_guard_hard	1	0	launcher	special_forces
+crackdown_elite_sand_trooper	1	0	launcher	combatant
+crackdown_elite_sand_trooper_hard	1	0	launcher	combatant
+crackdown_imperial_corporal	1	0	launcher	combatant
+crackdown_imperial_corporal_hard	1	0	launcher	combatant
+crackdown_imperial_exterminator	1	0	launcher	combatant
+crackdown_imperial_exterminator_hard	1	0	launcher	combatant
+crackdown_imperial_master_sergeant	1	0	launcher	combatant
+crackdown_imperial_master_sergeant_hard	1	0	launcher	combatant
+crackdown_imperial_noncom	1	0	launcher	combatant
+crackdown_imperial_noncom_hard	1	0	launcher	combatant
+crackdown_imperial_sergeant	1	0	launcher	combatant
+crackdown_imperial_sergeant_hard	1	0	launcher	combatant
+crackdown_imperial_sharpshooter	1	0	launcher	combatant
+crackdown_imperial_sharpshooter_hard	1	0	launcher	combatant
+crackdown_imperial_warrant_officer_ii	1	0	launcher	combatant
+crackdown_imperial_warrant_officer_ii_hard	1	0	launcher	combatant
+crackdown_rebel_cadet	1	1	launcher	combatant
+crackdown_rebel_cadet_hard	1	1	launcher	combatant
+crackdown_rebel_comm_operator	1	1	launcher	combatant
+crackdown_rebel_comm_operator_hard	1	1	launcher	combatant
+crackdown_rebel_command_security_guard	1	1	launcher	combatant
+crackdown_rebel_command_security_guard_hard	1	1	launcher	combatant
+crackdown_rebel_commando	1	1	launcher	combatant
+crackdown_rebel_commando_hard	1	1	launcher	combatant
+crackdown_rebel_corporal	1	1	launcher	combatant
+crackdown_rebel_corporal_hard	1	1	launcher	combatant
+crackdown_rebel_elite_sand_rat	1	1	launcher	combatant
+crackdown_rebel_elite_sand_rat_hard	1	1	launcher	combatant
+crackdown_rebel_grenadier	1	1	launcher	combatant
+crackdown_rebel_grenadier_hard	1	1	launcher	combatant
+crackdown_rebel_guard_captain	1	1	launcher	combatant
+crackdown_rebel_guard_captain_hard	1	1	launcher	combatant
+crackdown_rebel_guardsman	1	1	launcher	combatant
+crackdown_rebel_guardsman_hard	1	1	launcher	special_forces
+crackdown_rebel_liberator	1	1	launcher	combatant
+crackdown_rebel_liberator_hard	1	1	launcher	combatant
+crackdown_rebel_master_sergeant	1	1	launcher	combatant
+crackdown_rebel_master_sergeant_hard	1	1	launcher	combatant
+crackdown_rebel_recruit	1	1	launcher	combatant
+crackdown_rebel_recruit_hard	1	1	launcher	combatant
+crackdown_rebel_rifleman	1	1	launcher	combatant
+crackdown_rebel_rifleman_hard	1	1	launcher	combatant
+crackdown_rebel_sergeant	1	1	launcher	combatant
+crackdown_rebel_sergeant_hard	1	1	launcher	combatant
+crackdown_rebel_sharpshooter	1	1	launcher	combatant
+crackdown_rebel_sharpshooter_hard	1	1	launcher	combatant
+crackdown_rebel_soldier	1	1	launcher	combatant
+crackdown_rebel_soldier_hard	1	1	launcher	combatant
+crackdown_rebel_squad_leader	1	1	launcher	combatant
+crackdown_rebel_squad_leader_hard	1	1	launcher	combatant
+crackdown_rebel_warrant_officer_ii	1	1	launcher	combatant
+crackdown_rebel_warrant_officer_ii_hard	1	1	launcher	combatant
+crackdown_sand_trooper	1	0	launcher	combatant
+crackdown_sand_trooper_hard	1	0	launcher	combatant
+crackdown_scout_trooper	1	0	launcher	combatant
+crackdown_scout_trooper_hard	1	0	launcher	combatant
+crackdown_specialist_noncom	1	0	launcher	combatant
+crackdown_specialist_noncom_hard	1	0	launcher	combatant
+crackdown_storm_commando	1	0	launcher	combatant
+crackdown_storm_commando_hard	1	0	launcher	combatant
+crackdown_stormtrooper	1	0	launcher	combatant
+crackdown_stormtrooper_bombardier	1	0	launcher	combatant
+crackdown_stormtrooper_bombardier_hard	1	0	launcher	combatant
+crackdown_stormtrooper_captain	1	0	launcher	combatant
+crackdown_stormtrooper_captain_hard	1	0	launcher	combatant
+crackdown_stormtrooper_hard	1	0	launcher	combatant
+crackdown_stormtrooper_medic	1	0	launcher	combatant
+crackdown_stormtrooper_medic_hard	1	0	launcher	combatant
+crackdown_stormtrooper_rifleman	1	0	launcher	combatant
+crackdown_stormtrooper_rifleman_hard	1	0	launcher	combatant
+crackdown_stormtrooper_sniper	1	0	launcher	combatant
+crackdown_stormtrooper_sniper_hard	1	0	launcher	combatant
+crackdown_stormtrooper_squad_leader	1	0	launcher	combatant
+crackdown_stormtrooper_squad_leader_hard	1	0	launcher	combatant
+crackdown_swamp_trooper	1	0	launcher	combatant
+crackdown_swamp_trooper_hard	1	0	launcher	combatant

@@ -18,6 +18,8 @@
 
 Server owners can [enable armed NPCs by name or soldier group](SLICE_3_NPC_TARGETS.md) and choose whether ship kills allow normal loot. The community default keeps ordinary NPC targeting off. Womp rats, invasions and Restuss keep their existing rules.
 
+**Open-world Combatant flight.** With the updated client, Combatants can fight opposing soldiers marked `combatant` and receive return fire without declaring space PvP. Match your ship and ground faction. Older tables and unspecified minimums still require Special Forces. Player PvP, faction bases, Restuss, active city invasions and battlefields retain their restrictions.
+
 **Kuat QA** now includes 36 Rebel and 44 Imperial crackdown soldier variants alongside the original Rebel trooper and stormtrooper. This includes Rebel recruits near Anchorhead. Eligible soldiers can return fire with missiles. Rebel ship kills of Imperial soldiers suppress corpse loot. Imperial ship kills of Rebel soldiers allow normal loot rolls. These settings exercise both loot policies. Recruiters, even those in uniform, remain protected.
 
 We fixed an ownership check that skipped ordinary soldiers whose owner ID matched their own ID. Pets and NPCs owned by another character remain protected.

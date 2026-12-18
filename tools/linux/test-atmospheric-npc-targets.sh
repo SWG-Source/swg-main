@@ -4,7 +4,7 @@ set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "${1:-$root/dsrc}/sku.0/sys.server/compiled/game/script/library"
 work=$(mktemp -d)
-trap 'rm -f "$work/Rules.java"; rmdir "$work"' EXIT
+trap 'rm -f "$work/Rules.java" "$work/Check.java"; rmdir "$work"' EXIT
 cat >"$work/Rules.java" <<'JAVA'
 import java.util.*;
 class Rules {
@@ -76,6 +76,15 @@ cat >>"$work/Rules.java" <<'JAVA'
  static void expect(int expected)throws Exception {check(resolve(npc)==expected);}
  public static void main(String[] args)throws Exception{
  name="stormtrooper";expect(DENY);
+ for(String minimum:new String[]{null,"","typo","special_forces","Combatant","combatant"}){
+   rules.clear();addRule(rules,name,"1","1","launcher",minimum);
+   expect("combatant".equals(minimum)?COMBATANT|LAUNCHER_WITH_LOOT:LAUNCHER_WITH_LOOT);
+ }
+ rules.clear();addRule(rules,name,"0","0","launcher","combatant");expect(DENY);
+ rules.clear();addRule(rules,"social:imperial","1","0","launcher","combatant");expect(COMBATANT|LAUNCHER);
+ addRule(rules,name,"1","0","launcher","special_forces");expect(LAUNCHER);
+ addRule(rules,name,"1","0","launcher","combatant");expect(DENY);
+ rules.clear();
  addRule(rules,"social:imperial","1","1","launcher");expect(LAUNCHER_WITH_LOOT);
  flag="noSoldier";expect(DENY);flag=null;
  for(String[] row:new String[][]{{"0","0","launcher"},{"0","1","launcher"},{"1","1","rock"},{"1","x","launcher"},{"true","0","launcher"}}){
@@ -105,3 +114,47 @@ cat >>"$work/Rules.java" <<'JAVA'
 }
 JAVA
 java -ea "$work/Rules.java"
+
+# Run the production status and boundary helpers against simulated city state.
+cd ..
+{
+cat <<'JAVA'
+class Check {
+ static final int PVPTYPE_DECLARED=2,PVPTYPE_COVERT=1;
+ static class location { float x,z;String area;location(float a,float y,float b,String c,Object d){ x=a;z=b;area=c;} }
+ static class gcw_city {
+JAVA
+grep -E 'public static final (float|location) .*ANNOUNCEMENT_(ORIGIN|RADIUS) =' systems/gcw/gcw_city.java
+cat <<'JAVA'
+ }
+ static class gcw { static String CITY_BESTINE="B",CITY_KEREN="K",CITY_DEARIC="D",GCW_SEQUENCER_BESTINE="B",GCW_SEQUENCER_KEREN="K",GCW_SEQUENCER_DEARIC="D"; }
+ static class obj_id {}
+ static boolean active;
+ static obj_id getPlanetByName(String p){return new obj_id();}
+ static boolean exists(obj_id p){return true;}
+ static boolean isIdValid(obj_id p){return p!=null;}
+ static class utils{
+ static obj_id stringToObjId(String p){return new obj_id();}
+ static boolean hasScriptVar(obj_id p,String s){return active;}
+ }
+JAVA
+sed -n '/private static boolean inActiveInvasion(/,/^    }/p; /private static boolean eligibleStatus(/,/^    }/p' library/atmospheric_base_turret.java
+cat <<'JAVA'
+ public static void main(String[] args)throws Exception{
+  for(boolean b:new boolean[]{true,false}){
+   active=b;
+   for(int i=0;i<4;i++)assert eligibleStatus(i,b)==(i==2||b&&i==1);
+   int j=0;
+   for(location c:new location[]{gcw_city.BESTINE_ANNOUNCEMENT_ORIGIN,gcw_city.DEARIC_ANNOUNCEMENT_ORIGIN,gcw_city.KEREN_ANNOUNCEMENT_ORIGIN}){
+    int r=new int[]{450,650,700}[j++];
+    assert inActiveInvasion(c)==active;
+    assert inActiveInvasion(new location(c.x+r,600,c.z,c.area,null))==active;
+    assert !inActiveInvasion(new location(c.x+r+1,0,c.z,c.area,null));
+   }
+  }
+  System.out.println("26 status and city boundary checks passed");
+ }
+}
+JAVA
+} >"$work/Check.java"
+java -ea "$work/Check.java"
