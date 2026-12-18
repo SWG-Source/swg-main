@@ -12,6 +12,8 @@ class Rules {
  static obj_id npc=new obj_id(), weapon=new obj_id(), player=new obj_id(), credited;
  static String name, flag, script;
  static int checks;
+ static String getCurrentSceneName(){return "tatooine";}
+ static String getConfigSetting(String section,String key){return "false";}
  static boolean denied(String k){return k.equals(flag);}
  static boolean isIdValid(obj_id o){return o!=null;}
  static boolean exists(obj_id o){return o!=null;}
@@ -29,7 +31,7 @@ class Rules {
  static obj_id getCurrentWeapon(obj_id o){return null;}
  static boolean isDefaultWeapon(obj_id o){return denied("default");}
  static obj_id getMaster(obj_id o){return denied("master")?player:null;}
- static obj_id getOwner(obj_id o){return denied("owner")?player:null;}
+ static obj_id getOwner(obj_id o){return denied("owner")?player:denied("unowned")?null:o;}
  static obj_id getRiderId(obj_id o){return denied("rider")?player:null;}
  static obj_id getMountId(obj_id o){return denied("mount")?player:null;}
  static int pvpGetAlignedFaction(obj_id o){return denied("neutral")?0:1;}
@@ -79,6 +81,12 @@ cat >>"$work/Rules.java" <<'JAVA'
  for(String[] row:new String[][]{{"0","0","launcher"},{"0","1","launcher"},{"1","1","rock"},{"1","x","launcher"},{"true","0","launcher"}}){
  rules.remove(name);addRule(rules,name,row[0],row[1],row[2]);expect(DENY);}
  rules.remove(name);addRule(rules,name,"1","0","launcher");expect(LAUNCHER);
+ flag="unowned";expect(LAUNCHER);
+ flag="owner";expect(DENY);
+ flag=null;check(getOwner(npc)==npc);expect(LAUNCHER);
+ flag="notInWorld";check(needsSpawnCheck(npc));expect(DENY);
+ flag="creature";check(needsSpawnCheck(npc));expect(DENY);
+ flag=null;expect(LAUNCHER);
  addRule(rules,name,"1","1","launcher");expect(DENY);
  rules.remove(name);addRule(rules,name,"1","1","launcher");expect(LAUNCHER_WITH_LOOT);
  for(String f:"player notInWorld indoors static dead incap invulnerable owner master mount rider neutral boss unarmed default melee pet beast vehicle creature quest.owner combat.zeroXP ignorePlayer parent gcw_participation_flag storyteller storytellerid battlefield restuss".split(" ")){

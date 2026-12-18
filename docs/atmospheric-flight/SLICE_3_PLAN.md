@@ -207,7 +207,7 @@ This pass supersedes the earlier tower exclusion. With server `d25e9c73` and DSR
 
 Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
 
-[Server setup and first flight](SLICE_3_NPC_TARGETS.md). DSRC `e20e4076a` adds the opt-in table. The staged Kuat image enables two ordinary soldier definitions. The community rows remain disabled. The server and table compiled and 56 isolated rule checks passed. Verify real spawns, combat, death attribution and loot in game. A handheld prop, a dedicated launch animation and non-humanoid responses remain follow-up work.
+[Server setup and first flight](SLICE_3_NPC_TARGETS.md). Kuat confirmed selection with X, missile return fire and a ship kill against an ordinary Rebel trooper after the self-ownership fix. Only one target qualified in that group. The expanded QA table adds 80 crackdown variants for multi-target testing. Community defaults remain disabled. Verify cycling, repeat selection after a kill and actual corpse access on both sides. A handheld prop, a dedicated launch animation and non-humanoid responses remain follow-up work.
 
 | Column | Meaning |
 | --- | --- |

@@ -6,13 +6,15 @@ Use this server-only table to let eligible Rebel and Imperial NPCs fight atmosph
 
 Edit `dsrc/sku.0/sys.server/compiled/game/datatables/space/atmospheric_npc_targets.tab`. Keep both header rows. Use tabs between columns. Build the server datatables and scripts with the usual server build, then restart the game server. The server caches the rules and checks NPCs as they enter the world. Test a fresh spawn after changing a rule.
 
-The following is the **Kuat QA example**. Replace the existing example rows when enabling these names. Do not append a second copy.
+The [full Kuat QA table](../../tools/linux/qa/atmospheric_npc_targets.tab) contains 82 exact IDs. To reproduce Kuat, replace the entire table with that file before building. The excerpt below shows the two original rows and two crackdown examples. Avoid duplicate IDs.
 
 ```text
 npc_id	can_attack	can_drop_loot	response
 s	s	s	s
 stormtrooper	1	0	launcher
 rebel_trooper	1	1	launcher
+crackdown_rebel_recruit	1	1	launcher
+crackdown_stormtrooper	1	0	launcher
 ```
 
 | Column | Accepted values |
@@ -33,7 +35,9 @@ An exact row takes precedence over the group, including an exact denial. The two
 
 ## First flight on Kuat
 
-These locations come from Tatooine buildout spawners. Check for a living ordinary soldier before testing. Nearby medics and riflemen have different IDs.
+Kuat enables 36 Rebel and 44 Imperial crackdown variants, including normal and hard variants. The table excludes androids, walkers and all 16 crackdown variants with recruiter scripts. A creature that owns itself can qualify. A separate owner or master disqualifies it. Eligibility is checked at spawn and again during combat.
+
+These Tatooine waypoints identify spawners. Check the living NPCs present before firing. An Imperial pilot near the first waypoint can encounter both the ordinary trooper and crackdown Rebel recruits. The ordinary trooper has a 180-240 second respawn delay. See [S10](SLICE_3_BETA_TEST_PLAN.md#s10--optional-npc-targets) for the multi-target test.
 
 | Pilot | Waypoint | Expected ship kill |
 | --- | --- | --- |

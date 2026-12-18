@@ -20,7 +20,12 @@
 
 ## S10 | Optional NPC targets
 
-On a server with the [Kuat test rows](SLICE_3_NPC_TARGETS.md) enabled, fly an Imperial ship near Tatooine -72, -5577 or a Rebel ship near 970, 2513. Check hostile selection, missile warning and countermeasures. Land after a kill and check the corpse. Normal loot rolls are allowed for Rebel troopers and blocked for stormtroopers. Compare the same NPC type on foot. Report the exact variant and who fired the last shot.
+Use the [Kuat QA table and waypoints](SLICE_3_NPC_TARGETS.md#first-flight-on-kuat). The community defaults leave ordinary troops out of ship targeting.
+
+1. Match your ground and ship Special Forces declarations. On Tatooine, fly an Imperial ship near -72, -5577 or a Rebel ship near 970, 2513. Confirm at least two eligible enemies are alive and in view before firing. At the first site look for a Rebel trooper and crackdown recruits.
+2. Clear your target between key tests. Try T and Y repeatedly, then Tab and X with a soldier under the reticle. Record which targets each key selects and whether the HUD follows. Check that friendlies, recruiters and dead soldiers are skipped. One surviving enemy can make cycling appear stuck.
+3. Check the missile warning and countermeasures within 200 m. Make a moving gun pass, kill one enemy, then select a surviving enemy. If the ordinary Rebel trooper is dead, its spawner uses a 3-4 minute delay. Other variants may have different timers.
+4. Land and check the corpse. Kuat allows normal loot rolls for Rebel targets and suppresses loot for Imperial targets killed by ships. Compare a ground kill of the same type. Report the variant, key, surviving enemies, last shooter and corpse access.
 
 ## Two or three players
 
