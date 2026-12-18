@@ -71,24 +71,24 @@ JAVA
 sed -n '/private static final String TABLE/,$p' atmospheric_npc_targets.java | head -n -1 >>"$work/Rules.java"
 cat >>"$work/Rules.java" <<'JAVA'
  static void check(boolean ok){checks++;if(!ok)throw new AssertionError(checks+" "+name+" "+flag+" "+script);}
- static void expect(Rule expected)throws Exception {check(resolve(npc)==expected);}
+ static void expect(int expected)throws Exception {check(resolve(npc)==expected);}
  public static void main(String[] args)throws Exception{
- name="stormtrooper";expect(Rule.DENY);
- addRule(rules,"social:imperial","1","1","launcher");expect(Rule.LAUNCHER_WITH_LOOT);
- flag="noSoldier";expect(Rule.DENY);flag=null;
+ name="stormtrooper";expect(DENY);
+ addRule(rules,"social:imperial","1","1","launcher");expect(LAUNCHER_WITH_LOOT);
+ flag="noSoldier";expect(DENY);flag=null;
  for(String[] row:new String[][]{{"0","0","launcher"},{"0","1","launcher"},{"1","1","rock"},{"1","x","launcher"},{"true","0","launcher"}}){
- rules.remove(name);addRule(rules,name,row[0],row[1],row[2]);expect(Rule.DENY);}
- rules.remove(name);addRule(rules,name,"1","0","launcher");expect(Rule.LAUNCHER);
- addRule(rules,name,"1","1","launcher");expect(Rule.DENY);
- rules.remove(name);addRule(rules,name,"1","1","launcher");expect(Rule.LAUNCHER_WITH_LOOT);
+ rules.remove(name);addRule(rules,name,row[0],row[1],row[2]);expect(DENY);}
+ rules.remove(name);addRule(rules,name,"1","0","launcher");expect(LAUNCHER);
+ addRule(rules,name,"1","1","launcher");expect(DENY);
+ rules.remove(name);addRule(rules,name,"1","1","launcher");expect(LAUNCHER_WITH_LOOT);
  for(String f:"player notInWorld indoors static dead incap invulnerable owner master mount rider neutral boss unarmed default melee pet beast vehicle creature quest.owner combat.zeroXP ignorePlayer parent gcw_participation_flag storyteller storytellerid battlefield restuss".split(" ")){
- flag=f;expect(Rule.DENY);}
+ flag=f;expect(DENY);}
  flag=null;
  for(String s:"theme_park.event conversation.guard quest.guard systems.gcw.gcw_patrol npc.vendor.merchant".split(" ")){
- script=s;expect(Rule.DENY);}
+ script=s;expect(DENY);}
  script=null;
  for(String n:"womprat restuss_emperors_hand restuss_rebel_trooper_st3 gcw_city_imperial_1 quest_guard imperial_recruiter npc_vendor".split(" ")){
- name=n;addRule(rules,name,"1","1","launcher");expect(Rule.DENY);}
+ name=n;addRule(rules,name,"1","1","launcher");expect(DENY);}
  check(!lootContributor(npc,player));recordKill(npc,player,true);check(lootContributor(npc,player)&&!blocked);
  check(!lootContributor(npc,new obj_id()));credited=null;
  recordKill(npc,player,false);check(blocked&&!lootContributor(npc,player));
