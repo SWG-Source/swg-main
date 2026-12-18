@@ -244,7 +244,62 @@ For new NPC entries, require a working response before enabling atmospheric atta
 
 For each environment, test launch, crossing in both directions, landing, reconnect and destruction. Validate the pilot, each gunner and passengers separately. Preserve identities and keep the crew together on a denied landing. Verify consent, friendly fire, player counterplay and credit without duplicate awards. An absent or inactive controller cannot grant event privileges.
 
-## 5. Refine after testing
+## 5. First refinement pass in Slice 3
+
+### Candidate and server settings
+
+[Patch notes](SLICE_3_BETA_PATCH_NOTES.md) · [Community tests](SLICE_3_BETA_TEST_PLAN.md) · [Bug report](SLICE_3_BUG_REPORT.md)
+
+Candidate revisions are DSRC `ce0de6352`, serverdata `d2a6a61d9` and client-tools `42c3b6b1b`. The KeysQA executable matches the release build. Run `bash tools/linux/test-atmospheric-tuning.sh /path/to/dsrc` with Java 11 or later. The staged image passed 87 isolated arithmetic and fallback checks. Live flight, weapon balance and multiplayer credit still need field tests.
+
+Use the following settings in `serverdata/misc/override.cfg` under `[GameServer]`. Restart the game server after editing. Missing, nonfinite or out-of-range values use their individual defaults. Reversed soldier speed or cooldown bounds reset both endpoints to defaults.
+
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `atmosphericFlightMinimumAttackSpeed` | 7 | Ship speed must strictly exceed this nonnegative value in m/s. Zero still requires movement. |
+| `atmosphericFlightPveShipToGroundDamageMultiplier` | 1 | Positive factor for patrols, invasion turrets and eligible objectives. Kuat overrides this to 25. |
+| `atmosphericFlightPveGroundToShipDamageMultiplier` | 1 | Positive factor for automated atmospheric bolts and missiles, including HQ defenses. Player launchers are unaffected. |
+| `atmosphericFlightNpcMissileDamageMultiplier` | 1 | Positive factor up to 1000, applied before the incoming multiplier. For example, 100 × 1.25 × 0.5 gives 62.5 damage before ship defenses. |
+| `atmosphericFlightSoldierRange` | 200 | 1–500 m at scan, warning, launch and impact. |
+| `atmosphericFlightSoldierMissileMinSpeed` and `atmosphericFlightSoldierMissileMaxSpeed` | 75 and 100 | 1–1000 m/s. Invasions sample the interval. Restuss uses high, midpoint and low for light, standard and heavy. |
+| `atmosphericFlightSoldierLockMinSeconds` and `atmosphericFlightSoldierLockMaxSeconds` | 24 and 36 | 1–3600 seconds, rounded to whole seconds. Shared per ship across soldiers. Existing missile cooldowns still apply. |
+
+### QA regressions and flight pauses
+
+On the mechanical drive, the tester reported fewer pauses after disabling atmospheric target diagnostics and enabling character LOD. Both settings changed together. Compare an SSD using the same client settings and route before attributing the improvement to any one cause.
+
+- [ ] Collect atmospheric flight regressions using the bug report template. Track unrelated QA bugs separately.
+- [ ] Repeat the same low flight over Restuss with character LOD management enabled and targeting diagnostics off. Use the same client, route and troop density. Compare the first pass with a repeat pass, then cycle targets and fire. Note whether the whole frame freezes or only NPC motion stops. Record times for comparison with server logs.
+- [ ] If pauses persist, measure frame times and asset loading before changing interpolation or visibility range. For a controlled comparison change one option at a time between launches.
+
+### Minimum attack speed
+
+- [x] Make the shared ship-to-ground attack threshold configurable. Preserve the default of strictly above 7 m/s. Keep target selection available while stationary. Test below, at and above the threshold against players, rats, soldiers, vehicles and objectives. Check that the warning matches the setting and ordinary space combat stays unchanged.
+
+### Patrol damage
+
+Review the patrol damage curve with standard ship components.
+
+### Fractional damage multipliers
+
+- [x] Accept positive, finite floating-point values for ship-to-ground PvE damage, incoming PvE damage to ships and any NPC missile damage multiplier. Use 1.0 for missing or invalid settings. Keep fractional precision when combining modifiers and round only the final damage if whole points are required.
+- [ ] Test each setting independently at 0.5, 1.0, 1.25 and 2.5. With other modifiers at 1.0, a 100-point hit should yield 50, 100, 125 and 250 points respectively.
+
+### Incoming PvE damage to ships
+
+- [x] Add a server setting for damage that ground NPCs and automated turrets deal to player ships in atmosphere. Use 1× as the default and fallback. Keep it independent of the ship-to-ground multiplier.
+- [ ] Test incoming bolts and missiles with standard ship components at 0.5×, 1× and 2×. Verify the multiplier applies once per hit and leaves player attacks and space combat unchanged. If a missile-specific modifier is added, document and test how the two settings combine.
+
+### Infantry missile tuning
+
+Keep the existing missile damage and delay settings. Check their interaction with range, speed and shared cooldown settings. Keep invasion turret missile redesign separate.
+
+- [x] Add server configuration for infantry range and missile speed variation. Keep 200 m and 75–100 m/s as defaults and fallbacks for invalid settings.
+- [x] Make the shared cooldown configurable. Randomize the interval between warning starts within the configured limits, defaulting to 24–36 seconds per ship. Preserve the countermeasure window and any remaining cooldown after a broken lock.
+- [ ] Verify bounded damage variation and the existing NPC missile damage multiplier. Default the multiplier to 1×. Keep invasion turret variation within the selected missile type's limits before scaling. Keep this setting independent of the ship-to-ground PvE multiplier.
+- [ ] Test two soldiers against one ship, two ships independently and a turret firing during the infantry cooldown. Compare results with standard ship components.
+
+## 6. Follow-up after community testing
 
 ### Invasion turret missiles
 
@@ -290,33 +345,15 @@ Apply the same quest requirements, contribution rules and rewards to eligible pi
 - [ ] Select the multiplier by the actual damage recipient after server eligibility checks. A PvP event does not turn an NPC into a player. Apply the bonus once, preserve normal damage reductions and round only at the end. The settings grant no new targets.
 - [ ] Test with distinct fractional values against each target class and repeat with a fighter as a control. Verify independent fallback to 1.0 and no change to bombs, guns, ground launchers or ship-to-ship missiles.
 
-### Patrol damage
-
-Review the patrol damage curve with standard ship components.
-
-### Fractional damage multipliers
-
-- [ ] Accept positive, finite floating-point values for ship-to-ground PvE damage, incoming PvE damage to ships and any NPC missile damage multiplier. Use 1.0 for missing or invalid settings. Keep fractional precision when combining modifiers and round only the final damage if whole points are required.
-- [ ] Test each setting independently at 0.5, 1.0, 1.25 and 2.5. With other modifiers at 1.0, a 100-point hit should yield 50, 100, 125 and 250 points respectively.
-
-### Incoming PvE damage to ships
-
-- [ ] Add a server setting for damage that ground NPCs and automated turrets deal to player ships in atmosphere. Use 1× as the default and fallback. Keep it independent of the ship-to-ground multiplier.
-- [ ] Test incoming bolts and missiles with standard ship components at 0.5×, 1× and 2×. Verify the multiplier applies once per hit and leaves player attacks and space combat unchanged. If a missile-specific modifier is added, document and test how the two settings combine.
-
-### NPC missile adjustments after battlefield testing
+### Countermeasure lockouts
 
 - [ ] Configure PvE missile lockout in seconds by countermeasure type. After a successful break, prevent all atmospheric NPC missile sources from acquiring that ship until the protection expires. Use the longer of the existing cooldown and the type-specific deadline. Default every type to 0 seconds. Missing or invalid settings also fall back to 0. Zero disables only the extra lockout. A successful countermeasure still breaks the current lock and preserves the normal cooldown. Test two positive durations, zero, missing and invalid settings, overlapping sources, expiry, and an unaffected second ship. Bolt fire continues normally.
 - [ ] Give atmospheric PvP a separate lockout in seconds per countermeasure type. Default to 0 (disabled), including missing or invalid settings. Do not inherit PvE values. During protection, a pending player shot waits to acquire lock. After expiry, recheck eligibility and acquire a valid lock before firing. Cancel if the target becomes invalid or the player cancels. Consume ammunition and start refire only when firing. Test PvP and PvE independently with either timer disabled.
-- [ ] Add server configuration for infantry range and missile speed variation. Keep 200 m and 75–100 m/s as defaults and fallbacks for invalid settings.
-- [ ] Make the shared cooldown configurable. Randomize the interval between warning starts within the configured limits, defaulting to 24–36 seconds per ship. Preserve the countermeasure window and any remaining cooldown after a broken lock.
-- [ ] Evaluate bounded damage variation and an optional NPC missile damage multiplier. Default the multiplier to 1×. Keep invasion turret variation within the selected missile type's limits before scaling. Keep this setting independent of the ship-to-ground PvE multiplier.
-- [ ] Test two soldiers against one ship, two ships independently and a turret firing during the infantry cooldown. Compare results with standard ship components.
 
 ### Other refinements
 
 Review the atmospheric enemy selection preference for a client option. Preserve the tested default where Tab and T fall back to practice targets only when no eligible combatant is available. Keep Y and X available for manual selection.
 
-Keep current defaults during implementation. Measure the minimum speed for ship-to-ground attacks (currently above 7 m/s) and blaster bolt impact behavior before deciding what belongs in server configuration. Distinguish a wider single-target hit from a blast radius that damages multiple eligible targets. The current default is direct hits only. Compare NPC, player and objective results separately.
+Measure blaster bolt impact behavior before changing the default. Distinguish a wider single-target hit from a blast radius that damages multiple eligible targets. The current default is direct hits only. Compare NPC, player and objective results separately.
 
 After community feedback, decide which settings server owners should control, their defaults, bounds and reload behavior. Keep the NPC table separate from global tuning. Revisit Special Forces donations, HUD feedback, launch and landing edge cases, and known player interaction issues.

@@ -1,6 +1,6 @@
 # Atmospheric Flight Community Test Plan
 
-For Slice 3, try the [two-player Restuss GCW check](SLICE_3_PLAN.md#community-check-for-restuss-ship-to-ground-pvp-credit) with an opposing pilot or ground volunteer.
+For Slice 3, see the [patch notes](SLICE_3_BETA_PATCH_NOTES.md), [solo and multiplayer checks](SLICE_3_BETA_TEST_PLAN.md) and [bug report template](SLICE_3_BUG_REPORT.md).
 
 For player faction bases, see the [Slice 2 beta patch notes](SLICE_2_BETA_PATCH_NOTES.md) and [community test plan](SLICE_2_GCW_TEST_PLAN.md). Pick one check and share partial results.
 
