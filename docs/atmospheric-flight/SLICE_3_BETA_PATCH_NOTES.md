@@ -14,6 +14,10 @@
 
 **Battlefields.** Matches stay ground-only. Check that launching, low fly-ins and shooting participants from outside are blocked. High overflight remains available.
 
+## Optional faction soldiers
+
+Server owners can [enable armed NPCs by name or soldier group](SLICE_3_NPC_TARGETS.md) and choose whether ship kills allow normal loot. The community default leaves the sample rows off. Kuat enables ordinary Rebel troopers with normal loot rolls and stormtroopers without loot. Event NPCs and womp rats keep their existing rules.
+
 ## Cockpit changes
 
 With default bindings, T cycles enemies, Tab seeks the nearest enemy, Y cycles the broader list and X selects under the reticle. T and Tab favor combat targets over practice rats. A dead ground creature should clear from the HUD. Airborne GCW awards appear in System and Combat chat. Compare the actual point change to both messages.

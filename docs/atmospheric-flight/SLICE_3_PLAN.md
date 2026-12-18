@@ -207,11 +207,12 @@ This pass supersedes the earlier tower exclusion. With server `d25e9c73` and DSR
 
 Keep existing eligible wild rat and womp rat handling in code, including collection credit, exclusions and no loot. Ignore conflicting table rows. Players, ships and structures use their own rules.
 
-Proposed server table at `datatables/space/atmospheric_npc_targets.tab`
+[Server setup and first flight](SLICE_3_NPC_TARGETS.md). DSRC `e20e4076a` adds the opt-in table. The staged Kuat image enables two ordinary soldier definitions. The community rows remain disabled. The server and table compiled and 56 isolated rule checks passed. Verify real spawns, combat, death attribution and loot in game. A handheld prop, a dedicated launch animation and non-humanoid responses remain follow-up work.
 
 | Column | Meaning |
 | --- | --- |
-| `npc_id` | Exact NPC definition name used by the server. Verify that variants resolve unambiguously. |
+| `npc_id` | Exact definition name or soldier AI group selector `social:imperial` or `social:rebel`. |
+| `response` | `launcher` for eligible armed faction NPCs. |
 | `can_attack` | Allow atmospheric attacks when faction, encounter and protection checks also pass. |
 | `can_drop_loot` | Allow ordinary loot processing for an eligible atmospheric kill. Never guarantee a drop or change ordinary ground kills. |
 
@@ -250,7 +251,7 @@ For each environment, test launch, crossing in both directions, landing, reconne
 
 [Patch notes](SLICE_3_BETA_PATCH_NOTES.md) · [Community tests](SLICE_3_BETA_TEST_PLAN.md) · [Bug report](SLICE_3_BUG_REPORT.md)
 
-Candidate revisions are DSRC `ce0de6352`, serverdata `d2a6a61d9` and client-tools `42c3b6b1b`. The KeysQA executable matches the release build. Run `bash tools/linux/test-atmospheric-tuning.sh /path/to/dsrc` with Java 11 or later. The staged image passed 87 isolated arithmetic and fallback checks. Live flight, weapon balance and multiplayer credit still need field tests.
+Tuning baseline revisions are DSRC `ce0de6352`, serverdata `d2a6a61d9` and client-tools `42c3b6b1b`. The KeysQA executable matches the release build. Run `bash tools/linux/test-atmospheric-tuning.sh /path/to/dsrc` with Java 11 or later. The staged image passed 87 isolated arithmetic and fallback checks. Live flight, weapon balance and multiplayer credit still need field tests.
 
 Use the following settings in `serverdata/misc/override.cfg` under `[GameServer]`. Restart the game server after editing. Missing, nonfinite or out-of-range values use their individual defaults. Reversed soldier speed or cooldown bounds reset both endpoints to defaults.
 

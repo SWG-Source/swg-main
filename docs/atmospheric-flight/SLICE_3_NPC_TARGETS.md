@@ -1,0 +1,45 @@
+# Atmospheric NPC targeting for server owners
+
+Use this server-only table to let eligible Rebel and Imperial NPCs fight atmospheric ships. The shipped rows are disabled. No client flag or client asset changes are required.
+
+## Configure the table
+
+Edit `dsrc/sku.0/sys.server/compiled/game/datatables/space/atmospheric_npc_targets.tab`. Keep both header rows. Use tabs between columns. Build the server datatables and scripts with the usual server build, then restart the game server. The server caches the rules and checks NPCs as they enter the world. Test a fresh spawn after changing a rule.
+
+The following is the **Kuat QA example**. Replace the existing example rows when enabling these names. Do not append a second copy.
+
+```text
+npc_id	can_attack	can_drop_loot	response
+s	s	s	s
+stormtrooper	1	0	launcher
+rebel_trooper	1	1	launcher
+```
+
+| Column | Accepted values |
+| --- | --- |
+| `npc_id` | Exact lowercase `creatureName` from `datatables/mob/creatures.tab`, or `social:imperial` or `social:rebel` for matching members of that social group with the soldier AI script. Display names and template paths do not select an NPC. |
+| `can_attack` | `1` enables eligible aerial combat. `0` denies the override. |
+| `can_drop_loot` | `1` keeps normal corpse loot rolls and winner permissions. `0` suppresses loot and harvesting on a ship kill. |
+| `response` | `launcher` uses the existing infantry missile attack with no new inventory item. |
+
+An exact row takes precedence over the group, including an exact denial. The two disabled example rows therefore remain excluded when a group is enabled. Duplicate keys, invalid flags, loot without attack permission and unknown responses grant no access for that key. Prefer individual definitions until variants have been tested.
+
+## Eligibility and loot
+
+- Use a declared ship and a matching opposing Special Forces pilot. Manual gunners must also qualify. Normal range, line of sight, speed, battlefield and faction rules apply.
+- Eligible outdoor humanoid NPCs need a ranged weapon. They use the shared infantry missile cooldown, warning and countermeasures. A ground fight takes priority over a ship launch.
+- This table does not add attacks against players, vehicles, pets, bosses, unarmed civilians or creatures such as Krayt dragons. Womp rats retain their hardcoded collection and no-loot behavior. Invasions and Restuss retain their own registration rules. Keep custom quest NPCs explicitly excluded if they reuse ordinary soldier definitions.
+- The killing blow determines whether the ship loot policy applies. A ship hit followed by a ground kill keeps normal ground loot. Loot permission does not guarantee an item or transfer it into a cockpit. Land and inspect the corpse with the eligible character. A distant winning pilot or gunner retains loot eligibility without receiving extra ground weapon XP.
+
+## First flight on Kuat
+
+These locations come from Tatooine buildout spawners. Check for a living ordinary soldier before testing. Nearby medics and riflemen have different IDs.
+
+| Pilot | Waypoint | Expected ship kill |
+| --- | --- | --- |
+| Imperial | `/waypoint -72 -5577` | Rebel trooper. Normal loot roll allowed. |
+| Rebel | `/waypoint 970 2513` | Stormtrooper. No corpse loot. |
+
+Fly within 200 m and check the faction soldier missile warning. Try a countermeasure. Verify that the NPC cannot fire at a ship while fighting on the ground. Compare a ship kill against a ground kill of the same definition. Repeat with a manual gunner and a hit beyond 190 m. Check protected targets, then repeat rat and event checks.
+
+With `atmosphericBaseTurretReturnFireDiagnostics=true`, match `GCW_OVERRIDE_REGISTER` to `GCW_OVERRIDE_KILL` by NPC ID. Record the shooter and `allowLoot` value, plus actual corpse access. A single empty corpse cannot disprove an allowed loot roll. Use the [bug report template](SLICE_3_BUG_REPORT.md).

@@ -18,6 +18,10 @@
 | S8 | Repeat a low pass over Restuss twice. Then use target keys and fire. | Record pause time, duration, drive type and whether the whole screen freezes or only NPCs jump. Compare first and repeat passes. Leave diagnostic logging off for the baseline. |
 | S9 | Cycle and shoot womp rats on Tatooine, then fly in ordinary space. | Rat collection credit still works. Space targeting, reticle and damage behave normally. |
 
+## S10 | Optional NPC targets
+
+On a server with the [Kuat test rows](SLICE_3_NPC_TARGETS.md) enabled, fly an Imperial ship near Tatooine -72, -5577 or a Rebel ship near 970, 2513. Check hostile selection, missile warning and countermeasures. Land after a kill and check the corpse. Normal loot rolls are allowed for Rebel troopers and blocked for stormtroopers. Compare the same NPC type on foot. Report the exact variant and who fired the last shot.
+
 ## Two or three players
 
 **P1 · Restuss GCW at distance.** Use opposing Special Forces characters of similar level with positive GCW rank and daily rewards available. Register the ship outside Restuss. Keep both players inside the active PvP region. Avoid NPC interference. Record the shooter's points and PvP kill count.

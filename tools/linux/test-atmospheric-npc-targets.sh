@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Java 11+, isolated rule tests. Game callbacks and world state are simulated.
+set -eu
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "${1:-$root/dsrc}/sku.0/sys.server/compiled/game/script/library"
+work=$(mktemp -d)
+trap 'rm -f "$work/Rules.java"; rmdir "$work"' EXIT
+cat >"$work/Rules.java" <<'JAVA'
+import java.util.*;
+class Rules {
+ static class obj_id {}
+ static obj_id npc=new obj_id(), weapon=new obj_id(), player=new obj_id(), credited;
+ static String name, flag, script;
+ static int checks;
+ static boolean denied(String k){return k.equals(flag);}
+ static boolean isIdValid(obj_id o){return o!=null;}
+ static boolean exists(obj_id o){return o!=null;}
+ static boolean isMob(obj_id o){return true;}
+ static boolean isPlayer(obj_id o){return denied("player");}
+ static boolean isInWorld(obj_id o){return !denied("notInWorld");}
+ static boolean isInWorldCell(obj_id o){return !denied("indoors");}
+ static boolean isCreatureStatic(obj_id o){return denied("static");}
+ static boolean isDead(obj_id o){return denied("dead");}
+ static boolean isIncapacitated(obj_id o){return denied("incap");}
+ static boolean isInvulnerable(obj_id o){return denied("invulnerable");}
+ static String getCreatureName(obj_id o){return name;}
+ static boolean aiHasPrimaryWeapon(obj_id o){return true;}
+ static obj_id aiGetPrimaryWeapon(obj_id o){return denied("unarmed")?null:weapon;}
+ static obj_id getCurrentWeapon(obj_id o){return null;}
+ static boolean isDefaultWeapon(obj_id o){return denied("default");}
+ static obj_id getMaster(obj_id o){return denied("master")?player:null;}
+ static obj_id getOwner(obj_id o){return denied("owner")?player:null;}
+ static obj_id getRiderId(obj_id o){return denied("rider")?player:null;}
+ static obj_id getMountId(obj_id o){return denied("mount")?player:null;}
+ static int pvpGetAlignedFaction(obj_id o){return denied("neutral")?0:1;}
+ static int getWorldLocation(obj_id o){return 1;}
+ static boolean hasObjVar(obj_id o,String k){return denied(k);}
+ static boolean hasScript(obj_id o,String k){return !denied("noSoldier")&&k.equals("ai.soldier");}
+ static String[] getScriptList(obj_id o){return new String[]{"ai.ai","systems.gcw.gcw_atmospheric_target",script};}
+ static boolean blocked;
+ static void setObjVar(obj_id o,String k,int v){blocked=true;}
+ static class utils {
+ static boolean hasScriptVar(obj_id o,String k){return denied(k);}
+ static void setScriptVar(obj_id o,String k,obj_id v){credited=v;}
+ static obj_id getObjIdScriptVar(obj_id o,String k){return credited;}
+ }
+ static class ai_lib {
+ static int DIFFICULTY_BOSS=2;
+ static int getDifficultyClass(obj_id o){return denied("boss")?2:0;}
+ static String getSocialGroup(obj_id o){return "imperial";}
+ static boolean isNpc(obj_id o){return !denied("creature");}
+ }
+ static class atmospheric_target_practice{static boolean isRatType(String n){return n.equals("womprat");}}
+ static class combat{static boolean isRangedWeapon(obj_id o){return !denied("melee");}}
+ static class vehicle{static boolean isVehicle(obj_id o){return denied("vehicle");}}
+ static class pet_lib{static boolean isPet(obj_id o){return denied("pet");}}
+ static class beast_lib{static boolean isBeast(obj_id o){return denied("beast");}}
+ static class factions{static String IGNORE_PLAYER="ignorePlayer";}
+ static class trial{static String PARENT="parent";}
+ static class storyteller{static boolean isStorytellerNpc(obj_id o){return denied("storyteller");}}
+ static class atmospheric_flight{
+ static int FACTION_REBEL_HASH=2,FACTION_IMPERIAL_HASH=1;
+ static boolean isBattlefieldLocation(int i){return denied("battlefield");}
+ static boolean isRestussAirspace(int i){return denied("restuss");}
+ }
+ static boolean dataTableOpen(String p){return false;}
+ static boolean dataTableHasColumn(String t,String c){return true;}
+ static int dataTableGetNumRows(String t){return 0;}
+ static String dataTableGetString(String t,int i,String k){return "";}
+JAVA
+sed -n '/private static final String TABLE/,$p' atmospheric_npc_targets.java | head -n -1 >>"$work/Rules.java"
+cat >>"$work/Rules.java" <<'JAVA'
+ static void check(boolean ok){checks++;if(!ok)throw new AssertionError(checks+" "+name+" "+flag+" "+script);}
+ static void expect(Rule expected)throws Exception {check(resolve(npc)==expected);}
+ public static void main(String[] args)throws Exception{
+ name="stormtrooper";expect(Rule.DENY);
+ addRule(rules,"social:imperial","1","1","launcher");expect(Rule.LAUNCHER_WITH_LOOT);
+ flag="noSoldier";expect(Rule.DENY);flag=null;
+ for(String[] row:new String[][]{{"0","0","launcher"},{"0","1","launcher"},{"1","1","rock"},{"1","x","launcher"},{"true","0","launcher"}}){
+ rules.remove(name);addRule(rules,name,row[0],row[1],row[2]);expect(Rule.DENY);}
+ rules.remove(name);addRule(rules,name,"1","0","launcher");expect(Rule.LAUNCHER);
+ addRule(rules,name,"1","1","launcher");expect(Rule.DENY);
+ rules.remove(name);addRule(rules,name,"1","1","launcher");expect(Rule.LAUNCHER_WITH_LOOT);
+ for(String f:"player notInWorld indoors static dead incap invulnerable owner master mount rider neutral boss unarmed default melee pet beast vehicle creature quest.owner combat.zeroXP ignorePlayer parent gcw_participation_flag storyteller storytellerid battlefield restuss".split(" ")){
+ flag=f;expect(Rule.DENY);}
+ flag=null;
+ for(String s:"theme_park.event conversation.guard quest.guard systems.gcw.gcw_patrol npc.vendor.merchant".split(" ")){
+ script=s;expect(Rule.DENY);}
+ script=null;
+ for(String n:"womprat restuss_emperors_hand restuss_rebel_trooper_st3 gcw_city_imperial_1 quest_guard imperial_recruiter npc_vendor".split(" ")){
+ name=n;addRule(rules,name,"1","1","launcher");expect(Rule.DENY);}
+ check(!lootContributor(npc,player));recordKill(npc,player,true);check(lootContributor(npc,player)&&!blocked);
+ check(!lootContributor(npc,new obj_id()));credited=null;
+ recordKill(npc,player,false);check(blocked&&!lootContributor(npc,player));
+ System.out.println(checks+" NPC rule and loot flag checks passed");
+ }
+}
+JAVA
+java -ea "$work/Rules.java"
