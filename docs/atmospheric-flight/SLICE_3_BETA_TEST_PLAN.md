@@ -29,6 +29,12 @@ Use the [Kuat QA table and waypoints](SLICE_3_NPC_TARGETS.md#first-flight-on-kua
 5. Confirm that a Combatant cannot engage the hard Rebel guardsman or hard Imperial command security guard listed in the QA table. Repeat as matching Special Forces on ground and ship. Check reciprocal fire. Repeat as neutral, On Leave and with mismatched factions and expect no engagement.
 6. During an active invasion, try an ordinary enabled soldier with either the ship or soldier inside the city boundary. Combatant fire must fail in both directions. Repeat outside the boundary, then after cleanup. Verify that Restuss, invasion troops, base turrets and player PvP still require Special Forces.
 
+## S11 | Deep Space PvP
+
+Enter Deep Space as a faction pilot with god mode off. Record ship allegiance and PvP status. Try `/spacePvpNeutral` as the pilot. Expect “Ship PvP is controlled by this zone.” Check that allegiance stays unchanged. Try both faction registration commands, then reconnect and repeat. In ordinary space, confirm stand-down works again.
+
+With an opposing pilot, verify both ships remain attackable before and after the stand-down attempt. Repeat with a privateer registered for a faction. Use Deep Space for this test. Kessel blocks stand-down too, but does not force zone-wide PvP.
+
 ## Two or three players
 
 **P1 · Restuss GCW at distance.** Use opposing Special Forces characters of similar level with positive GCW rank and daily rewards available. Register the ship outside Restuss. Keep both players inside the active PvP region. Avoid NPC interference. Record the shooter's points and PvP kill count.
