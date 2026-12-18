@@ -1,6 +1,6 @@
 # Atmospheric flight — Slice 3 plan
 
-Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. Kuat confirmed solo enrollment and manual cleanup at Massassi Isle. The next check is Restuss airspace.
+Slice 3 covers city invasions, battlefields, Restuss, NPC combat, player PvP refinements and expanded attacks on base defenses. The starting point is the merged [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md). This is a development plan. Kuat confirmed solo enrollment and manual cleanup at Massassi Isle. Kuat also confirmed Restuss low-flight restrictions and soldier GCW awards. Ground-player kill credit is pending community verification.
 
 ## 1. Make the events testable
 
@@ -62,7 +62,9 @@ On Kuat, approach from the north at X 5295 with a ground Combatant pilot. The ev
 
 #### Restuss soldier combat QA
 
-Kuat confirmed four lethal hits on Rebel troopers with damage credit but no logged GCW award. The Emperor's Hand stayed protected. Retest one opposing trooper with no competing attackers and compare the pilot's GCW points before and after. Expect one eligible award. Check `GCW_RESTUSS_KILL` alongside `GCW_PATROL_AWARD` for the same target. Verify a nonlethal hit grants nothing and a contested kill stays with normal ground credit processing.
+Kuat recorded four Rebel trooper kills at 25 GCW each after the credit fix. The Emperor's Hand stayed protected. Check `GCW_RESTUSS_KILL` alongside `GCW_PATROL_AWARD` for the same target. Verify a nonlethal hit grants nothing and a contested kill stays with normal ground credit processing.
+
+On a QA server, use **GCW Frog → Restuss - Communication Arrays** on Rori. Set North and West to Rebel and leave East and South Imperial for repeatable tests. Record the original owners and restore them afterward. Check that each switch replaces only its own banner and defenders, gives no hack credit and leaves no duplicate defenders after the four-minute respawn interval. Verify T, Y, X and Tab against live enemies, then check that a dead target clears from the HUD.
 
 Kuat confirmed the ship allegiance command was blocked inside Restuss. Ground Special Forces status and ship registration are separate. Verify both before entering for combat. Keep high overflight available to neutral ships.
 
@@ -72,6 +74,15 @@ Kuat confirmed the ship allegiance command was blocked inside Restuss. Ground Sp
 - Verify the random missile profile at launch when diagnostics are enabled. Light travels at 100 m/s, standard at 87.5 m/s and heavy at 75 m/s. Each uses one third of the configured NPC damage range, from lowest to highest, before the multiplier. With defaults the bands are 350–450, 450–550 and 550–650. All use the same projectile art. Invasion and base defense missile tuning stays separate.
 - Stay within 200 m and in sight of an idle opponent. Verify the three-second warning, countermeasures and a shared 24–36 second soldier lock interval per ship. Fly out of range during a lock and verify no damage. Repeat when the soldier engages a ground target.
 - Trigger the south gate on foot near 5339, 5585 on Rori. Test each faction, protected bosses, ground combat priority, countermeasures and shots from outside the region.
+
+#### Community check for Restuss ship-to-ground PvP credit
+
+Use a server with DSRC `c81fbd9b5` or later. Recruit two opposing Special Forces players of similar level and positive GCW rank who have not exhausted their daily rewards against each other. Use an ungrouped pilot and a volunteer on foot. Register the ship for the pilot's faction outside Restuss. Keep both players inside the active region and avoid NPC crossfire.
+
+1. Record the shooter's GCW points and PvP kill count. Fly faster than 7 m/s and use a manually fired ship gun. Check that a nonlethal hit or first incapacitation alone gives no kill award.
+2. Complete a PvP death with the shooter more than 80 m from the victim and within 500 m. If the victim recovers from incapacitation, make the second pass during incapacitation weakness. Check for one positive GCW adjustment, one PvP kill and matching System and Combat messages. Two messages should describe the same award.
+3. Repeat inside 80 m to catch duplicate credit. Reverse factions. With a third tester, repeat using a manual gunner while the pilot holds fire outside 80 m. Verify the gunner receives the damage credit. Track any proximity rewards separately.
+4. Confirm a friendly player and a protected battlefield participant take no ship damage. Report time, location, distance at death, factions, ranks, shooter seat, before/after totals, messages and any other attackers. Keep NPC kill awards separate.
 
 ### First solo check on a QA server
 
