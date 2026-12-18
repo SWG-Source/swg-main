@@ -37,6 +37,8 @@ An exact row takes precedence over the group, including an exact denial. The two
 
 ## First flight on Kuat
 
+Check ship allegiance with `/spaceFaction`. Navy pilots retain their Navy as Combatants after `/spacePvpNeutral`. Privateers, including CorSec pilots, return to neutral even when they are ground Combatants. From the pilot seat in unrestricted airspace, use `/spaceImperialHelper` or `/spaceRebelHelper` to match your ground faction. Wait 30 seconds and verify Combatant registration with `/spaceFaction` before testing. These helper commands leave space PvP off.
+
 Kuat sets 80 rows to Combatant. The two Special Forces controls are `crackdown_rebel_guardsman_hard` and `crackdown_command_security_guard_hard`. Kuat enables 36 Rebel and 44 Imperial crackdown variants, including normal and hard variants. The table excludes androids, walkers and all 16 crackdown variants with recruiter scripts. A creature that owns itself can qualify. A separate owner or master disqualifies it. Eligibility is checked at spawn and again during combat.
 
 These Tatooine waypoints identify spawners. Check the living NPCs present before firing. An Imperial pilot near the first waypoint can encounter both the ordinary trooper and crackdown Rebel recruits. The ordinary trooper has a 180-240 second respawn delay. See [S10](SLICE_3_BETA_TEST_PLAN.md#s10--optional-npc-targets) for the multi-target test.

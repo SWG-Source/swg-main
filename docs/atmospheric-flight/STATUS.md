@@ -1,18 +1,22 @@
 # Atmospheric Flight Status
 
-Last updated: 2026-12-13 (America/Chicago)
+Updated December 17, 2026 (America/Chicago)
 
-## Current Phase
+## Current phase
+
+### Slice 3 | Kuat gameplay pass complete, release work pending
+
+Start with the [December 17 handoff](SLICE_3_HANDOFF.md). The latest Combatant test confirmed two ship kills and a soldier missile launch. The regular client and merged master build still need testing. After release verification, prioritize the separate gameplay-blocking Java access errors.
+
+See the [draft patch notes](SLICE_3_BETA_PATCH_NOTES.md), [beta test plan](SLICE_3_BETA_TEST_PLAN.md), [NPC configuration guide](SLICE_3_NPC_TARGETS.md) and [refinement backlog](SLICE_3_PLAN.md).
+
+## Earlier development and deployment history
 
 ### Slice 2 — Player faction bases ready for community testing
 
 See the [beta patch notes](SLICE_2_BETA_PATCH_NOTES.md) and [community test plan](SLICE_2_GCW_TEST_PLAN.md). Local gameplay confirmed the selected-target HUD, incoming turret fire, turret damage and destruction, and the incoming missile tone. Community checks include repairs, mine persistence, replacement and countermeasures. Coordinated assaults and group reward comparisons can wait for a populated server.
 
 [Slice 3](GOALS.md#slice-3--gcw-warfare) starts with solo city invasion controls for Bestine. City invasions are outside the Slice 2 beta.
-
-## Earlier development and deployment history
-
-The entries below describe earlier builds and plans. Use the linked beta documents above for current scope and test instructions.
 
 ### GCW test build — atmospheric launch protection and HQ collision
 
