@@ -16,6 +16,12 @@
 	<property name="dbip" value="${ADDR4}"/>
 
 	<!-- Database Service Name is derived to make it easier in the properties file -->
+	<condition property="postgresql">
+		<equals arg1="${db_backend}" arg2="POSTGRESQL" casesensitive="false"/>
+	</condition>
+	<fail message="db_backend must be ORACLE or POSTGRESQL">
+		<condition><and><not><isset property="postgresql"/></not><not><equals arg1="${db_backend}" arg2="ORACLE" casesensitive="false"/></not></and></condition>
+	</fail>
 	<property name="service_name" value="//${dbip}/${db_service}"/>
 
 	<!-- Setup Source Directories -->
@@ -77,11 +83,11 @@
 		<condition property="oracle_home" value="${oracle_home.32}" else="${oracle_home.64}">
 			<equals arg1="${bits}" arg2="32"/>
 		</condition>
-		<echo>Oracle Home: ${oracle_home}</echo>
+		<echo unless:set="postgresql">Oracle Home: ${oracle_home}</echo>
 		<condition property="oracle_include" value="${oracle_include.32}" else="${oracle_include.64}">
 			<equals arg1="${bits}" arg2="32"/>
 		</condition>
-		<echo>Oracle Include: ${oracle_include}</echo>
+		<echo unless:set="postgresql">Oracle Include: ${oracle_include}</echo>
 	</target>
 
 	<target name="echoprops">
@@ -243,12 +249,15 @@
 	<target name="update_configs" description="updates the configuration files with the desired settings" if="firstrun">
 		<replace dir="${exe}" propertyFile="${basedir}/build.properties">
 			<include name="**/*.cfg"/>
-			<replacefilter token="CLUSTERNAME" property="cluster_name"/>
+			<replacefilter token="CLUSTERNAME" value="${cluster_name}"/>
 			<replacefilter token="HOSTIP" value="${ADDR4}"/>
-			<replacefilter token="DBUSERNAME" property="db_username"/>
+			<replacefilter token="DBUSERNAME" value="${db_username}"/>
 			<replacefilter token="DBSERVICE" value="${service_name}"/>
-			<replacefilter token="DBPASSWORD" property="db_password"/>
+			<replacefilter token="DBPASSWORD" value="${db_password}"/>
 		</replace>
+		<!-- Older config revisions ship a literal Oracle DSN. -->
+		<replaceregexp file="${exe}/linux/default.cfg" byline="true" match="^DSN=.*" replace="DSN=postgresql://${dbip}:${pg_port}/${db_service}" if:set="postgresql"/>
+		<replaceregexp file="${exe}/linux/servercommon.cfg" byline="true" match="^databaseProtocol=.*" replace="databaseProtocol=POSTGRESQL" if:set="postgresql"/>
 		<antcall target="set_ubuntu_cfg"/>
 	</target>
 
@@ -284,7 +293,7 @@
 		<exec executable="cmake" dir="${build}" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<env key="JAVA_HOME" value="${java_home}"/>
-			<env key="ORACLE_HOME" value="${oracle_home}"/>
+			<env key="ORACLE_HOME" value="${oracle_home}" unless:set="postgresql"/>
 			<env key="CC" value="${cc_compiler}" unless:true="${use_gcc}"/>
 			<env key="CXX" value="${cxx_compiler}" unless:true="${use_gcc}"/>
 			<env key="LDFLAGS" value="-L/usr/lib32"/>
@@ -294,7 +303,8 @@
 			<arg value="-DCMAKE_EXE_LINKER_FLAGS=-m32"/>
 			<arg value="-DCMAKE_MODULE_LINKER_FLAGS=-m32"/>
 			<arg value="-DCMAKE_SHARED_LINKER_FLAGS=-m32"/>
-			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}"/>
+			<arg value="-DSWG_DATABASE=${db_backend}"/>
+			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}" unless:set="postgresql"/>
 			<arg value="-DCMAKE_BUILD_TYPE=${src_build_type}"/>
 			<arg value="${src}"/>
 		</exec>
@@ -305,12 +315,13 @@
 		<exec executable="cmake" dir="${build}" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<env key="JAVA_HOME" value="${java_home}"/>
-			<env key="ORACLE_HOME" value="${oracle_home}"/>
+			<env key="ORACLE_HOME" value="${oracle_home}" unless:set="postgresql"/>
 			<env key="CC" value="${cc_compiler}" unless:true="${use_gcc}"/>
 			<env key="CXX" value="${cxx_compiler}" unless:true="${use_gcc}"/>
 			<env key="LDFLAGS" value="-L/usr/lib64"/>
 			<env key="CMAKE_PREFIX_PATH" value="/usr/lib64:/lib64"/>
-			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}"/>
+			<arg value="-DSWG_DATABASE=${db_backend}"/>
+			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}" unless:set="postgresql"/>
 			<arg value="-DCMAKE_BUILD_TYPE=${src_build_type}"/>
 			<arg value="${src}"/>
 		</exec>
@@ -321,10 +332,11 @@
 		<exec executable="cmake" dir="${build}" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<env key="JAVA_HOME" value="${java_home}"/>
-			<env key="ORACLE_HOME" value="${oracle_home}"/>
+			<env key="ORACLE_HOME" value="${oracle_home}" unless:set="postgresql"/>
 			<env key="CC" value="${cc_compiler}" unless:true="${use_gcc}"/>
 			<env key="CXX" value="${cxx_compiler}" unless:true="${use_gcc}"/>
-			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}"/>
+			<arg value="-DSWG_DATABASE=${db_backend}"/>
+			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}" unless:set="postgresql"/>
 			<arg value="-DCMAKE_BUILD_TYPE=${src_build_type}"/>
 			<arg value="${src}"/>
 		</exec>
@@ -510,15 +522,45 @@
 
 	<!-- Creates SQL (insert statements) to get all the CRC Templates into the database -->
 	<target name="process_templates" description="generates sql from generated crc files" depends="build_object_template_crc,build_quest_crc">
-		<exec executable="perl" dir="${basedir}/src/game/server/database/templates" input="${object_crc_file}" output="${templates_sql_file}">
+		<exec executable="perl" dir="${basedir}/src/game/server/database/templates" input="${object_crc_file}" output="${templates_sql_file}" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<arg value="processTemplateList.pl"/>
+			<arg value="--postgresql" if:set="postgresql"/>
 		</exec>
 	</target>
 
-	<!-- Executes the generated Template CRC SQL in SQL*Plus -->
+	<!-- libpq uses the same endpoint as the server. Keep the password out of command arguments. -->
+	<condition property="postgres.config_password">
+		<not><equals arg1="${db_password}" arg2="@libpq"/></not>
+	</condition>
+	<macrodef name="postgres">
+		<attribute name="action"/>
+		<sequential>
+			<exec executable="bash" failonerror="true">
+				<env key="PGHOST" value="${dbip}"/>
+				<env key="PGPORT" value="${pg_port}"/>
+				<env key="PGUSER" value="${db_username}"/>
+				<env key="PGDATABASE" value="${db_service}"/>
+				<env key="PGPASSWORD" value="${db_password}" if:set="postgres.config_password"/>
+				<env key="SWG_CLUSTER" value="${cluster_name}"/>
+				<env key="SWG_ADDRESS" value="${ADDR4}"/>
+				<env key="SWG_ACCOUNT_LIMIT" value="${max_characters_per_account}"/>
+				<env key="SWG_CLUSTER_LIMIT" value="${max_characters_per_cluster}"/>
+				<env key="SWG_SLOTS" value="${character_slots}"/>
+				<arg value="${src}/game/server/database/postgresql/manage.sh"/>
+				<arg value="@{action}"/>
+				<arg value="${templates_sql_file}"/>
+			</exec>
+		</sequential>
+	</macrodef>
+
+	<target name="postgres_boot" if="postgresql" description="Install or check PostgreSQL, load missing templates and refresh the cluster address">
+		<postgres action="boot"/>
+	</target>
+
 	<target name="load_templates" description="loads generated templates into the database" depends="process_templates">
-		<exec executable="sqlplus" dir="${build}">
+		<postgres action="templates" if:set="postgresql"/>
+		<exec executable="sqlplus" dir="${build}" unless:set="postgresql">
 			<arg value="${db_username}/${db_password}@${dbip}/${db_service}"/>
 			<arg value="@${templates_sql_file}"/>
 		</exec>
@@ -526,6 +568,11 @@
 
 	<!-- Target used to create database tables -->
 	<target name="create_database" description="creates database tables from existing sql scripts" depends="init" if="firstrun">
+		<postgres action="install" if:set="postgresql"/>
+		<antcall target="oracle_create_database" unless:set="postgresql"/>
+	</target>
+
+	<target name="oracle_create_database" unless="postgresql">
 		<replace file="build.properties" token="firstrun = true" value="firstrun = false"/>
 		<exec executable="perl" dir="${basedir}/src/game/server/database/build/linux">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
@@ -545,6 +592,11 @@
 
 	<!-- Target used to update the game database with the latest changes -->
 	<target name="update_database" description="runs the database update script to acquire the latest changes to the database">
+		<postgres action="install" if:set="postgresql"/>
+		<antcall target="oracle_update_database" unless:set="postgresql"/>
+	</target>
+
+	<target name="oracle_update_database" unless="postgresql">
 		<replace file="build.properties" token="firstrun = true" value="firstrun = false"/>
 		<exec executable="perl" dir="${basedir}/src/game/server/database/build/linux">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
@@ -573,7 +625,12 @@
 	     stationIdScheme refuses that if any account proves the other rule.
 	     A database the 64-bit branch created before the fix sets
 	     station_id_scheme = gcc64 in local.properties. -->
-	<target name="station_id_scheme_check" depends="init">
+	<target name="station_id_scheme_check" depends="init,oracle_station_id_scheme_check">
+		<postgres action="check" if:set="postgresql"/>
+		<property name="sid.skip" value="true" if:set="postgresql"/>
+	</target>
+
+	<target name="oracle_station_id_scheme_check" unless="postgresql">
 		<property name="sid_dir" location="${build}/station_id_scheme"/>
 		<property name="sid_tool" location="${tools_home}/stationIdScheme"/>
 		<exec executable="sqlplus" outputproperty="sid.existing" resultproperty="sid.query.rc" failonerror="false" inputstring="set heading off feedback off pagesize 0&#10;whenever sqlerror exit failure&#10;select scheme || ' (' || basis || ', ' || to_char(recorded_at, 'YYYY-MM-DD') || ')' from station_id_scheme;&#10;exit&#10;">
@@ -628,6 +685,11 @@
 	</target>
 
 	<target name="add_new_cluster" description="Adds the cluster name to the database" if="firstrun">
+		<postgres action="cluster" if:set="postgresql"/>
+		<antcall target="oracle_add_new_cluster" unless:set="postgresql"/>
+	</target>
+
+	<target name="oracle_add_new_cluster" unless="postgresql">
 		<sql classpath="${oracle_home}/lib/ojdbc8.jar"
 			 driver="oracle.jdbc.OracleDriver"
 			 url="jdbc:oracle:thin:@//${dbip}:1521/${db_service}"
@@ -640,6 +702,11 @@
 	</target>
 
 	<target name="configure_limits" description="Defines the limits of the cluster and accounts in the database" depends="init">
+		<postgres action="limits" if:set="postgresql"/>
+		<antcall target="oracle_configure_limits" unless:set="postgresql"/>
+	</target>
+
+	<target name="oracle_configure_limits" unless="postgresql">
 		<sql classpath="${oracle_home}/lib/ojdbc8.jar"
 			 driver="oracle.jdbc.OracleDriver"
 			 url="jdbc:oracle:thin:@//${dbip}:1521/${db_service}"
@@ -652,6 +719,7 @@
 
 	<!-- Target used to delete database tables - change properties file "firstrun" from "false" to "true" to enable execution -->
 	<target name="drop_database" description="completely wipes database data">
+		<fail if="postgresql" message="drop_database is an Oracle-only target."/>
 		<input message="All data WILL BE DELETED from SWG DB!!!  ARE YOU SURE YOU WANT TO DELETE?  Type the word DELETE if you do: " addproperty="do.delete"/>
 		<condition property="do.drop">
 		  <equals arg1="DELETE" arg2="${do.delete}"/>

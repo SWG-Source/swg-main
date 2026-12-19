@@ -4,16 +4,36 @@ set -euo pipefail
 cd /swg-main
 
 : "${SWG_PUBLIC_IP:?Set SWG_PUBLIC_IP to the address game clients connect to}"
-DB="swg/swg@oracle/FREEPDB1"
+backend=${SWG_DATABASE:-ORACLE}
 SELF_IP=$(hostname -i | awk '{print $1}')
+database_args=()
 
 sql() { printf 'set heading off feedback off pagesize 0\n%s\nexit\n' "$1" | sqlplus -s "$DB"; }
 
 echo "Waiting for the database..."
-until sql "select 1 from dual;" | grep -q 1; do sleep 5; done
+case "$backend" in
+    POSTGRESQL)
+        : "${PGPASSWORD:?Set the PostgreSQL game role password}"
+        : "${PGHOST:?Set the PostgreSQL host}" "${PGDATABASE:?Set the PostgreSQL database}" "${PGUSER:?Set the PostgreSQL role}"
+        pg_isready -q -t 10 || { echo "PostgreSQL is not ready"; exit 1; }
+        database_args=(-Ddb_backend=POSTGRESQL "-Ddbip=$PGHOST" "-Dpg_port=${PGPORT:-5432}"
+            "-Ddb_service=$PGDATABASE" "-Ddb_username=$PGUSER" -Ddb_password=@libpq
+            "-Dcluster_name=${SWG_CLUSTER:-swg}")
+        # Ant replaces HOSTIP and CLUSTERNAME in place. Restore the image's
+        # templates before each start in case the container acquired a new IP.
+        if [[ -d /config-templates ]]; then
+            cp /config-templates/*.cfg exe/linux/
+        fi
+        ;;
+    ORACLE)
+        DB="swg/swg@oracle/FREEPDB1"
+        until sql "select 1 from dual;" | grep -q 1; do sleep 5; done
+        ;;
+    *) echo "Unsupported SWG_DATABASE value: $backend" >&2; exit 1 ;;
+esac
 
 # Internal addresses (TaskManager, Central, Login) use this container's IP.
-ant -q -Dfirstrun=true -DADDR4="$SELF_IP" update_configs
+ant -q -Dfirstrun=true -DADDR4="$SELF_IP" "${database_args[@]}" update_configs
 
 # Clients are told to connect to SWG_PUBLIC_IP.
 cfg=exe/linux/localOptions.cfg
@@ -21,17 +41,21 @@ grep -q '^altPublicBindAddress=' "$cfg" \
     && sed -i "s/^altPublicBindAddress=.*/altPublicBindAddress=$SWG_PUBLIC_IP/" "$cfg" \
     || sed -i "s/^\[ConnectionServer\]\r\?$/&\naltPublicBindAddress=$SWG_PUBLIC_IP/" "$cfg"
 
-if [ "$(sql "select count(*) from user_tables where table_name='CLUSTER_LIST';" | tr -d '[:space:]')" = "0" ]; then
-    echo "Empty database: creating schema, cluster and templates."
-    ant -Dfirstrun=true -DADDR4="$SELF_IP" create_database
-    (cd build && sqlplus -s "$DB" @templates.sql < /dev/null)
+if [[ "$backend" == POSTGRESQL ]]; then
+    ant -DADDR4="$SELF_IP" "${database_args[@]}" postgres_boot
+else
+    if [ "$(sql "select count(*) from user_tables where table_name='CLUSTER_LIST';" | tr -d '[:space:]')" = "0" ]; then
+        echo "Empty database: creating schema, cluster and templates."
+        ant -Dfirstrun=true -DADDR4="$SELF_IP" create_database
+        (cd build && sqlplus -s "$DB" @templates.sql < /dev/null)
+    fi
+
+    # Bring the database up to this build's version. Safe to repeat: updates
+    # that are already applied are skipped.
+    ant update_database
+
+    sql "update cluster_list set address='$SELF_IP' where name='swg'; commit;" > /dev/null
 fi
-
-# Bring the database up to this build's version. Safe to repeat: updates
-# that are already applied are skipped.
-ant update_database
-
-sql "update cluster_list set address='$SELF_IP' where name='swg'; commit;" > /dev/null
 
 # Chat server (stationapi).
 if [ ! -s chat/var/stationapi/stationchat.db ]; then

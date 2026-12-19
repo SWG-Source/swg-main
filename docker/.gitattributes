@@ -1,4 +1,6 @@
 *.sh text eol=lf
 Dockerfile text eol=lf
+Dockerfile.postgresql text eol=lf
+*.sql text eol=lf
 *.yml text eol=lf
 *.properties text eol=lf

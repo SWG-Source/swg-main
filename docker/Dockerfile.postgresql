@@ -1,0 +1,40 @@
+# Build the checked-out server and its pinned submodules. This is a separate
+# build context from the upstream-cloning Oracle Dockerfile.
+FROM ubuntu:18.04
+ARG DEBIAN_FRONTEND=noninteractive
+ARG MAKE_JOBS=4
+ARG CMAKE_VERSION=3.17.5
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ant bison build-essential ca-certificates flex git libboost-dev \
+        libboost-program-options-dev libcurl4-gnutls-dev libncurses5-dev \
+        libpcre3-dev libpq-dev libsqlite3-dev libxml2-dev netbase openjdk-11-jdk \
+        perl postgresql-client procps psmisc python python3 sqlite3 wget zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+RUN wget -q https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-Linux-x86_64.tar.gz \
+    && tar -xzf cmake-${CMAKE_VERSION}-Linux-x86_64.tar.gz -C /opt \
+    && ln -s /opt/cmake-${CMAKE_VERSION}-Linux-x86_64/bin/* /usr/local/bin/ \
+    && rm cmake-${CMAKE_VERSION}-Linux-x86_64.tar.gz
+
+ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64 \
+    SWG_DATABASE=POSTGRESQL
+ENV LD_LIBRARY_PATH=${JAVA_HOME}/lib/server
+WORKDIR /swg-main
+COPY build.xml build.properties git_targets.xml ./
+COPY docker/postgresql.properties ./local.properties
+COPY tools/ tools/
+COPY utils/ utils/
+COPY src/ src/
+RUN ant -Dnproc=${MAKE_JOBS} compile_src
+COPY stationapi/ stationapi/
+RUN ant -Dnproc=${MAKE_JOBS} compile_chat
+COPY exe/ exe/
+COPY dsrc/ dsrc/
+RUN mkdir -p serverdata && ant -q compile_java
+RUN ant -q process_templates
+COPY serverdata/ serverdata/
+RUN mkdir /config-templates && cp exe/linux/default.cfg exe/linux/localOptions.cfg \
+    exe/linux/nodes.cfg exe/linux/servercommon.cfg /config-templates/
+COPY docker/entrypoint.sh /entrypoint.sh
+EXPOSE 44451-44453 44462-44464 44451-44453/udp 44462-44464/udp
+CMD ["bash", "/entrypoint.sh"]

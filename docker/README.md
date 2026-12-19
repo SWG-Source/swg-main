@@ -1,5 +1,7 @@
 # SWG Source 64-bit server in Docker
 
+For a PostgreSQL server, see [PostgreSQL setup and migration](POSTGRESQL.md). The commands below use Oracle.
+
 The quickest way to get a 64-bit SWG Source server running. Two containers:
 
 - **oracle**: Oracle Database Free 23, with the data kept in a Docker volume.
