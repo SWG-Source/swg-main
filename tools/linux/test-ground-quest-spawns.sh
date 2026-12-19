@@ -8,12 +8,22 @@ trap 'rm -f "$work/Spawn.java"; rmdir "$work"' EXIT
 cat > "$work/Spawn.java" <<'JAVA'
 class Spawn {
     static class obj_id { static final obj_id NULL_ID = new obj_id(); }
+    static class vector {
+        float z;
+        vector(float x,float y,float z) { this.z=z; }
+    }
+    static class transform {
+        float z;
+        vector rotateTranslate_p2l(vector v) { v.z-=z; return v; }
+    }
+    static transform landing;
+    static transform getTransform_o2w(obj_id o) { return landing; }
     static class location {
         float x, y, z;
         String area = "kashyyyk_main";
         obj_id cell;
         location() {}
-        location(location l) { x=l.x; y=l.y; z=l.z; cell=l.cell; }
+        location(location l) { x=l.x; y=l.y; z=l.z; cell=l.cell; area=l.area; }
         public Object clone() { return new location(this); }
     }
     static obj_id player = new obj_id();
@@ -21,13 +31,20 @@ class Spawn {
     static int checks, reject, warnings;
     static String warning;
     static boolean floor, sameFloor = true, interior = true, building;
-    static location getLocation(obj_id p) { return origin; }
+    static obj_id tree = new obj_id();
+    static location trunk;
+    static String scenery;
+    static boolean pad;
+    static location getLocation(obj_id p) { return p==tree ? trunk : origin; }
     static boolean isOnAFloor(obj_id p) { return floor; }
     static boolean getCollidesWithObject(location l,float r) { return ++checks <= reject; }
     static obj_id[] getNonCreaturesInRange(location l,float r) {
+        if (pad && l.x>origin.x) return new obj_id[]{tree};
+        if (building && scenery!=null) return new obj_id[]{tree, player};
+        if (scenery!=null && !pad) return new obj_id[]{tree};
         return building ? new obj_id[]{player} : new obj_id[0];
     }
-    static String getTemplateName(obj_id o) { return "object/building/test.iff"; }
+    static String getTemplateName(obj_id o) { return o==tree ? scenery : "object/building/test.iff"; }
     static boolean isRelativePointOnSameFloorAsObject(obj_id p,float x,float z) { return sameFloor; }
     static boolean isValidInteriorLocation(location l) { return interior; }
     static float getFloorHeightAtRelativePointOnSameFloorAsObject(obj_id p,float x,float z) { return 8; }
@@ -78,7 +95,48 @@ cat >> "$work/Spawn.java" <<'JAVA'
         interior=true;
         l=search(0,0,5,15,0);
         assert warnings==0 && l.y==8 && l.cell==player && origin.x==236 && origin.z==-395;
-        System.out.println("11 ground quest spawn cases passed");
+        floor=false; origin.cell=null;
+        String prefix="object/building/kashyyyk/";
+        for (String name : new String[]{"decd_wroshyr_tree_tall08","decd_wroshyr_tree_tall09","mun_kash_tree_lg_s01"}) {
+            scenery=prefix+name+".iff";
+            trunk=new location(origin); trunk.x+=200;
+            search(0,0,5,15,0);
+            assert checks==1 && warnings==0;
+            building=true;
+            search(0,0,5,15,0);
+            assert warning.contains("lastRejection=building");
+            building=false;
+            trunk.x=origin.x+64;
+            search(0,0,0,0,0);
+            assert warnings==1;
+            trunk=null;
+            search(0,0,0,0,0);
+            assert warnings==1;
+        }
+        trunk=new location(origin); trunk.x+=200;
+        origin.area="tatooine";
+        search(0,0,0,0,0);
+        assert warnings==1;
+        origin.area="kashyyyk_main";
+        scenery=prefix+"mun_kachirho_starport.iff";
+        l=search(8,-13,0,0,0);
+        assert checks==24 && warnings==1 && warning.contains("lastRejection=starport");
+        pad=true;
+        l=search(8,-13,0,0,0);
+        assert checks>1 && warnings==0 && l.x<=origin.x;
+        assert Math.abs(getDistance(origin,l)-Math.hypot(8,13))<0.001;
+        pad=false;
+        landing=new transform();
+        landing.z=origin.z-12.5f;
+        search(0,0,0,0,0);
+        assert warnings==1;
+        landing.z-=0.1f;
+        search(0,0,0,0,0);
+        assert warnings==0;
+        building=true;
+        search(0,0,0,0,0);
+        assert warning.contains("lastRejection=building");
+        System.out.println("Ground quest spawn, tree clearance and landing pad cases passed");
     }
 }
 JAVA
