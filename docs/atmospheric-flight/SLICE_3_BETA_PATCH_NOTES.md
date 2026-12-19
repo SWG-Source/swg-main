@@ -1,38 +1,59 @@
-# Atmospheric flight | Slice 3 beta
+# Atmospheric flight | Slice 3 beta patch notes
 
-**Community test candidate** · [Pick a test](SLICE_3_BETA_TEST_PLAN.md) · [Report a bug](SLICE_3_BUG_REPORT.md)
+**Atmospheric flight is on by default.** Pilots can join city invasions from the air and fight over active Restuss. Ground troops can fire back. Bring countermeasures and keep moving during gun passes.
 
-## Where to fly
+[Choose a test](SLICE_3_BETA_TEST_PLAN.md) · [Report a problem](SLICE_3_BUG_REPORT.md) · [Configure optional NPCs](SLICE_3_NPC_TARGETS.md)
 
-**City invasions.** Fly for either faction at Bestine, Dearic or Keren during active combat. Ship guns can hit eligible enemy troops, invasion vehicles, turrets, barricades, towers and vehicle spawn points. Player vehicles do not become invasion targets. Expect hostile ground fire, incoming missile warnings and countermeasure opportunities. Soldiers already fighting a ground target should not attack your ship at the same time.
+## Where you can fight
 
-**Restuss on Rori.** Declare ground Special Forces and register the same faction on your ship before entering. Use `/spacePvpImperial` or `/spacePvpRebel`. Pilots can stand down with `/spacePvpNeutral` outside the restricted region. Faction pilots retain their faction. A neutral pilot returns to neutral. Crossing factions is blocked.
+| Location | Who can engage | What ship guns can hit |
+| --- | --- | --- |
+| Bestine, Dearic and Keren | Matching ground and ship Special Forces during invasion combat | Opposing troops, invasion vehicles, turrets, barricades, towers and vehicle spawn points. Destroying a vehicle point stops its reinforcements. |
+| Active Restuss on Rori | Matching ground and ship Special Forces | Eligible opposing players and event troops, including Rebel commandos and Imperial dark troopers. The Emperor’s Hand stays protected. |
+| Ground battlefields | Ground participants only | Participants are protected from ships, including shots fired from outside. Launching inside and low fly-ins are blocked. High overflight remains available. |
+| Open world | Existing faction and PvP rules apply | Eligible opposing Special Forces players and faction base defenses. Ordinary faction soldiers are **off by default**. Womp rats remain available for Ship Gun Mastery. |
 
-- Low flight requires matching declarations. Other ships must stay at least 550 m above terrain or one ship diameter, whichever is greater, inside the 700 m flight boundary. The inner PvP region is 400 m. Changing allegiance there is blocked.
-- Ship guns can hit eligible opposing players, event troopers, Rebel commandos and Imperial dark troopers. The Emperor's Hand and other protected encounters remain ground fights.
-- Eligible NPC kills grant GCW. The PvP fix includes confirmed ship attackers missed by the 80 m ground search. Level, faction and daily reward rules still apply. We need help checking live player kills.
+Player-owned vehicles do not become invasion objectives. Friendly units, recruiters, pets and protected encounters stay excluded. Faction base defenses still require Special Forces. See the [base combat guide](SLICE_2_BETA_PATCH_NOTES.md) for turret and minefield rules.
 
-**Battlefields.** Matches stay ground-only. Check that launching, low fly-ins and shooting participants from outside are blocked. High overflight remains available.
+### Flight boundaries
 
-## Optional faction soldiers
+- **Restuss** has a 700 m flight boundary around the event. Without matching Special Forces declarations, stay at least 550 m above the terrain or one ship diameter, whichever is greater. The inner 400 m PvP region blocks allegiance changes. Leave the region before changing status.
+- **Battlefields** require at least 500 m of clearance. Expect a warning and an upward correction if you fly too low.
 
-Server owners can [enable armed NPCs by name or soldier group](SLICE_3_NPC_TARGETS.md) and choose whether ship kills allow normal loot. The community default keeps ordinary NPC targeting off. Womp rats, invasions and Restuss keep their existing rules.
+## Getting into combat
 
-**Open-world Combatant flight.** With the updated client, Combatants can fight opposing soldiers marked `combatant` and receive return fire without declaring space PvP. Match your ship and ground faction. Older tables and unspecified minimums still require Special Forces. Player PvP, faction bases, Restuss, active city invasions and battlefields retain their restrictions.
+Use the updated client and matching command table. Check your ground faction and status, then use `/spaceFaction` from the pilot seat.
 
-**Kuat QA** now includes 36 Rebel and 44 Imperial crackdown soldier variants alongside the original Rebel trooper and stormtrooper. This includes Rebel recruits near Anchorhead. Eligible soldiers can return fire with missiles. Rebel ship kills of Imperial soldiers suppress corpse loot. Imperial ship kills of Rebel soldiers allow normal loot rolls. These settings exercise both loot policies. Recruiters, even those in uniform, remain protected.
+| Command | Effect |
+| --- | --- |
+| `/spacePvpImperial` or `/spacePvpRebel` | Register the ship for Special Forces. Choose the same faction as your ground character and wait for confirmation before entering combat. |
+| `/spacePvpNeutral` | Stand down or cancel a pending registration where permitted. Navy pilots return to their faction as Combatants. Privateers return to neutral. Ground status stays unchanged. |
+| `/spaceImperialHelper` or `/spaceRebelHelper` | Privateers can register as matching Combatants without enabling space PvP. Allow 30 seconds. This is useful on servers that enable open-world soldiers. |
 
-We fixed an ownership check that skipped ordinary soldiers whose owner ID matched their own ID. Pets and NPCs owned by another character remain protected.
+A ship cannot register against its pilot’s ground allegiance. Deep Space and Kessel block stand-down. Deep Space enforces zone-wide PvP.
 
-## Cockpit changes
+### Targeting and weapons
 
-With default bindings, T cycles enemies, Tab seeks the nearest enemy, Y cycles the broader list and X selects under the reticle. T and Tab favor combat targets over practice rats. A dead ground creature should clear from the HUD. Airborne GCW awards appear in System and Combat chat. Compare the actual point change to both messages.
+- **T** cycles enemies, **Tab** seeks the nearest enemy, **Y** cycles the broader target list and **X** selects under the reticle. T and Tab prioritize combat targets over practice rats. Dead ground contacts clear from the HUD.
+- Use **manually fired ship guns** against ground targets. Selection works while stationary. Damage requires a speed **above 7 m/s** at default settings. Guided ship-to-ground missiles and bombing are outside this release.
+- Infantry can lock within 200 m. A three-second warning gives you time to use countermeasures or fly out of range. Soldiers share a randomized 24–36 second lock interval per ship. A soldier already fighting on the ground should stay in that fight.
+- Incoming damage appears in red and outgoing damage in yellow in Combat chat. Eligible GCW awards appear in System and Combat chat. Both messages describe the same award. The PvP credit fix includes qualifying ship attackers beyond the usual 80 m ground search.
 
-Keep moving faster than 7 m/s with default settings to damage ground targets. The threshold does not prevent selection. Use manually fired guns. Guided ground attacks and bombing are outside this test.
+## Server defaults
 
-## Balance and known issues
+| Setting | Community default |
+| --- | --- |
+| Atmospheric flight and atmospheric PvP | On. Individual PvP eligibility still applies. |
+| Launch altitude | 100 m |
+| PvE ship-to-ground, PvE ground-to-ship and NPC missile damage | 1× each |
+| Infantry missile speed | 75–100 m/s |
+| Collision damage, space bombs and atmospheric ships with interiors | Off |
+| Ordinary faction NPC overrides | Off. Event troops and womp rats use their own rules. |
 
-- Community damage multipliers default to 1×. Kuat uses 25× outgoing damage against selected PvE targets for quicker QA. That setting does not boost damage against players, player HQs or ships. Report the server and ship equipment with balance feedback.
-- Infantry normally engages within 200 m. Missile speeds range from 75 to 100 m/s. Soldiers share a randomized 24–36 second lock interval per ship. A three-second warning gives the pilot time to use countermeasures.
-- Watch for brief pauses during low passes and a duplicate target display near the bottom of the Firespray HUD. Equipping the atmospheric launcher may block NPC conversation. Unequip it as a workaround.
-- Arbitrary creature attack and loot overrides, new bomber weapons and expanded quest credit are outside this candidate.
+Server owners can [enable individual armed soldiers or soldier groups](SLICE_3_NPC_TARGETS.md), choose a minimum status and allow or suppress normal corpse loot. Only an explicit `combatant` entry permits Combatant engagement. Missing or invalid minimums require Special Forces. Active invasion areas and Restuss keep their restrictions. The QA target list and accelerated damage settings are separate from these defaults.
+
+## What we need help testing
+
+Please try [one flight or one multiplayer check](SLICE_3_BETA_TEST_PLAN.md). We especially need reports on distant PvP kill credit, damage with ordinary ship components, invasion objective credit and faction protections.
+
+Known issues include brief pauses during low passes, an intermittent duplicate marker near the bottom of the Firespray HUD and blocked NPC conversations while holding the atmospheric launcher. Unequip the launcher to talk. Include your location, ship and target in a [bug report](SLICE_3_BUG_REPORT.md).

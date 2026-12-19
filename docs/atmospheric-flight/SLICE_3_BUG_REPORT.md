@@ -4,7 +4,9 @@ Copy this into one issue per problem. A short report is fine. Leave unknown deta
 
 **Title** — [Test ID] Location and symptom
 
-- Server, build, date, time and time zone
+- Server, client and server builds, date, time and time zone
+- Test ID and result (pass, fail or blocked)
+- Default or custom settings, NPC table, multipliers and QA equipment if known
 - Planet, coordinates and event phase
 - Ground faction and status, ship registration, ship type and crew seat
 - Target, distance, altitude, speed and weapon

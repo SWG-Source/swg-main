@@ -1,14 +1,14 @@
 # Atmospheric Flight Status
 
-Updated December 17, 2026 (America/Chicago)
+Updated December 18, 2026 (America/Chicago)
 
 ## Current phase
 
-### Slice 3 | Kuat gameplay pass complete, release work pending
+### Slice 3 | Ready for PR review
 
-Start with the [December 17 handoff](SLICE_3_HANDOFF.md). The latest Combatant test confirmed two ship kills and a soldier missile launch. The regular client and merged master build still need testing. After release verification, prioritize the separate gameplay-blocking Java access errors.
+Start with the [release checklist and review scope](SLICE_3_HANDOFF.md#release-checklist). Atmospheric flight is enabled, all damage multipliers are 1× and ordinary NPC overrides are off in the release configuration. The client-assets branch includes the Release build from client-tools `7755d3ca0`. The post-merge build, smoke test and community verification are pending.
 
-See the [draft patch notes](SLICE_3_BETA_PATCH_NOTES.md), [beta test plan](SLICE_3_BETA_TEST_PLAN.md), [NPC configuration guide](SLICE_3_NPC_TARGETS.md) and [refinement backlog](SLICE_3_PLAN.md).
+See the [patch notes](SLICE_3_BETA_PATCH_NOTES.md), [beta test plan](SLICE_3_BETA_TEST_PLAN.md), [NPC configuration guide](SLICE_3_NPC_TARGETS.md) and [refinement backlog](SLICE_3_PLAN.md). After release verification, prioritize the separate gameplay-blocking Java access errors.
 
 ## Earlier development and deployment history
 

@@ -1,6 +1,6 @@
-# Slice 3 handoff | December 17, 2026
+# Slice 3 release handoff | December 18, 2026
 
-**Resume with release preparation on December 18.** The solo gameplay pass is complete. Kuat is running the feature build with the existing Oracle database. No merge or master build has been verified. After the release smoke test, move directly to the separate Java access errors that break gameplay.
+**Local PR preparation complete.** The solo gameplay pass is complete. Kuat is running the feature build with the existing Oracle database. No merge or master build has been verified. After the release smoke test, move directly to the separate Java access errors that break gameplay.
 
 ## What worked on Kuat
 
@@ -19,18 +19,20 @@ Use `SwgClient_KeysQA_r.exe` with the Kuat QA image `swg-swg:slice3-pveaccess-12
 
 ## Release checklist
 
-All six repositories were on `feature/atmospheric-flight-slice-3` with local commits ahead of their tracking branches at handoff. The revisions below identify the tested inputs or documentation baseline before this handoff. Refresh branch status before pushing.
+Use `feature/atmospheric-flight-slice-3` against `master` in each repository. Keep the server, shared command table and client together for deployment. Review the component PRs before the parent build. The standard Docker build follows the master branch settings in `build.properties`. Check the resulting `BUILD-REVISIONS.txt` after merging.
 
-| Repository | Revision | Review focus |
+| Repository | Suggested PR title | Review focus |
 | --- | --- | --- |
-| swg-main | `f3e21cf` | Documentation, tests, QA table and component references |
-| dsrc | `12c78fa9f` | Combat scripts, commands and opt-in NPC table |
-| src | `9e5c6b1e` | Native targeting, movement and flight restrictions |
-| client-tools | `7755d3ca0` | Client targeting and HUD |
-| client-assets | `684226f3` | Shared command table and regular client packaging |
-| serverdata | `d2a6a61d9` | Tuning defaults |
+| src | Enforce battlefield and Restuss flight boundaries | Verify terrain clearance, patrol movement, cover and invasion objective collision handling at `9e5c6b1e`. |
+| dsrc | Add atmospheric GCW combat and optional NPC retaliation | Check target ownership, allegiance, GCW credit, event cleanup and public cross-script access at `12c78fa9f`. Include the shared command and server-only NPC tables. |
+| serverdata | Ship atmospheric combat tuning at standard damage | Verify `d2a6a61d9` keeps flight enabled, the minimum speed at 7 m/s and all three damage factors at 1. No QA diagnostics or event overrides are needed. |
+| client-tools | Align ground target selection and HUD with server eligibility | Review ship-relative radar, patrol movement, Combatant selection and clearing dead contacts at `7755d3ca0`. |
+| client-assets | Package the Slice 3 client, combat messages and ship commands | `ceca0ea5` includes the regular executable from client-tools `7755d3ca0`. Confirm the shared command table and incoming and outgoing combat colors. |
+| swg-main | Publish the Slice 3 beta notes, tests and server guidance | Link the [patch notes](SLICE_3_BETA_PATCH_NOTES.md), [test plan](SLICE_3_BETA_TEST_PLAN.md) and [bug report](SLICE_3_BUG_REPORT.md). Keep the QA table under test tooling. |
 
-- [ ] Review diffs, push the feature branches, prepare linked PRs and finalize the [draft notes](SLICE_3_BETA_PATCH_NOTES.md). Include privateer helper instructions, QA differences and [bug reporting](SLICE_3_BUG_REPORT.md).
+- [x] Verify release defaults and disabled ordinary NPC samples. Recheck the 189 automated checks in an isolated container with the community configuration and table.
+- [x] Match the client-assets executable to the tested Release binary. Its SHA-256 before the master rebuild is `de840bb7a2967dc4687b17e9352cfa0924497055c5a439270399f5876a619762`.
+- [ ] Refresh remote branches, review diffs, push the feature branches and open linked PRs. Include the scope and remaining tests above.
 - [ ] Review CI and merge the component changes. Verify the parent repository references the intended merged revisions. Sync master across repositories.
 - [ ] Build the regular `SwgClient_r.exe` from merged source, verify its hash against the packaged copy and check the shared command table. Build the server from merged master. Preserve the database and chat state on Kuat.
 - [ ] Smoke-test login, ordinary space combat, atmospheric launch, womp rats, protected encounters and default NPC exclusions. Repeat the Combatant pass with the explicit QA table. Verify server health, client version and logs before distributing the beta.
