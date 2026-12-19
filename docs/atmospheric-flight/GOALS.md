@@ -12,14 +12,9 @@ The [Slice 2 beta](SLICE_2_BETA_PATCH_NOTES.md) covers player-built HQs, install
 
 ## Slice 3 — GCW warfare
 
-Start in Bestine with one tester. Add god-mode invasion controls to the GCW Frog using the existing city controller. Show the city, phase and defending faction. Support starting construction, advancing build progress, beginning combat and cleaning up the test. Keep the normal schedule and regional faction selection intact outside QA.
+See the [Slice 3 implementation plan](SLICE_3_PLAN.md). Start with solo invasion controls in Bestine. Cover city invasions, battlefields, Restuss, attackable-only combat cycling, faction NPC retaliation and loot overrides, player PvP, base-defense missiles and atmospheric bombing. Keep the wild rat rules hardcoded.
 
-1. Verify the existing ground invasion and cleanup with one tester before changing atmospheric participation. Check that a scheduled event can still run afterward.
-2. Integrate invasion defenses and faction NPC retaliation. Keep unrelated NPCs protected. Define server-owner targeting overrides and loot rules while preserving the existing womp rat exception.
-3. Review atmospheric bombing, eligible objectives, participation and GCW rewards. Record what can be checked solo and what requires other players.
-4. Invite community coverage for Dearic and Keren. Defer coordinated assaults, opposing teams and mixed-crew reward comparisons until enough players are available.
-
-Plan at least one refinement pass after community feedback. Revisit Special Forces donations during vulnerability, targeting and visual feedback, combat balance and known interaction issues.
+Review speed, blaster bolt radius and other configuration candidates after gameplay testing. Plan at least one refinement pass using community feedback.
 
 ## First Playable Slice
 
@@ -86,21 +81,21 @@ The first playable slice deliberately excluded the following final-live systems.
 
 Physical touchdown, persistent grounded ships, and entering or exiting a landed ship are not part of the original live workflow and are not restoration goals.
 
-## Beta Combat Boundary
+## Historical Slice 1 combat boundary
 
 - The feature-branch beta supports ordinary duel/faction ship PvP outside special PvP regions. Restuss, advanced PvP regions, battlefields, faction-base combat, and GCW airspace scoring remain unsupported until their region controllers and ship-state behavior are positively restored and tested.
-- Current Restuss content contains player entry/exit handling for `restuss_event_pvp_region`, but the static Restuss map region is normal and the special region creation path is absent from the compiled content inspected. Atmospheric landing currently performs no special-region or whole-crew eligibility check.
+- The Restuss stage two controller attaches a script that can create the named event region. Verify runtime activation and whole-crew eligibility during Slice 3.
 - The live shoulder-fired ground-to-air launcher is required counterplay before Restuss atmospheric combat is enabled. A feature-branch candidate now restores crafted missile-pack loading, the 500-meter PvP envelope, live target actions, warmup/cooldown rules, ammunition, and authoritative ship damage; focused validation remains a beta-entry requirement.
 - Until that work passes, beta documentation—not a hardcoded Restuss coordinate rule—defines the unsupported region boundary. The global atmospheric and PvP configuration switches remain the enforceable fail-closed controls for server operators.
 
-## Required Post-Beta Combat Work
+## Historical post-beta checklist
 
 1. Validate the restored shoulder-fired launcher against fighters and POBs, non-consenting ships, creatures and structures, Corellia authority transfer, and destruction recovery; then replace its QA-only acquisition and temporary text with the confirmed production path and localized presentation.
 2. Restore or positively identify Restuss and other special PvP region controllers, then synchronize eligible atmospheric ships with pilot/region combat state without changing passenger faction identities.
 3. Deny ineligible special-region launch or landing for the entire crew, leaving the active ship and all occupants airborne and recoverable on failure.
 4. Validate same-side, opposing, neutral, Combatant, Special Forces, and mixed-faction crews; GCW credit; fighter/POB destruction; authority transfer; and region entry/exit behavior before production enablement.
 
-## Post-Beta Optional Extensions
+## Earlier extension proposals
 
 - Vanilla ship guns remain single-impact weapons; missed bolts may physically strike a different object but do not apply radial damage.
 - A private-server ship-gun splash mode may be considered only after beta behind a new default-off configuration setting. Its initial design would be restricted to eligible ground NPCs and must never bypass player PvP consent or damage pets, mounts, civic objects, installations, or player structures.
