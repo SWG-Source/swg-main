@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="git_targets"  basedir="." >
+<project name="git_targets" basedir="." xmlns:if="ant:if" xmlns:unless="ant:unless">
 	<!-- ===============================
 	              Git tasks
 	==================================== -->
@@ -59,11 +59,28 @@
 	<macrodef name = "git-checkout">
 	  <attribute name = "branch" />
 	  <attribute name = "dir" />
+	  <attribute name="fetch" default="false" />
 	  <sequential>
 	    <echo>Checking out @{branch} branch</echo>
+	    <!-- Explicit Docker overrides select the remote tip even if a local branch is stale.
+	         Ordinary checkouts must keep working offline and with local branches or tags. -->
+	    <git command="check-ref-format" dir="@{dir}" if:true="@{fetch}">
+	      <args>
+	        <arg value="--branch" />
+	        <arg value="@{branch}" />
+	      </args>
+	    </git>
+	    <git command="fetch" dir="@{dir}" if:true="@{fetch}">
+	      <args>
+	        <arg value="origin" />
+	        <arg value="refs/heads/@{branch}" />
+	      </args>
+	    </git>
 	    <git command="checkout" dir="@{dir}">
 	      <args>
-	        <arg value="@{branch}" />
+	        <arg value="@{branch}" unless:true="@{fetch}" />
+	        <arg value="--detach" if:true="@{fetch}" />
+	        <arg value="FETCH_HEAD" if:true="@{fetch}" />
 	      </args>
 	    </git>
 	  </sequential>
