@@ -70,7 +70,15 @@ Put these in `.env`:
 | `SWG_PUBLIC_IP` | Address game clients connect to. The game ports are only published on this address. | (required) |
 | `MAKE_JOBS` | Parallel compile jobs. Set it to your number of CPU cores. | `8` |
 | `SWG_MAIN_REF` | swg-main branch, tag or commit to build. | `master` |
+| `DSRC_BRANCH` | Optional remote branch in `dsrc` for scripts and game data. | Inherit `dsrc_branch` |
+| `SERVERDATA_BRANCH` | Optional remote branch in `serverdata` for server assets. | Inherit `serverdata_branch` |
 | `SWG_STOP_TIMEOUT` | Seconds a stop may take to save before the remaining servers are killed. Keep it under `stop_grace_period` (5 minutes) in `docker-compose.yml`. | `240` |
+
+Leave the two data branches blank to use the selected swg-main revision's
+`build.properties` settings (both `master` on the default branch). Set either
+or both to a branch name such as `feature/example` to test its remote tip.
+An unknown branch fails the build. If the branch moves, run
+`docker compose build --no-cache swg` to pick up the new commit.
 
 The build settings themselves (64-bit, compiler, library paths, database connection) are in `swg.properties`.
 

@@ -204,7 +204,7 @@
 	</target>
 	
 	<target name="git_update_submod_dsrc" description="Checkout the dsrc branch" depends="git_update_submod_dsrc_check" if="dsrc_branch_is_set">
-		<git-checkout branch="${dsrc_branch}" dir="${dsrc}"/>
+		<git-checkout branch="${dsrc_branch}" dir="${dsrc}" fetch="${fetch_dsrc_branch}"/>
 	</target>
 	
 	<target name="git_update_submod_configs_check" description="Check if the configs_branch property is set">
@@ -224,7 +224,7 @@
 	</target>
 	
 	<target name="git_update_submod_serverdata" description="Checkout the serverdata branch" depends="git_update_submod_serverdata_check" if="serverdata_branch_is_set">
-		<git-checkout branch="${serverdata_branch}" dir="${serverdata}"/>
+		<git-checkout branch="${serverdata_branch}" dir="${serverdata}" fetch="${fetch_serverdata_branch}"/>
 	</target>
 	
 	<target name="git_update_submod_stationapi_check" description="Check if the stationapi_branch property is set">

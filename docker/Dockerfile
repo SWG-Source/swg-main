@@ -6,9 +6,8 @@ FROM ubuntu:18.04
 ARG DEBIAN_FRONTEND=noninteractive
 ARG MAKE_JOBS=8
 
-# What to build. Defaults to the current master of swg-main; its submodules
-# (src, dsrc, configs, serverdata, stationapi) follow the *_branch settings
-# in build.properties.
+# Submodules follow the selected swg-main revision's *_branch settings
+# unless a data branch is explicitly selected below.
 ARG SWG_MAIN_REPO=https://github.com/SWG-Source/swg-main.git
 ARG SWG_MAIN_REF=master
 ARG CMAKE_VERSION=3.17.5
@@ -69,7 +68,13 @@ WORKDIR /swg-main
 
 COPY swg.properties /swg-main/local.properties
 
-RUN ant git_update_submods \
+# Only explicit overrides request a fresh remote branch. Leave the default
+# Ant checkout and the cached toolchain layers alone.
+ARG DSRC_BRANCH
+ARG SERVERDATA_BRANCH
+RUN ant ${DSRC_BRANCH:+"-Ddsrc_branch=$DSRC_BRANCH" -Dfetch_dsrc_branch=true} \
+        ${SERVERDATA_BRANCH:+"-Dserverdata_branch=$SERVERDATA_BRANCH" -Dfetch_serverdata_branch=true} \
+        git_update_submods \
     && { git rev-parse HEAD; git submodule status; } > /swg-main/BUILD-REVISIONS.txt \
     && cat /swg-main/BUILD-REVISIONS.txt
 
