@@ -8,7 +8,7 @@ New worlds use PostgreSQL 19 and a 64-bit server. A separate Compose project kee
 | Existing PostgreSQL 16 | `swg-postgresql` | `.env.postgresql` | `/var/lib/postgresql/data` |
 | Existing Oracle | Your original project | `.env` | [Oracle instructions](README.md) |
 
-Commands below run from the **root of swg-main**. Install Git, Docker with Compose v2 and OpenSSL. Keep the development defaults on a private test network. The supplied game configs enable development mode and administrator access.
+Commands below run from the **root of swg-main**. Install Git, Docker with Compose v2 and OpenSSL. Keep the development defaults on a private test network. The supplied game configs enable development mode and administrator access. Allow memory for the game as well as the database and build tools. The [VM sizing notes](../docs/postgresql/INSTALL.md#fresh-installation) describe the 37-zone configuration.
 
 ## Fresh PostgreSQL 19 server
 
@@ -93,7 +93,16 @@ docker/postgresql19.sh restore-chat /secure/path/chat.db
 docker/postgresql19.sh update
 ```
 
-`restore-chat` validates a self-contained SQLite backup and refuses to overwrite existing chat. For a source that never used Station Chat, the clean `stationapi/extras/stationchat.db.dist` can be supplied explicitly. The update activates the transferred world. Test known accounts and mail across logout and restart. Keep the old server stopped and intact until acceptance. Before new player writes, you can stop the destination and resume the original. Progress after cutover does not replicate back.
+`restore-chat` validates a self-contained SQLite backup and refuses to overwrite existing chat. For a source that never used Station Chat, the clean `stationapi/extras/stationchat.db.dist` can be supplied explicitly. The update activates the transferred world and installs the SQL views used by the [character snapshot](../src/game/server/database/postgresql/tests/capture_character_state.sql). If chat restoration or activation fails after the commit, keep the game stopped, fix that step and resume there. Do not repeat the import into the populated database.
+
+Keep the destination isolated. After activation and before the first login, capture a known character's state. Run this from the checkout, replacing the example ID with the original character object ID. Save the output outside the checkout. Use the same query to compare the character after logout and a saved restart.
+
+```sh
+docker/postgresql19.sh exec -T postgres psql -XwqAt -U swg -d swg -v character_id=12345678 \
+    < src/game/server/database/postgresql/tests/capture_character_state.sql
+```
+
+Test known accounts and mail across logout and restart. Keep the old server stopped and intact until acceptance. Before new player writes, you can stop the destination and resume the original. Progress after cutover does not replicate back.
 
 ## Existing PostgreSQL 16 servers
 

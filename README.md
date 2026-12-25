@@ -1,10 +1,20 @@
 # SWG Source
-This repository houses the base of the SWG Source project. 
 
-The server supports an optional [PostgreSQL build](docker/POSTGRESQL.md). The existing build and Docker Compose configuration default to Oracle.
+## Run a new server
 
-**Reviewing PostgreSQL?** The [server code](https://github.com/SWG-Source/src/compare/master...postgresql) lives in a separate repository. Follow the [checkout instructions](docker/POSTGRESQL.md#review-the-two-branches) to select its `postgresql` branch. All submodule pins are unchanged.
+New installations on the prepared VM use **PostgreSQL 19 and a 64-bit server**. Check the [VM sizing notes](docs/postgresql/INSTALL.md#fresh-installation) before starting all 37 zones. Log in as `swg` and run these commands from your home directory or `~/swg-main`.
 
-## What Do You Need To Do To Get A Server Running?
+```sh
+ant swg
+ant start
+```
 
-SWG Source provides a pre-configured Virtual Machine for quick starting a local environment. Follow the [Initial Setup of the Virtual Machine](https://github.com/SWG-Source/swg-main/wiki/Initial-Setup-Of-The-Virtual-Machine-VM-version-3.0-(%22Irish%22)) guide on our [Wiki](https://github.com/SWG-Source/swg-main/wiki) for specific step-by-step guidance. Feel free to [join us in Discord](https://discord.gg/Va8e6n8) if you have any questions.
+The installer fetches missing repositories, compiles the server, chat and game data, then creates the world. The VM menu shortcut **Install SWG Server** also handles the initial checkout. See [installation and image preparation](docs/postgresql/INSTALL.md) for the VM recipe and other hosts. The [release checklist](docs/postgresql/INSTALL_READINESS.md) tracks validation before distribution. For Docker, use [the PostgreSQL 19 setup](docker/POSTGRESQL.md).
+
+## Keep an existing world
+
+Oracle and PostgreSQL installations stay on their existing database and architecture. Read the [first update and backup instructions](docs/postgresql/INSTALL.md#updating-an-existing-installation) before replacing the old Ant scripts. After upgrading the installer, use `ant stop`, `ant update_swg` and `ant start`. The [Oracle migration](docs/postgresql/INSTALL.md#optional-oracle-migration) is optional and runs in a separate installation.
+
+The [original VM guide](https://github.com/SWG-Source/swg-main/wiki/Initial-Setup-Of-The-Virtual-Machine-VM-version-3.0-%28%22Irish%22%29) covers the older Oracle appliance. The original [Docker Compose project](docker/README.md) also uses Oracle.
+
+During review, the `postgresql` branch selects the matching [server source branch](https://github.com/SWG-Source/src/compare/master...postgresql). See the [Wiki](https://github.com/SWG-Source/swg-main/wiki) and [community Discord](https://discord.gg/Va8e6n8) for more help.
