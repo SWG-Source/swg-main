@@ -81,6 +81,26 @@ def preflight(s, allow_empty=False):
     return False
 
 
+def refresh_oracle_checker(s, command):
+    # The original update_swg can load the new label target via antcall
+    # before compiling the new source. Its old binary lacks "verify".
+    def obsolete():
+        usage = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        return usage.returncode == 2 and usage.stderr.startswith(b"usage: stationIdScheme classify ")
+
+    if not obsolete():
+        return
+    cache = Path("build/CMakeCache.txt")
+    home = "CMAKE_HOME_DIRECTORY:INTERNAL=" + str(Path("src").resolve())
+    if not cache.is_file() or home not in cache.read_text(errors="replace").splitlines():
+        raise ValueError("Outdated account checker. Run ant update_swg from the updated checkout.")
+    print("Updating the legacy account checker before checking station IDs.", flush=True)
+    subprocess.check_call(["cmake", "--build", "build", "--target", "stationIdScheme"],
+                          env=dict(os.environ, JAVA_HOME=s["java_home"], ORACLE_HOME=s["oracle_home"]))
+    if obsolete():
+        raise ValueError("Account checker is still outdated. Check the source revision and rerun ant update_swg.")
+
+
 def station_ids(s, label=False, before_upgrade=False):
     pg = s["db_backend"] == "POSTGRESQL"
     args = ["build/bin/stationIdScheme"]
@@ -88,6 +108,8 @@ def station_ids(s, label=False, before_upgrade=False):
         rows = psql(s, "-f", str(IDS / "export_pg.sql"))
         args.append("--postgresql")
     else:
+        if label or before_upgrade:
+            refresh_oracle_checker(s, args)
         rows = oracle(s, "@" + str(IDS / "export.sql"))
     labelled = any(row.startswith(b"label\t") for row in rows.splitlines())
 
@@ -97,7 +119,10 @@ def station_ids(s, label=False, before_upgrade=False):
         return result
 
     if labelled or pg:
-        if run("verify").returncode:
+        status = run("verify").returncode
+        if status == 2:
+            raise ValueError("Account checker does not support verification. Run ant update_swg with the matching source.")
+        if status:
             raise ValueError("Invalid or contradictory station ID scheme. See .swg/station-ids-verify.log")
         return
     if not label and not before_upgrade:

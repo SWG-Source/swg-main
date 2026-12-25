@@ -258,6 +258,57 @@ class LaunchTests(TemporaryInstall):
                 database.upgrade_oracle(dict(self.s, db_backend="ORACLE"), False)
             invoke.assert_not_called()
 
+    def test_legacy_oracle_checker_rebuilds_only_for_a_matching_checkout(self):
+        settings = dict(self.s, db_backend="ORACLE", oracle_home="/opt/oci")
+        tool = Path("build/bin/stationIdScheme")
+        tool.parent.mkdir(parents=True)
+        tool.write_text("#!/bin/sh\necho 'usage: stationIdScheme classify < ids.tsv > label.sql' >&2\nexit 2\n")
+        tool.chmod(0o755)
+        cache = Path("build/CMakeCache.txt")
+        cache.write_text("CMAKE_HOME_DIRECTORY:INTERNAL=/another/src\n")
+        with mock.patch.object(database, "oracle", return_value=b"label\tgcc32\tnew") as sql, \
+                mock.patch.object(subprocess, "check_call") as rebuild:
+            with self.assertRaisesRegex(ValueError, "Outdated account checker"):
+                database.station_ids(settings, label=True)
+            sql.assert_not_called()
+            rebuild.assert_not_called()
+            cache.write_text("CMAKE_HOME_DIRECTORY:INTERNAL=" + str(Path("src").resolve()) + "\n")
+            with self.assertRaisesRegex(ValueError, "does not support verification"):
+                database.station_ids(settings)  # A normal start must never rebuild the tool.
+            rebuild.assert_not_called()
+            sql.reset_mock()
+            with self.assertRaisesRegex(ValueError, "still outdated"):
+                database.station_ids(settings, before_upgrade=True)
+            sql.assert_not_called()
+            rebuild.reset_mock()
+
+            def update(command, env):
+                self.assertEqual(command, ["cmake", "--build", "build", "--target", "stationIdScheme"])
+                self.assertEqual(env["ORACLE_HOME"], settings["oracle_home"])
+                self.assertEqual(env["JAVA_HOME"], settings["java_home"])
+                tool.write_text('#!/bin/sh\ntest "$1" = verify || exit 2\ncat > checked\n')
+
+            rebuild.side_effect = update
+            database.station_ids(settings, label=True)
+            self.assertEqual(Path("checked").read_bytes(), sql.return_value)
+            database.station_ids(settings, before_upgrade=True)
+            rebuild.assert_called_once()
+            self.assertEqual(sql.call_count, 2)
+
+    def test_account_evidence_error_never_triggers_a_rebuild_or_relabel(self):
+        settings = dict(self.s, db_backend="ORACLE")
+        tool = Path("build/bin/stationIdScheme")
+        tool.parent.mkdir(parents=True)
+        tool.write_text('#!/bin/sh\ntest "$1" = verify || exit 2\necho mismatch >&2\nexit 1\n')
+        tool.chmod(0o755)
+        with mock.patch.object(database, "oracle", return_value=b"label\tgcc32\tnew") as sql, \
+                mock.patch.object(subprocess, "check_call") as rebuild:
+            with self.assertRaisesRegex(ValueError, "contradictory"):
+                database.station_ids(settings, label=True)
+            sql.assert_called_once()
+            rebuild.assert_not_called()
+            self.assertEqual(Path(".swg/station-ids-verify.log").read_text(), "mismatch\n")
+
     def test_readiness_ignores_previous_starts_and_other_clusters(self):
         path = Path(".swg/login.log")
         path.write_text("Cluster Galaxy is ready for players.\n")
