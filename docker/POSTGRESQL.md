@@ -67,9 +67,11 @@ docker/postgresql19.sh logs -f swg
 
 The wrapper builds the selected files, stops the previous game if it was running, checks the database and account rule, applies additive template changes and starts the game. It will not replace conflicting template IDs. Check the player roster, balances, inventory and mail before reopening. Preserve the prior images and backup together for rollback.
 
+The first update from an earlier PostgreSQL build converts [packed game strings](../src/game/server/database/postgresql/README.md#packed-strings-and-existing-postgresql-worlds) once while the game is stopped. Use `update` before starting a new image on an older volume. Keep the `public.swg_text_format` view in backups and restore the previous database together with its matching game image if you need to roll back. This applies to both the 16 and 19 projects.
+
 ## Optional Oracle migration
 
-Use a separate checkout and an unused destination. **Skip `install`.** Review [source preparation, limitations and rollback](../docs/postgresql/INSTALL.md#optional-oracle-migration). The importer expects a version 272 combined schema with the original station ID rule recorded. Custom tables, separate login databases, external applications and nonstandard PL/SQL need separate review.
+Use a separate checkout and an unused destination. **Skip `install`.** Review [source preparation, limitations and rollback](../docs/postgresql/INSTALL.md#optional-oracle-migration). The importer expects a version 272 combined schema with the original station ID rule recorded. Custom tables, separate login databases, external applications and nonstandard PL/SQL need separate review. Check the [packed-field counts and auction examples](../src/game/server/database/postgresql/docs/driver-review.md#repeat-before-release) during rehearsal.
 
 1. Run `docker/postgresql19.sh prepare` to build the game and start only PostgreSQL. Edit `docker/.env.postgresql19` to match the original `SWG_CLUSTER` and intended game address. Keep the generated passwords unchanged.
 2. Rehearse against a restored source copy. Supply the Oracle address as reachable **from the container**. The import job uses a read-only Oracle transaction and verifies the cluster, account evidence, table contents, integer ranges and sequence watermarks. The default invocation rolls back.

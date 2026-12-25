@@ -4,6 +4,12 @@
 
 PostgreSQL 16 was the original test baseline and the existing Compose image. There is no dependency on version 16. The new VM recipe and Docker project select major 19, the [current stable release](https://www.postgresql.org/support/versioning/) at the December 2026 review. Keep installing minor updates within that major. Never update an existing volume by simply changing its image tag. PostgreSQL 16 remains a compatibility target.
 
+## Database compatibility
+
+The [driver review](../../src/game/server/database/postgresql/docs/driver-review.md) records the Oracle comparisons, automated coverage, live bazaar and vendor transactions, and known differences. Repeat the packed-text checks on a clone of a representative server. Include a counted item, a sold item awaiting payment, a pending bid and a vendor offer. Check both bank balances, quantities, item ownership, descriptions, attributes and mail before and after a saved restart.
+
+Test the [first update from the previous PostgreSQL build](INSTALL.md#first-update-from-an-earlier-postgresql-build) with a complete backup and matching binaries. Check that an interrupted update leaves the original format intact. Preserve the `public.swg_text_format` view during dump and restore.
+
 ## Release order
 
 1. Publish and review `src/postgresql` first. The parent pins that commit. Keep the standalone Oracle build available through the transition.

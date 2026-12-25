@@ -86,6 +86,12 @@ Keep your existing checkout, database, local settings and chat together. There i
 4. Run `ant update_swg`. The updater fast-forwards the parent, rereads its build scripts, checks the selected submodule revisions, and waits for Git to finish before building. Review `.swg/revisions`. The updater carries forward unstaged settings in the four rendered game configs when Git can combine the edits cleanly. It keeps the credentials out of the Git index. A failed fetch, divergent history, staged config change on an incoming path or conflicting edit stops the operation. Reconcile the reported files before retrying. There is no automatic reset.
 5. Run `ant start` and check a known player's roster, inventory, balances and mail before reopening. Reconnect after a normal logout and restart.
 
+### First update from an earlier PostgreSQL build
+
+Follow the stopped update above. This release upgrades the [storage of embedded NULs](../../src/game/server/database/postgresql/README.md#packed-strings-and-existing-postgresql-worlds) in the same database. The first update scans game text and can take longer on a large world. Keep the complete database backup including views. The driver checks `public.swg_text_format` at startup, so a plain restart of the new build against the earlier database will stop with an upgrade message.
+
+The old PostgreSQL branch used tabs for NUL separators in auction names. An update preserves that interpretation for existing listings. If you need to distinguish a literal tab from a separator in an old listing, consult the original Oracle values. New writes preserve both characters. Check an active listing with a quantity and a non-ASCII name after restarting. Roll back only by restoring the **matching** database, chat, configuration and executables together.
+
 ### If the old updater has already run
 
 Leave the server stopped until Git, the compiled files and the database agree. The old Ant process starts Git jobs in the background. When it reloads the account check in this release, the installer verifies that every submodule contains at least the pinned revision and has no staged changes. Older scripts can skip that check or run Oracle updates before it. Wait for all Git jobs to finish. Record the current revisions and compare them to your pre-update backup and the intended release. Check the index as well as the working directory.
@@ -169,7 +175,7 @@ export SWG_ORACLE_PASSWORD
 ant migrate_check
 ```
 
-The source connection is read-only. The rehearsal compares counts, values, integer ranges, sequences and account evidence and rolls back the destination. Review warnings, especially skipped tables. The installer records which endpoints and cluster passed. A changed source or destination needs a new rehearsal.
+The source connection is read-only. The rehearsal compares counts, values, integer ranges, sequences and account evidence and rolls back the destination. Review warnings, especially skipped tables. Check the packed-field counts for NULs, non-UTF-8 bytes and literal markers against the [driver review and sample SQL](../../src/game/server/database/postgresql/docs/driver-review.md#repeat-before-release). A separator in a vendor name is expected. Leave it in place. Check the original game and chat displays for non-ASCII text before transfer. The installer records which endpoints and cluster passed. A changed source or destination needs a new rehearsal.
 
 4. For cutover, shut down the original game and all other writers, including Station Chat. Back up Oracle, the original configs and the stopped SQLite database. On a native host with SQLite installed, a self-contained copy can be made with `sqlite3 chat/var/stationapi/stationchat.db ".backup /secure/path/stationchat.db"`. Transfer that backup privately. Rehearse again against the final source and confirm the results before committing.
 
