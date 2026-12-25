@@ -2,7 +2,7 @@
 
 ## Run a new server
 
-New installations on the prepared VM use **PostgreSQL 19 and a 64-bit server**. Check the [VM sizing notes](docs/postgresql/INSTALL.md#fresh-installation) before starting all 37 zones. Log in as `swg` and run these commands from your home directory or `~/swg-main`.
+New installations on the openSUSE Tumbleweed VM use **PostgreSQL 19 and a 64-bit server**. The [Docker game build](docker/POSTGRESQL.md#tumbleweed-builds) follows Tumbleweed too. Check the [VM sizing notes](docs/postgresql/INSTALL.md#fresh-installation) before starting all 37 zones. Log in as `swg` and run these commands from your home directory or `~/swg-main`.
 
 ```sh
 ant swg

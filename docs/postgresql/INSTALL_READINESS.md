@@ -52,6 +52,22 @@ Run the [portable regressions](../../src/tools/ci/README.md) on both architectur
 
 ## Verification record
 
+### Tumbleweed snapshot 20261223
+
+These checks used `src@984b7fe` and local mirrors of the review branches. The VM installed `swg-main@4829f5d` and updated to `b829b72`. The test world enabled Corellia and Tatooine.
+
+| Environment | Evidence |
+| --- | --- |
+| Toolchain | The rolling Docker base reported 20261224 while the published OSS repository offered 20261223. After synchronization, the rolling and dated builds had identical manifests for all 300 RPMs. The VM and Docker both used GCC 16, OpenJDK 25, PCRE2 10.50 and matching SQLite 3.55 runtime and development packages. |
+| Name filters | The legacy PCRE and PCRE2 builds agreed on all 15,550 results for 1,555 lowercased rules and ten sample inputs. The PCRE2 run also passed with AddressSanitizer and UndefinedBehaviorSanitizer. |
+| Fresh VM | A six-vCPU, 8 GiB minimal KVM guest rebooted with PostgreSQL 19.0 enabled and an empty database. As `swg`, a clean `ant swg` took 32 minutes. It validated 63,894 TPF, 15,923 TAB and 336 MIF outputs and installed v272 with 60,543 template mappings. All 41 installer tests passed. |
+| VM update | After simulating a removed JDK, `ant update_swg` refreshed the JNI cache and launcher paths. The four game configs, Station Chat database and sorted template mappings matched the original checksums. The database held 74 objects before and after reboot. The server reached player readiness in 32 seconds on first start and 34 seconds after reboot. Both runs completed a saved shutdown. |
+| PostgreSQL 19.0 and 16.16 | The SQL integration suite, 149 native checks and 13 importer tests passed separately on both versions. The importer tests used synthetic Oracle rows and disposable PostgreSQL databases. |
+| Docker game image | The rolling build passed `tests/check-tumbleweed.sh`. Its 80,153 compiled game files, 5,739 Java classes and `templates.sql` matched the VM byte for byte. Both Compose projects initialized and updated with the same 60,543 mappings as the VM, reached player readiness and completed a saved shutdown. |
+| Docker restart | Updating each saved world preserved the Station Chat checksum and all 74 object IDs. After recreating the game containers, both servers reached player readiness again. The second save retained the 74 original IDs and added 21 objects on each server. |
+
+### Earlier release checks
+
 The December 2026 tests used isolated environments, synthetic players and local Git mirrors of the review branches and the proposed release. The base merges were `swg-main@59a3dd8` and `src@51b7890`, incorporating `master` at `901058d` and `69dc5af`. Data revisions were `dsrc@f3f61875b`, `configs@920845a` in `exe`, `serverdata@169a27866` and `stationapi@0245a63`. The installer records the exact revisions of each checkout. The Docker and Oracle gameplay tests ran on private networks with two planets enabled. The full-world tests ran in a VM.
 
 | Environment | Evidence |
