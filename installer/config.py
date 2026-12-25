@@ -114,6 +114,7 @@ def save(settings, path=STATE):
             # expression across JDK upgrades, and preserve explicit overrides.
             if (key == "java_home" and settings["db_backend"] == "POSTGRESQL"
                     and value == os.environ.get("SWG_ANT_JAVA_HOME") and TUMBLEWEED_SNAPSHOT.is_file()):
+                data += "last_java_home={}\n".format(value)
                 value = "${java.home}"
             data += "{}.{}={}\n".format(key, settings["bits"], value)
     data += "last_address={}\n".format(settings["address"])
@@ -127,6 +128,19 @@ def interface(address):
             if len(parts) > 3 and parts[3].split("/")[0] == address:
                 return parts[1].split("@")[0]
     return None
+
+
+def java_environment(value, current, previous):
+    """Refresh the launcher's generated search paths after a JDK upgrade."""
+    current = current.rstrip("/")
+    if "/usr/java/" in value:
+        return value.replace("/usr/java/", current + "/")
+    name, append, paths = value.partition("+=")
+    if not previous or not append or name not in ("PATH", "LD_LIBRARY_PATH"):
+        return value
+    suffixes = ("/bin",) if name == "PATH" else ("/lib", "/lib/server")
+    owned = {previous.rstrip("/") + suffix: current + suffix for suffix in suffixes}
+    return name + append + ":".join(owned.get(path, path) for path in paths.split(":"))
 
 
 def render(settings):
@@ -174,8 +188,8 @@ def render(settings):
             elif key in ("chatServiceBindInterface", "customerServiceBindInterface") and nic:
                 if (value == "eth0" and not Path("/sys/class/net/eth0").exists()) or settings.get("interface"):
                     line = key + "=" + nic + end
-            elif key == "environmentVariable" and "/usr/java/" in value:
-                line = line.replace("/usr/java/", settings["java_home"].rstrip("/") + "/")
+            elif key == "environmentVariable" and sep:
+                line = key + sep + java_environment(value, settings["java_home"], old.get("last_java_home")) + end
             lines.append(line)
         result[name] = "".join(lines).encode("utf-8", errors="surrogateescape")
     if required:

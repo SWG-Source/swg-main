@@ -41,6 +41,30 @@ class TemporaryInstall(unittest.TestCase):
 
 
 class ConfigTests(TemporaryInstall):
+    def test_jdk_upgrade_refreshes_only_generated_launcher_paths(self):
+        self.configs()
+        marker = Path("tumbleweed-snapshot")
+        marker.touch()
+        with mock.patch.object(config, "TUMBLEWEED_SNAPSHOT", marker), \
+                mock.patch.dict(os.environ, SWG_ANT_JAVA_HOME=self.s["java_home"]):
+            config.publish(config.render(self.s))
+            config.save(self.s)
+            servercommon = config.CONFIG / "servercommon.cfg"
+            custom = ("#environmentVariable=PATH+=/opt/jdk/bin\n"
+                      "environmentVariable=PATH+=/opt/site/bin:/opt/jdk/custom\n"
+                      "environmentVariable=OTHER+=/opt/jdk/lib\n")
+            with servercommon.open("a") as stream:
+                stream.write(custom)
+            self.s["java_home"] = os.environ["SWG_ANT_JAVA_HOME"] = "/opt/next"
+            config.publish(config.render(self.s))
+            config.save(self.s)
+            result = servercommon.read_text()
+            self.assertIn("environmentVariable=PATH+=/opt/next/bin:./", result)
+            self.assertIn("environmentVariable=LD_LIBRARY_PATH+=/opt/next/lib:/opt/next/lib/server:./", result)
+            self.assertIn(custom, result)
+            self.assertEqual(config.previous()["java_home.64"], "${java.home}")
+            self.assertEqual(config.render(self.s), {})
+
     def test_tumbleweed_follows_ants_jdk_and_keeps_other_installations_explicit(self):
         marker = Path("tumbleweed-snapshot")
         with mock.patch.object(config, "TUMBLEWEED_SNAPSHOT", marker), \
