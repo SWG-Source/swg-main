@@ -40,6 +40,10 @@ else
 fi
 for attempt in {1..60}; do
     if runuser -u postgres -- "$pg/pg_isready" -qh /run/postgresql; then break; fi
+    if (( attempt == 60 )); then
+        echo "PostgreSQL 19 did not accept local connections. Check the server log before continuing." >&2
+        exit 1
+    fi
     sleep 1
 done
 runuser -u postgres -- "$pg/createuser" -h /run/postgresql --no-createdb --no-createrole --no-superuser swg
@@ -48,7 +52,10 @@ runuser -u swg -- "$pg/psql" -Xw -h /run/postgresql -d swg -c 'select current_us
 
 install -d /etc/swg
 install -m 0644 postgresql.properties /etc/swg/vm.properties
-echo 'java_home.64=${java.home}' >> /etc/swg/vm.properties
+cat >>/etc/swg/vm.properties <<'ANT'
+# Follow the JDK running Ant across distribution upgrades.
+java_home.64=${java.home}
+ANT
 cat >/etc/profile.d/swg.sh <<'ENV'
 export PATH="/usr/lib/postgresql19/bin:$PATH"
 export PGHOST=/run/postgresql
