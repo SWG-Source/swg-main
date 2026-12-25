@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts the 64-bit SWG cluster. The first start against an empty database creates it.
+# PostgreSQL creation is an explicit, one-time operation. Boot requires an existing world.
 set -euo pipefail
 cd /swg-main
 
@@ -7,8 +7,28 @@ cd /swg-main
 backend=${SWG_DATABASE:-ORACLE}
 SELF_IP=$(hostname -i | awk '{print $1}')
 database_args=()
+chat_db=chat/var/stationapi/stationchat.db
 
-sql() { printf 'set heading off feedback off pagesize 0\n%s\nexit\n' "$1" | sqlplus -s "$DB"; }
+check_chat() {
+    # The Oracle image ships a SQLite CLI predating the -readonly option.
+    [[ -s "$1" && $(sqlite3 "file:$1?mode=ro" 'pragma quick_check;') == ok &&
+       $(sqlite3 "file:$1?mode=ro" "select count(*) from sqlite_master where type='table' and name in ('avatar','room','persistent_message');") == 3 ]] ||
+        { echo "Missing or invalid Station Chat database. Restore the chat volume before starting." >&2; exit 1; }
+}
+
+if [[ ${1:-} == restore-chat ]]; then
+    [[ ! -e $chat_db ]] || { echo "Refusing to overwrite an existing Station Chat database." >&2; exit 1; }
+    tmp=$(mktemp "$chat_db.XXXXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    cat > "$tmp"
+    check_chat "$tmp"
+    ln "$tmp" "$chat_db"
+    echo "Restored Station Chat."
+    exit 0
+fi
+if [[ ${SWG_REQUIRE_CHAT:-0} == 1 ]]; then check_chat "$chat_db"; fi
+
+sql() { printf 'whenever sqlerror exit failure rollback\nwhenever oserror exit failure rollback\nset heading off feedback off pagesize 0\n%s\nexit\n' "$1" | sqlplus -s -L "$DB"; }
 
 echo "Waiting for the database..."
 case "$backend" in
@@ -16,9 +36,32 @@ case "$backend" in
         : "${PGPASSWORD:?Set the PostgreSQL game role password}"
         : "${PGHOST:?Set the PostgreSQL host}" "${PGDATABASE:?Set the PostgreSQL database}" "${PGUSER:?Set the PostgreSQL role}"
         pg_isready -q -t 10 || { echo "PostgreSQL is not ready"; exit 1; }
-        database_args=(-Ddb_backend=POSTGRESQL "-Ddbip=$PGHOST" "-Dpg_port=${PGPORT:-5432}"
+        export SWG_ADDRESS="$SELF_IP"
+        database_args=(-Ddb_backend=POSTGRESQL "-Dpg_major=${SWG_PG_MAJOR:-0}" "-Ddbip=$PGHOST" "-Dpg_port=${PGPORT:-5432}"
             "-Ddb_service=$PGDATABASE" "-Ddb_username=$PGUSER" -Ddb_password=@libpq
             "-Dcluster_name=${SWG_CLUSTER:-swg}")
+        case "${1:-start}" in
+            initialize)
+                [[ ! -e $chat_db ]] || { echo "Chat already exists. Check your volumes before installing." >&2; exit 1; }
+                [[ $(psql -XwqAt -v ON_ERROR_STOP=1 -c "select to_regclass('public.version_number') is null") == t ]] ||
+                    { echo "A world already exists. Use the update command." >&2; exit 1; }
+                tmp=$(mktemp "$chat_db.XXXXXXXX")
+                trap 'rm -f "$tmp"' EXIT
+                install -m 0600 /config-templates/stationchat.db "$tmp"
+                check_chat "$tmp"
+                bash src/game/server/database/postgresql/manage.sh initialize build/templates.sql
+                ln "$tmp" "$chat_db"
+                exit 0 ;;
+            update)
+                check_chat "$chat_db"
+                bash src/game/server/database/postgresql/manage.sh check
+                ant -q "${database_args[@]}" label_station_id_scheme
+                bash src/game/server/database/postgresql/manage.sh update build/templates.sql
+                exit 0 ;;
+            start) ;;
+            *) echo "Expected initialize, update, restore-chat or start" >&2; exit 2 ;;
+        esac
+        check_chat "$chat_db"
         # Ant replaces HOSTIP and CLUSTERNAME in place. Restore the image's
         # templates before each start in case the container acquired a new IP.
         if [[ -d /config-templates ]]; then
@@ -27,7 +70,11 @@ case "$backend" in
         ;;
     ORACLE)
         DB="swg/swg@oracle/FREEPDB1"
-        until sql "select 1 from dual;" | grep -q 1; do sleep 5; done
+        for attempt in {1..60}; do
+            if sql "select 1 from dual;" | grep -q 1; then break; fi
+            sleep 5
+        done
+        sql "select 1 from dual;" | grep -q 1 || { echo "Oracle unavailable" >&2; exit 1; }
         ;;
     *) echo "Unsupported SWG_DATABASE value: $backend" >&2; exit 1 ;;
 esac
@@ -44,7 +91,12 @@ grep -q '^altPublicBindAddress=' "$cfg" \
 if [[ "$backend" == POSTGRESQL ]]; then
     ant -DADDR4="$SELF_IP" "${database_args[@]}" postgres_boot
 else
-    if [ "$(sql "select count(*) from user_tables where table_name='CLUSTER_LIST';" | tr -d '[:space:]')" = "0" ]; then
+    tables=$(sql "select count(*) from user_tables where table_name='CLUSTER_LIST';" | tr -d '[:space:]')
+    if [[ "$tables" == 0 ]]; then
+        if [[ ${SWG_REQUIRE_CHAT:-0} == 1 ]]; then
+            echo "Expected the original Oracle world. Check the project and oradata volume." >&2
+            exit 1
+        fi
         echo "Empty database: creating schema, cluster and templates."
         ant -Dfirstrun=true -DADDR4="$SELF_IP" create_database
         (cd build && sqlplus -s "$DB" @templates.sql < /dev/null)
@@ -58,7 +110,7 @@ else
 fi
 
 # Chat server (stationapi).
-if [ ! -s chat/var/stationapi/stationchat.db ]; then
+if [[ "$backend" == ORACLE && ! -s chat/var/stationapi/stationchat.db ]]; then
     mkdir -p chat/var/stationapi
     sqlite3 chat/var/stationapi/stationchat.db < chat/init_database.sql
 fi
@@ -80,6 +132,7 @@ taskmanager=$!
 # killed. Keep stop_grace_period in docker-compose.yml longer than this.
 stop_timeout=${SWG_STOP_TIMEOUT:-240}
 stop_requested=
+exit_status=0
 on_stop() {
     [ -n "$stop_requested" ] && return
     stop_requested=$SECONDS
@@ -103,7 +156,8 @@ while kill -0 "$taskmanager" 2>/dev/null; do
         break
     fi
     if [ $((SECONDS - stop_requested)) -ge "$stop_timeout" ]; then
-        echo "Shutdown did not finish within ${stop_timeout}s; stopping the remaining servers."
+        echo "Shutdown timed out after ${stop_timeout}s. Check the last database save before updating." >&2
+        exit_status=1
         pkill -9 -f 'bin/(TaskManager|CentralServer|SwgGameServer|SwgDatabaseServer|PlanetServer|ConnectionServer|ChatServer|CommoditiesServer|LogServer|TransferServer|MetricsServer|CustomerServiceServer)' || true
         break
     fi
@@ -113,3 +167,4 @@ done
 kill "$login" 2>/dev/null || true
 pkill stationchat 2>/dev/null || true
 wait 2>/dev/null || true
+exit "$exit_status"

@@ -1,2 +1,4 @@
 .env
 .env.postgresql
+.env.postgresql19
+.env.postgresql19.*

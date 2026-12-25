@@ -1,11 +1,8 @@
-# SWG Source 64-bit server in Docker
+# Oracle servers in Docker
 
-For a PostgreSQL server, see [PostgreSQL setup and migration](POSTGRESQL.md). The commands below use Oracle.
+Use [PostgreSQL 19](POSTGRESQL.md) for a new installation. This page covers the original Oracle project. It runs Oracle Database Free 23 in `oracle` and the 64-bit game cluster in `swg`. The original project and `oradata` volume stay in place. An [Oracle migration](POSTGRESQL.md#optional-oracle-migration) is optional.
 
-The quickest way to get a 64-bit SWG Source server running. Two containers:
-
-- **oracle**: Oracle Database Free 23, with the data kept in a Docker volume.
-- **swg**: the whole 64-bit server cluster (login, game, chat), compiled from this repository's `master`.
+**Before any rebuild or container replacement, [back up Station Chat](#preserve-oracle-chat-before-replacing-a-container).** The original container holds SQLite mail and chat data outside Oracle.
 
 You don't need to install Oracle, Java, CMake or a compiler yourself. Everything is built inside the image.
 
@@ -56,10 +53,35 @@ You don't need to install Oracle, Java, CMake or a compiler yourself. Everything
 | Stop the server (saves first, about a minute) | `docker compose stop` |
 | Start it again | `docker compose start` |
 | Follow the logs | `docker compose logs -f swg` |
-| Rebuild with the latest code | `docker compose build --no-cache swg && docker compose up -d` |
-| Delete everything, **including the database** | `docker compose down -v` |
+| Rebuild after chat has been moved to a volume | `docker compose build --no-cache swg && docker compose up -d` |
 
-The database lives in the `oradata` volume, so stopping, starting and rebuilding keep your accounts and characters. Only `down -v` deletes them.
+Retain the named volumes. Removing them deletes the data. Normal stop and start keep the same container.
+
+## Preserve Oracle chat before replacing a container
+
+Run these steps **in the original `docker` directory**, with its original Compose project name. A rebuild, `down` or container recreation can remove chat from the original container. If you have already lost it, recover from a backup before proceeding.
+
+1. Stop the game and confirm `Cluster saved and stopped` in the logs. Back up Oracle separately. Keep copies of the old image, `.env` and game settings.
+2. Copy the stopped container's entire chat directory including any SQLite journal files. Make a self-contained backup with the SQLite CLI on the host.
+
+```sh
+docker compose stop swg
+docker compose logs --tail=20 swg
+umask 077
+backup=$(mktemp -d "$HOME/swg-oracle-backup.XXXXXXXX")
+docker compose cp swg:/swg-main/chat/var/stationapi "$backup/stationapi"
+sqlite3 "$backup/stationapi/stationchat.db" ".backup '$backup/chat.db'"
+sqlite3 "file:$backup/chat.db?mode=ro" 'pragma quick_check; select count(*) from persistent_message;'
+```
+
+3. Verify `ok` and the expected message count. For migration, keep the original game stopped and use `chat.db` with the [PostgreSQL instructions](POSTGRESQL.md#optional-oracle-migration). If staying on Oracle, the optional overlay below adds persistent chat to your existing project. Run the one-off restore **before** recreating the game. It refuses to overwrite existing chat.
+
+```sh
+docker compose build --no-cache swg
+docker compose -f docker-compose.yml -f docker-compose.chat.yml run --rm --no-deps -T swg bash /entrypoint.sh restore-chat < "$backup/chat.db"
+```
+
+4. After the restore succeeds, set `COMPOSE_FILE=docker-compose.yml:docker-compose.chat.yml` in the project's `.env` on Linux, or include both files on **every** future command. Preserve any existing overrides. Check `docker compose config --quiet`, then `docker compose up -d`. Confirm that a known account can read its original mail after restarting. The overlay requires both the restored chat database and an existing Oracle world on every boot. Keep `oradata` and `chatdata` backed up together.
 
 ## Settings
 
@@ -85,9 +107,11 @@ The build settings themselves (64-bit, compiler, library paths, database connect
 ## What happens on each start
 
 - The server config is pointed at the container's own address, and clients are told to use `SWG_PUBLIC_IP`.
-- **Empty database:** the schema, the cluster entry and the object templates are created. New databases are labelled with the `gcc32` station id scheme automatically.
-- **Every start:** `ant update_database` applies any database updates the code needs. Updates that are already applied are skipped.
+- Empty Oracle databases get a schema, cluster entry, templates and the `gcc32` station ID rule.
+- On every start `ant update_database` checks for outstanding updates. An unlabelled database with insufficient account evidence needs a confirmed rule before the update can proceed. See the [station ID guide](../src/game/server/database/tools/station_id_scheme/README.md).
 - The chat server, login server and the rest of the cluster start.
+
+If an older unlabelled world stops at the evidence check, keep the game stopped and verify the original rule from server history first. For a confirmed `gcc64` installation use `docker compose run --rm --no-deps -T swg ant -Dstation_id_scheme=gcc64 update_database` with the original project settings and the database running. Use `gcc32` only for a confirmed 32-bit rule. The executable architecture alone does not determine this choice. Restart the game after a successful update.
 
 ## What happens on stop
 

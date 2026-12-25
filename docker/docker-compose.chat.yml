@@ -1,0 +1,14 @@
+# Optional overlay for the existing Oracle project. Save the stopped
+# container's chat directory first. See the upgrade steps in README.md.
+services:
+  swg:
+    environment:
+      SWG_REQUIRE_CHAT: "1"
+    volumes:
+      - type: volume
+        source: chatdata
+        target: /swg-main/chat/var/stationapi
+        volume:
+          nocopy: true
+volumes:
+  chatdata:

@@ -1,8 +1,12 @@
+# Existing PostgreSQL 16 installations keep this project and volume layout.
+# Use docker-compose.postgresql19.yml for a new world.
 name: swg-postgresql
 services:
   postgres:
     image: postgres:16-bookworm
     environment:
+      # Allow a slow first checkpoint on virtual disks.
+      PGCTLTIMEOUT: "180"
       POSTGRES_DB: swg
       POSTGRES_PASSWORD: ${SWG_PG_ADMIN_PASSWORD:?set a separate database administrator password}
       SWG_PG_PASSWORD: ${SWG_PG_PASSWORD:?set the game role password}
@@ -13,16 +17,20 @@ services:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "swg", "-d", "swg"]
       interval: 5s
       timeout: 5s
-      retries: 30
+      retries: 60
       start_period: 10s
+    stop_grace_period: 3m
     restart: unless-stopped
 
   # Explicit one-off job. Leave the game stopped until the import succeeds.
   migrate:
     profiles: ["migration"]
     build:
-      context: ../src/game/server/database/postgresql
-      dockerfile: Dockerfile.import
+      context: ..
+      dockerfile: docker/Dockerfile.postgresql
+      target: importer
+      args:
+        MAKE_JOBS: ${MAKE_JOBS:-4}
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,6 +39,7 @@ services:
       PGDATABASE: swg
       PGUSER: swg
       PGPASSWORD: ${SWG_PG_PASSWORD:?set the game role password}
+      SWG_CLUSTER: ${SWG_CLUSTER:-swg}
       SWG_ORACLE_DSN:
       SWG_ORACLE_USER:
       SWG_ORACLE_PASSWORD:
@@ -50,6 +59,7 @@ services:
       PGDATABASE: swg
       PGUSER: swg
       PGPASSWORD: ${SWG_PG_PASSWORD:?set the game role password}
+      SWG_PG_MAJOR: "16"
       SWG_PUBLIC_IP: ${SWG_PUBLIC_IP:?set the client-facing IP address}
       SWG_CLUSTER: ${SWG_CLUSTER:-swg}
       SWG_STOP_TIMEOUT: ${SWG_STOP_TIMEOUT:-240}

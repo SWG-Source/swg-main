@@ -10,8 +10,7 @@
 !stationapi/**
 !dsrc/**
 !serverdata/**
-!exe/linux/**
-!exe/shared/**
+!installer/**
 **/.git
 **/.env
 **/.env.*
@@ -22,9 +21,8 @@
 **/*.pyc
 stationapi/build
 stationapi/externals/udplibrary
-exe/linux/bin
-exe/linux/.shutdown
-exe/linux/*.log
-exe/linux/logs
-exe/linux/core
-exe/linux/core.*
+src/build
+src/cmake-build*
+src/.swg
+**/*.log
+**/*.db

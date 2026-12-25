@@ -1,40 +1,41 @@
-# Build the checked-out server and its pinned submodules. This is a separate
-# build context from the upstream-cloning Oracle Dockerfile.
-FROM ubuntu:18.04
-ARG DEBIAN_FRONTEND=noninteractive
-ARG MAKE_JOBS=4
-ARG CMAKE_VERSION=3.17.5
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        ant bison build-essential ca-certificates flex git libboost-dev \
-        libboost-program-options-dev libcurl4-gnutls-dev libncurses5-dev \
-        libpcre3-dev libpq-dev libsqlite3-dev libxml2-dev netbase openjdk-11-jdk \
-        perl postgresql-client procps psmisc python python3 sqlite3 wget zlib1g-dev \
-    && rm -rf /var/lib/apt/lists/*
-RUN wget -q https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-Linux-x86_64.tar.gz \
-    && tar -xzf cmake-${CMAKE_VERSION}-Linux-x86_64.tar.gz -C /opt \
-    && ln -s /opt/cmake-${CMAKE_VERSION}-Linux-x86_64/bin/* /usr/local/bin/ \
-    && rm cmake-${CMAKE_VERSION}-Linux-x86_64.tar.gz
-
-ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64 \
-    SWG_DATABASE=POSTGRESQL
-ENV LD_LIBRARY_PATH=${JAVA_HOME}/lib/server
+# The same compiler, Java and client packages as the native installer.
+FROM registry.opensuse.org/opensuse/leap:16.1 AS toolchain
+COPY installer/leap-packages.sh /tmp/leap-packages.sh
+RUN bash /tmp/leap-packages.sh client && zypper clean --all
+ENV JAVA_HOME=/usr/lib64/jvm/java-17-openjdk-17 SWG_DATABASE=POSTGRESQL CMAKE_PREFIX_PATH=/opt/swg
+ENV PATH=/opt/swg/bin:${JAVA_HOME}/bin:/usr/lib/postgresql19/bin:${PATH} \
+    LD_LIBRARY_PATH=${JAVA_HOME}/lib/server:${JAVA_HOME}/lib
 WORKDIR /swg-main
+
+FROM toolchain AS native
+ARG MAKE_JOBS=4
+# Never send rendered native credentials or operator overrides to the builder.
+ARG CONFIGS_REVISION=920845a9fc6c0e5231f98f9cc0b61572ea0fb76f
+RUN git clone --no-checkout https://github.com/SWG-Source/configs.git exe \
+    && git -C exe checkout --detach "$CONFIGS_REVISION" && rm -r exe/.git
 COPY build.xml build.properties git_targets.xml ./
+COPY installer/ installer/
 COPY docker/postgresql.properties ./local.properties
 COPY tools/ tools/
 COPY utils/ utils/
 COPY src/ src/
 RUN ant -Dnproc=${MAKE_JOBS} compile_src
+# Optional offline job. Use the exact same account classifier as LoginServer.
+FROM native AS importer
+RUN python3 -m venv /opt/swg/import \
+    && /opt/swg/import/bin/python -m pip install --no-cache-dir -r src/game/server/database/postgresql/import-requirements.txt
+USER nobody
+ENTRYPOINT ["/opt/swg/import/bin/python", "src/game/server/database/postgresql/import_oracle.py", "--station-id-tool", "build/bin/stationIdScheme", "--verify"]
+
+FROM native AS server
 COPY stationapi/ stationapi/
 RUN ant -Dnproc=${MAKE_JOBS} compile_chat
-COPY exe/ exe/
 COPY dsrc/ dsrc/
-RUN mkdir -p serverdata && ant -q compile_java
-RUN ant -q process_templates
+RUN mkdir -p serverdata && ant -q -Dnproc=${MAKE_JOBS} build_only
 COPY serverdata/ serverdata/
 RUN mkdir /config-templates && cp exe/linux/default.cfg exe/linux/localOptions.cfg \
-    exe/linux/nodes.cfg exe/linux/servercommon.cfg /config-templates/
+    exe/linux/nodes.cfg exe/linux/servercommon.cfg /config-templates/ \
+    && mv chat/var/stationapi/stationchat.db /config-templates/
 COPY docker/entrypoint.sh /entrypoint.sh
 EXPOSE 44451-44453 44462-44464 44451-44453/udp 44462-44464/udp
 CMD ["bash", "/entrypoint.sh"]
