@@ -68,7 +68,7 @@ esac
         old.write_text("keep\n")
         self.assertEqual(self.call("update", success=False), [])
         self.assertFalse(self.credentials.exists())
-        self.assertEqual(self.call("prepare"), ["ps --status running -q swg", "build swg", "up -d --wait postgres"])
+        self.assertEqual(self.call("prepare"), ["ps --status running -q swg", "build --pull swg", "up -d --wait postgres"])
         saved = self.credentials.read_bytes()
         values = {line.partition("=")[2] for line in saved.decode().splitlines() if "_PASSWORD=" in line}
         self.assertEqual(len(values), 2)
@@ -85,9 +85,9 @@ esac
     def test_build_before_stop_and_no_update_after_unsaved_shutdown(self):
         self.call("prepare")
         self.env.update(RUNNING="game", BUILD_CODE="1")
-        self.assertEqual(self.call("update", success=False), ["build swg"])
+        self.assertEqual(self.call("update", success=False), ["build --pull swg"])
         self.env.update(BUILD_CODE="0", STOP_CODE="1")
-        stopped = ["build swg", "ps --status running -q swg", "stop swg"]
+        stopped = ["build --pull swg", "ps --status running -q swg", "stop swg"]
         self.assertEqual(self.call("update", success=False), stopped)
         self.env["STOP_CODE"] = "0"
         self.assertEqual(self.call("update"), stopped + [

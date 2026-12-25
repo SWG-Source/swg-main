@@ -31,6 +31,7 @@ services:
       target: importer
       args:
         MAKE_JOBS: ${MAKE_JOBS:-4}
+        TUMBLEWEED_SNAPSHOT: ${TUMBLEWEED_SNAPSHOT:-latest}
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,6 +52,7 @@ services:
       dockerfile: docker/Dockerfile.postgresql
       args:
         MAKE_JOBS: ${MAKE_JOBS:-4}
+        TUMBLEWEED_SNAPSHOT: ${TUMBLEWEED_SNAPSHOT:-latest}
     depends_on:
       postgres:
         condition: service_healthy

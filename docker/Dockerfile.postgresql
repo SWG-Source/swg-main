@@ -1,9 +1,11 @@
-# The same compiler, Java and client packages as the native installer.
-FROM registry.opensuse.org/opensuse/leap:16.1 AS toolchain
-COPY installer/leap-packages.sh /tmp/leap-packages.sh
-RUN bash /tmp/leap-packages.sh client && zypper clean --all
-ENV JAVA_HOME=/usr/lib64/jvm/java-17-openjdk-17 SWG_DATABASE=POSTGRESQL CMAKE_PREFIX_PATH=/opt/swg
-ENV PATH=/opt/swg/bin:${JAVA_HOME}/bin:/usr/lib/postgresql19/bin:${PATH} \
+# Set a published YYYYMMDD to reproduce the VM's toolchain.
+ARG TUMBLEWEED_SNAPSHOT=latest
+FROM registry.opensuse.org/opensuse/tumbleweed:${TUMBLEWEED_SNAPSHOT} AS toolchain
+ARG TUMBLEWEED_SNAPSHOT
+COPY installer/tumbleweed-packages.sh /tmp/tumbleweed-packages.sh
+RUN bash /tmp/tumbleweed-packages.sh client "$TUMBLEWEED_SNAPSHOT"
+ENV JAVA_HOME=/opt/swg/jdk SWG_DATABASE=POSTGRESQL
+ENV PATH=${JAVA_HOME}/bin:/usr/lib/postgresql19/bin:${PATH} \
     LD_LIBRARY_PATH=${JAVA_HOME}/lib/server:${JAVA_HOME}/lib
 WORKDIR /swg-main
 

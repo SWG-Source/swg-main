@@ -47,7 +47,7 @@ case "${1:-}" in
         fi
         [[ -f ../src/game/server/database/postgresql/manage.sh ]] ||
             { echo "Select the matching PostgreSQL source checkout." >&2; exit 1; }
-        "${compose[@]}" build swg
+        "${compose[@]}" build --pull swg
         if [[ $1 == update ]]; then
             running=$("${compose[@]}" ps --status running -q swg)
             "${compose[@]}" stop swg

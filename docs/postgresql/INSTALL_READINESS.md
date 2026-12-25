@@ -19,6 +19,14 @@ Test the [first update from the previous PostgreSQL build](INSTALL.md#first-upda
 
 ## Checks for every release
 
+Run [the Tumbleweed build check](../../tests/check-tumbleweed.sh) in CI with Docker, curl and a clean recursive checkout. It builds the PostgreSQL game image, checks its snapshot against the published repository and runs the regex, data and chat checks in a disposable container with networking disabled.
+
+```sh
+tests/check-tumbleweed.sh
+```
+
+For a paired release, set `TUMBLEWEED_SNAPSHOT` to the date in the prepared VM's `/etc/swg/tumbleweed-snapshot`. Retain the verified image ID, the VM, their `/etc/swg/build-packages.txt` files and the source revisions. Promote the pair only after the following checks pass. Keep the previous working images available since the snapshot archive rotates.
+
 | Scenario | Required result |
 | --- | --- |
 | Cold boot | The database service starts without a login. The unprivileged game user can connect through the local socket. No game schema or configured checkout is baked into the image. |

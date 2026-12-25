@@ -41,6 +41,20 @@ class TemporaryInstall(unittest.TestCase):
 
 
 class ConfigTests(TemporaryInstall):
+    def test_tumbleweed_follows_ants_jdk_and_keeps_other_installations_explicit(self):
+        marker = Path("tumbleweed-snapshot")
+        with mock.patch.object(config, "TUMBLEWEED_SNAPSHOT", marker), \
+                mock.patch.dict(os.environ, SWG_ANT_JAVA_HOME=self.s["java_home"]):
+            config.save(self.s)
+            self.assertEqual(config.previous()["java_home.64"], "/opt/jdk")
+            marker.touch()
+            config.save(self.s)
+            self.assertEqual(config.previous()["java_home.64"], "${java.home}")
+            config.save(dict(self.s, java_home="/opt/custom"))
+            self.assertEqual(config.previous()["java_home.64"], "/opt/custom")
+            config.save(dict(self.s, db_backend="ORACLE"))
+            self.assertEqual(config.previous()["java_home.64"], "/opt/jdk")
+
     def test_new_local_profile_preserves_local_options_on_retry(self):
         self.configs()
         options = config.CONFIG / "localOptions.cfg"

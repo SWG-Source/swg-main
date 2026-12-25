@@ -22,7 +22,7 @@ if id swg >/dev/null 2>&1; then
         { echo "Use an unprivileged swg account with its own /home/swg directory." >&2; exit 1; }
 fi
 if [[ $mode == systemd ]]; then
-    bash leap-packages.sh
+    bash tumbleweed-packages.sh vm
 fi
 id swg >/dev/null 2>&1 || useradd -m -s /bin/bash swg
 install -d -m 0755 -o postgres -g postgres /run/postgresql
@@ -48,12 +48,10 @@ runuser -u swg -- "$pg/psql" -Xw -h /run/postgresql -d swg -c 'select current_us
 
 install -d /etc/swg
 install -m 0644 postgresql.properties /etc/swg/vm.properties
-echo 'java_home.64=/usr/lib64/jvm/java-17-openjdk-17' >> /etc/swg/vm.properties
+echo 'java_home.64=${java.home}' >> /etc/swg/vm.properties
 cat >/etc/profile.d/swg.sh <<'ENV'
-export JAVA_HOME=/usr/lib64/jvm/java-17-openjdk-17
-export PATH="/opt/swg/bin:$JAVA_HOME/bin:/usr/lib/postgresql19/bin:$PATH"
+export PATH="/usr/lib/postgresql19/bin:$PATH"
 export PGHOST=/run/postgresql
-export CMAKE_PREFIX_PATH=/opt/swg${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}
 ENV
 # Follow the image builder's checkout. An exported release uses master.
 branch=${SWG_INSTALL_BRANCH:-$(git -C .. symbolic-ref -q --short HEAD 2>/dev/null || echo master)}

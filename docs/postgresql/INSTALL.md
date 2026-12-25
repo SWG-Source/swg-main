@@ -38,21 +38,25 @@ The stock game configuration is for development. Review login, administrator pri
 
 ### Building the VM image
 
-This one-time work is for the image maintainer. Start with a clean x86-64 openSUSE Leap 16.1 system. Use a separate build checkout or the `installer` directory copied from the intended release. Run as root.
+This one-time work is for the image maintainer. Start with a clean x86-64 [openSUSE Tumbleweed VM](https://download.opensuse.org/tumbleweed/appliances/) from a recent published snapshot. Use a normal writable installation with systemd. Use a separate build checkout or the `installer` directory copied from the intended release. Run as root.
 
 ```sh
 SWG_INSTALL_BRANCH=postgresql bash installer/prepare-vm.sh
 ```
 
-Use `master` for a release after both repositories have landed. The script installs the [toolchain](../../installer/leap-packages.sh) and versioned PostgreSQL 19 packages from the openSUSE database project, initializes `/var/lib/pgsql/swg19`, enables `swg-postgresql.service`, and creates a dedicated database owned by the unprivileged `swg` role. Authentication uses the local socket under `/run/postgresql` and the Linux account of the same name. The database listens only on the local socket. No shared game database password is needed.
+Use `master` for a release after both repositories have landed. The script installs the [shared build tools](../../installer/tumbleweed-packages.sh) and PostgreSQL 19 from the snapshot's standard OSS repository, initializes `/var/lib/pgsql/swg19`, enables `swg-postgresql.service`, and creates a dedicated database owned by the unprivileged `swg` role. Authentication uses the local socket under `/run/postgresql` and the Linux account of the same name. The database listens only on the local socket. No shared game database password is needed.
 
-When the installed Kerberos runtime is ahead of the Leap development repository, the image recipe checks the signatures of matching curl and libpq development RPMs and stages just their headers in `/opt/swg`. The system runtime packages stay in place. Rebuild the image with matching development packages once they are available.
+Provisioning reads the snapshot date from `/etc/os-release` and uses the matching [openSUSE archive](https://download.opensuse.org/history/) for the entire transaction. It leaves the normal system repositories in place. If the date has expired, start from a current image or [update the clean system](https://doc.opensuse.org/documentation/tumbleweed/updating_upgrading_reverting/) with `zypper dup`, reboot and retry. Never mix Leap repositories with Tumbleweed.
+
+The compiler, JDK, Python 3, SQLite, PCRE2 and other libraries follow the distribution defaults. PostgreSQL stays on major 19. Record `/etc/swg/tumbleweed-snapshot` and `/etc/swg/build-packages.txt` with the release and use the same date for the [Docker build](../../docker/POSTGRESQL.md#tumbleweed-builds). The archive has limited retention, so keep the tested VM and Docker images.
+
+Install operating system updates separately from game updates. Back up the world and chat, stop the server, test the distribution upgrade on a copy and rebuild with `ant swg` before starting the updated server. Neither Ant nor the shortcut upgrades the OS or changes PostgreSQL major versions.
 
 The minimal test VM used 8.1 GiB of an 18 GiB root filesystem after a clean build. Leave additional room for a desktop, a second copy of binaries and data during updates, database growth and logs. Store backups outside the VM. Arrange a normal first login for `swg` in the appliance, including the desktop environment if the menu shortcut is wanted. Keep credentials and private Git configuration out of the image. Ship with an empty database and without a previously rendered checkout. After reboot, verify `systemctl is-active swg-postgresql` and, from a new `swg` login, `psql -XwAtc 'select current_user, current_database(), version()'`. The service should start automatically. Use a separate copy to run the full acceptance checks before distributing the image.
 
 ### Using a prepared host outside the VM
 
-Use a dedicated, empty UTF-8 PostgreSQL 19 database. Its owner needs `CREATE` on `public` and temporary table access. Keep `public` first in the search path. Install the build tools, matching libpq headers and client, a 64-bit JDK and the other dependencies listed in [leap-packages.sh](../../installer/leap-packages.sh). For review, use the paired branches after they are published.
+Use a dedicated, empty UTF-8 PostgreSQL 19 database. Its owner needs `CREATE` on `public` and temporary table access. Keep `public` first in the search path. Install the build tools, matching libpq headers and client, a 64-bit JDK and the other dependencies listed in [tumbleweed-packages.sh](../../installer/tumbleweed-packages.sh). For review, use the paired branches after they are published.
 
 ```sh
 git clone -b postgresql https://github.com/SWG-Source/swg-main.git
@@ -64,7 +68,8 @@ The `postgresql` parent selects `src/postgresql`. The release parent selects `sr
 ```properties
 db_backend = POSTGRESQL
 bits = 64
-java_home.64 = /usr/lib64/jvm/java-17-openjdk-17
+# Use the JDK running Ant. A site can also set an absolute JDK path.
+java_home.64 = ${java.home}
 dbip = 127.0.0.1
 pg_port = 5432
 pg_major = 19

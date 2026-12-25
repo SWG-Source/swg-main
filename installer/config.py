@@ -13,6 +13,7 @@ STATE = Path(".swg/install.properties")
 PENDING = Path(".swg/pending.properties")
 MIGRATION = Path(".swg/migration.properties")
 CONFIG = Path("exe/linux")
+TUMBLEWEED_SNAPSHOT = Path("/etc/swg/tumbleweed-snapshot")
 KEYS = ("db_backend", "bits", "dbip", "pg_port", "db_service", "db_username", "cluster_name")
 FILES = ("default.cfg", "localOptions.cfg", "nodes.cfg", "servercommon.cfg")
 
@@ -108,7 +109,13 @@ def save(settings, path=STATE):
         data += "pg_socket={}\n".format(pg_host(settings))
     for key in ("java_home", "oracle_home", "oracle_include"):
         if settings.get(key) and (key == "java_home" or settings["db_backend"] == "ORACLE"):
-            data += "{}.{}={}\n".format(key, settings["bits"], settings[key])
+            value = settings[key]
+            # Ant expands the VM's default before invoking us. Keep the
+            # expression across JDK upgrades, and preserve explicit overrides.
+            if (key == "java_home" and settings["db_backend"] == "POSTGRESQL"
+                    and value == os.environ.get("SWG_ANT_JAVA_HOME") and TUMBLEWEED_SNAPSHOT.is_file()):
+                value = "${java.home}"
+            data += "{}.{}={}\n".format(key, settings["bits"], value)
     data += "last_address={}\n".format(settings["address"])
     write_file(path, data.encode())
 

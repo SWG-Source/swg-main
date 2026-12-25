@@ -151,6 +151,7 @@
 				<env key="SWG_START_TIMEOUT" value="${start_timeout}"/>
 				<env key="SWG_STOP_TIMEOUT" value="${stop_timeout}"/>
 				<env key="SWG_JAVA_HOME" value="${java_home}"/>
+				<env key="SWG_ANT_JAVA_HOME" value="${java.home}"/>
 				<env key="SWG_ORACLE_HOME" value="${oracle_home}"/>
 				<env key="SWG_ORACLE_INCLUDE" value="${oracle_include}"/>
 				<env key="SWG_ADDRESS" value="${ADDR4}"/>
@@ -329,6 +330,8 @@
 			<env key="CXX" value="${cxx_compiler}" unless:true="${use_gcc}"/>
 			<env key="LDFLAGS" value="-L/usr/lib64"/>
 			<env key="CMAKE_PREFIX_PATH" value="/usr/lib64:/lib64" unless:set="env.CMAKE_PREFIX_PATH"/>
+			<!-- FindJNI caches versioned paths across JDK upgrades. -->
+			<arg value="-UJAVA_*" if:set="postgresql"/>
 			<arg value="-DSWG_DATABASE=${db_backend}"/>
 			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}" unless:set="postgresql"/>
 			<arg value="-DCMAKE_BUILD_TYPE=${src_build_type}"/>

@@ -159,9 +159,12 @@ def execute(action):
         return
     if s["db_backend"] == "POSTGRESQL" and Path("/etc/swg/vm.properties").exists():
         # Desktop launchers need not source /etc/profile.d.
-        os.environ["PATH"] = "/opt/swg/bin:/usr/lib/postgresql19/bin:" + os.environ["PATH"]
+        os.environ["PATH"] = "/usr/lib/postgresql19/bin:" + os.environ["PATH"]
         os.environ.setdefault("PGHOST", "/run/postgresql")
-        os.environ.setdefault("CMAKE_PREFIX_PATH", "/opt/swg")
+        if not config.TUMBLEWEED_SNAPSHOT.is_file():
+            # Existing Leap appliances staged GCC and some client headers here.
+            os.environ["PATH"] = "/opt/swg/bin:" + os.environ["PATH"]
+            os.environ.setdefault("CMAKE_PREFIX_PATH", "/opt/swg")
     if action == "stop":
         server.stop(int(s["stop_timeout"]))
         return

@@ -29,6 +29,22 @@ To customize the first installation, copy `docker/.env.postgresql.example` to `d
 
 Use `install` only for a new, empty destination. Normal starts and updates refuse a missing world or missing chat. For an existing installation, use `docker/postgresql19.sh stop swg`, `docker/postgresql19.sh logs --tail=20 swg` and `docker/postgresql19.sh up -d` to shut down, check the save and restart. Always retain the named volumes.
 
+## Tumbleweed builds
+
+The **game and importer** share the [VM installer](../installer/tumbleweed-packages.sh) for their build dependencies. The database services keep their official PostgreSQL 19 and 16 images and separate data volumes. The Oracle Dockerfile is unchanged.
+
+By default `install`, `prepare` and `update` pull the current Tumbleweed base. The build synchronizes that disposable base to the published OSS repository before installing packages, since the registry can publish a newer snapshot first. This may move some base packages back one snapshot. The host and existing database are unaffected.
+
+To match a VM release, read `/etc/swg/tumbleweed-snapshot` from the prepared VM and set `TUMBLEWEED_SNAPSHOT` to that eight-digit date in the project's environment file. Compose passes it to the game and importer. A dated build uses the corresponding image and signed [snapshot repository](https://download.opensuse.org/history/). Remove the override to resume rolling builds.
+
+For a clean toolchain check, run this from the repository root. Use `--build-arg TUMBLEWEED_SNAPSHOT=YYYYMMDD` to test a specific available snapshot.
+
+```sh
+docker build --pull --no-cache --target toolchain -f docker/Dockerfile.postgresql -t swg-toolchain-check .
+docker run --rm swg-toolchain-check cat /etc/swg/tumbleweed-snapshot
+docker run --rm swg-toolchain-check cat /etc/swg/build-packages.txt
+```
+
 ## Back up, restore and update
 
 Use an access-controlled backup directory outside the checkout. Stop all other writers as well. Check the end of the log for `Cluster saved and stopped` before copying data. Use the original project name and files, including any overrides.
