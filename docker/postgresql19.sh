@@ -5,6 +5,9 @@ caller=$PWD
 cd "$(dirname "$0")"
 umask 077
 envfile=.env.postgresql19
+# Compose gives exported shell variables priority over --env-file. An old
+# project's credentials must never silently replace the two saved passwords.
+unset SWG_PG_ADMIN_PASSWORD SWG_PG_PASSWORD
 if [[ ! -e $envfile ]]; then
     case "${1:-}" in
         install|prepare) ;;

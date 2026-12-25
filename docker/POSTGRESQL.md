@@ -23,7 +23,7 @@ docker/postgresql19.sh logs -f swg
 
 Wait for `Cluster swg is ready for players.` The default client address is `127.0.0.1` on port `44453`. The game also uses TCP and UDP ports 44451–44453 and 44462–44464. PostgreSQL has no published port.
 
-The wrapper initializes missing repositories, builds the checked-out code, starts the database, and explicitly creates the schema, cluster, templates and chat database before starting the game. It generates two independent random passwords in a private `docker/.env.postgresql19` if the file does not exist. Back up that file. Changing it later does not rotate the database passwords.
+The wrapper initializes missing repositories, builds the checked-out code, starts the database, and explicitly creates the schema, cluster, templates and chat database before starting the game. It generates two independent random passwords in a private `docker/.env.postgresql19` if the file does not exist. The wrapper always reads these passwords from that file, even in a shell with credentials exported for another project. Back up the file. Changing it later does not rotate the database passwords.
 
 To customize the first installation, copy `docker/.env.postgresql.example` to `docker/.env.postgresql19` with permissions `0600` first. Set both passwords to different random values. Set `SWG_PUBLIC_IP` to the local IPv4 address clients will reach, `SWG_CLUSTER` to the intended cluster and `MAKE_JOBS` to the desired parallel build count. Keep the ports separate from an existing server. The image uses clean configuration templates so a native checkout's rendered database passwords are never required by the Docker build.
 
