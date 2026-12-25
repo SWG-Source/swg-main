@@ -1,3 +1,4 @@
 #!/bin/bash
-
-ant start
+set -e
+cd "$(dirname "$0")"
+exec ant start

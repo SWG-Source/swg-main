@@ -142,7 +142,7 @@ print "\t}\n";
 print "}\n";
 
 select $old;
-close(OUTPUT);
+close(OUTPUT) or die "Failed writing the CRC table\n";
 
 if ($outputFileName =~ /\.mif/)
 {
@@ -151,7 +151,7 @@ if ($outputFileName =~ /\.mif/)
 else
 {
 	print $outputFileName, "\n";
-	system("Miff -i tempfile -o $outputFileName");
+	system("Miff", "-i", "tempfile", "-o", $outputFileName) == 0 or die "Miff failed for $outputFileName\n";
 	unlink("tempfile");
 }
 
@@ -164,5 +164,5 @@ if ($tab)
 			print OUTPUT $_, "\t", $crc{$_}, "\n";
 		}
 
-	close(OUTPUT);
+	close(OUTPUT) or die "Failed writing the CRC table\n";
 }

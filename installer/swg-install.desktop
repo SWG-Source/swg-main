@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install SWG Server
+Comment=Download, build and install the server with PostgreSQL 19
+Exec=/usr/local/bin/swg-install
+Terminal=true
+Categories=Development;

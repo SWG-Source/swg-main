@@ -37,6 +37,8 @@ def build_table(type, objs):
 		p.stdin.write('{}\n'.format(obj).encode('utf-8'))
 
 	p.communicate()
+	if p.returncode:
+		raise SystemExit(p.returncode)
 
 serverobjs = []
 sharedobjs = []

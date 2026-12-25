@@ -42,3 +42,5 @@ for obj in allobjs:
 	p.stdin.write('{}\n'.format(obj).encode('utf-8'))
 
 p.communicate()
+if p.returncode:
+	raise SystemExit(p.returncode)

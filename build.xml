@@ -3,12 +3,46 @@
 	<description>
 		This build file will build all aspects of the SWG Source Code.  Created by Cekis (cekisswg@gmail.com).
 	</description>
-	<!-- Get our host info -->
-	<hostinfo/>
 
-	<!-- Property File -->
-	<property file="local.properties" />
-	<property file="build.properties" />
+	<!-- Command line and local overrides take precedence. Verify the saved
+	     installation and CMake cache before building or touching the world. -->
+	<property file="local.properties"/>
+	<property file=".swg/install.properties"/>
+	<property file=".swg/pending.properties"/>
+	<property file=".swg/migration.properties"/>
+	<property name="bind_interface" value=""/>
+	<exec executable="python3" failonerror="true" outputproperty="installation.defaults">
+		<arg value="-B"/><arg value="installer/install_profile.py"/><arg value="${ant.project.invoked-targets}"/>
+		<arg value="${bind_interface}"/>
+	</exec>
+	<loadproperties><string value="${installation.defaults}"/></loadproperties>
+	<condition property="fresh.profile">
+		<and><equals arg1="${install.profile}" arg2="fresh"/><not><isset property="db_backend"/></not></and>
+	</condition>
+	<property file="installer/postgresql.properties" if:set="fresh.profile"/>
+	<condition property="pg.selected"><equals arg1="${db_backend}" arg2="POSTGRESQL" casesensitive="false"/></condition>
+	<property file="/etc/swg/vm.properties" if:set="pg.selected"/>
+	<property name="db_password" value="@libpq" if:set="pg.selected"/>
+	<condition property="bits" value="64">
+		<or><isset property="pg.selected"/><equals arg1="${install.profile}" arg2="legacy64"/></or>
+	</condition>
+
+	<!-- On the review branch the matching source is also named postgresql.
+	     Master builds and explicit overrides retain their normal branches. -->
+	<available file=".git" property="has.git"/>
+	<exec executable="git" outputproperty="current.branch" if:set="has.git">
+		<arg line="symbolic-ref -q --short HEAD"/>
+	</exec>
+	<condition property="review.branch"><equals arg1="${current.branch}" arg2="postgresql"/></condition>
+	<property name="swg_main_branch" value="postgresql" if:set="review.branch"/>
+	<property name="src_branch" value="postgresql" if:set="review.branch"/>
+	<property file="build.properties"/>
+	<property name="pg_major" value="0"/>
+	<property name="station_id_scheme" value=""/>
+	<property name="start_timeout" value="600"/>
+	<property name="stop_timeout" value="240"/>
+	<property name="fetch_dsrc_branch" value="false"/>
+	<property name="fetch_serverdata_branch" value="false"/>
 
 	<!-- Global Properties -->
 	<property name="build" location="${basedir}/build"/>
@@ -22,7 +56,6 @@
 	<fail message="db_backend must be ORACLE or POSTGRESQL">
 		<condition><and><not><isset property="postgresql"/></not><not><equals arg1="${db_backend}" arg2="ORACLE" casesensitive="false"/></not></and></condition>
 	</fail>
-	<property name="service_name" value="//${dbip}/${db_service}"/>
 
 	<!-- Setup Source Directories -->
 	<property name="exe" location="${basedir}/exe"/>
@@ -90,15 +123,63 @@
 		<echo unless:set="postgresql">Oracle Include: ${oracle_include}</echo>
 	</target>
 
+	<!-- Do not dump the environment or credentials to the build log. -->
 	<target name="echoprops">
-		<echoproperties/>
-		<echo>IP Address: ${ADDR4}</echo>
+		<echo>SWG ${bits}-bit ${db_backend}. Use ant swg for setup or ant update_swg for updates.</echo>
 	</target>
 
-	<target name="swg" description="builds the entire SWG codebase for the first run" depends="clean,git_update_submods,update_configs,create_database,compile">
+	<macrodef name="swg-action">
+		<attribute name="name"/>
+		<sequential>
+			<exec executable="python3" failonerror="true">
+				<arg value="-B"/><arg value="installer/build.py"/><arg value="@{name}"/>
+				<env key="SWG_DB_BACKEND" value="${db_backend}"/>
+				<env key="SWG_BITS" value="${bits}"/>
+				<env key="SWG_DBIP" value="${dbip}"/>
+				<env key="SWG_DB_USERNAME" value="${db_username}"/>
+				<env key="SWG_DB_SERVICE" value="${db_service}"/>
+				<env key="SWG_DB_PASSWORD" value="${db_password}"/>
+				<env key="SWG_PG_PORT" value="${pg_port}"/>
+				<env key="SWG_PG_MAJOR" value="${pg_major}"/>
+				<env key="SWG_CLUSTER_NAME" value="${cluster_name}"/>
+				<env key="SWG_STATION_ID_SCHEME" value="${station_id_scheme}"/>
+				<env key="SWG_MAX_CHARACTERS_PER_ACCOUNT" value="${max_characters_per_account}"/>
+				<env key="SWG_MAX_CHARACTERS_PER_CLUSTER" value="${max_characters_per_cluster}"/>
+				<env key="SWG_CHARACTER_SLOTS" value="${character_slots}"/>
+				<env key="SWG_SRC_BUILD_TYPE" value="${src_build_type}"/>
+				<env key="SWG_COMPILER" value="${compiler}"/>
+				<env key="SWG_START_TIMEOUT" value="${start_timeout}"/>
+				<env key="SWG_STOP_TIMEOUT" value="${stop_timeout}"/>
+				<env key="SWG_JAVA_HOME" value="${java_home}"/>
+				<env key="SWG_ORACLE_HOME" value="${oracle_home}"/>
+				<env key="SWG_ORACLE_INCLUDE" value="${oracle_include}"/>
+				<env key="SWG_ADDRESS" value="${ADDR4}"/>
+				<env key="SWG_INTERFACE" value="${bind_interface}"/>
+				<env key="SWG_NPROC" value="${nproc}" if:set="nproc"/>
+			</exec>
+		</sequential>
+	</macrodef>
+
+	<target name="-stopped" depends="init"><swg-action name="stopped"/></target>
+	<target name="swg" description="Install or rebuild the world without cleaning an existing server"
+	        depends="-stopped,git_update_submods,get_num_procs">
+		<swg-action name="install"/>
+	</target>
+	<target name="prepare_migration" description="Build a separate server without initializing its database"
+	        depends="-stopped,git_update_submods,get_num_procs">
+		<swg-action name="prepare_migration"/>
 	</target>
 
-	<!-- Clean simply calls the other clean targets -->
+	<target name="migrate_check" description="Verify an Oracle copy into an empty PostgreSQL destination and roll it back" depends="-stopped">
+		<swg-action name="migrate_check"/>
+	</target>
+	<target name="migrate_commit" description="Repeat a verified offline migration and commit the copy" depends="-stopped">
+		<swg-action name="migrate_commit"/>
+	</target>
+	<target name="migrate_activate" description="Retry activation after a completed copy" depends="-stopped">
+		<swg-action name="migrate_activate"/>
+	</target>
+
 	<target name="clean" depends="clean_src,clean_dsrc,init">
 	</target>
 
@@ -187,102 +268,28 @@
 		<echo>We have ${nproc} processors (cores) to use.</echo>
 	</target>
 	
-	<target name="git_update_submod_src_check" description="Check if the src_branch property is set">
-		<condition property="src_branch_is_set" else="false">
-			<isset property="src_branch"/>
-		</condition>
-	</target>
-	
-	<target name="git_update_submod_src" description="Checkout the src branch" depends="git_update_submod_src_check" if="src_branch_is_set">
-		<git-checkout branch="${src_branch}" dir="${src}"/>
-	</target>
-	
-	<target name="git_update_submod_dsrc_check" description="Check if the dsrc_branch property is set">
-		<condition property="dsrc_branch_is_set" else="false">
-			<isset property="dsrc_branch"/>
-		</condition>
-	</target>
-	
-	<target name="git_update_submod_dsrc" description="Checkout the dsrc branch" depends="git_update_submod_dsrc_check" if="dsrc_branch_is_set">
-		<git-checkout branch="${dsrc_branch}" dir="${dsrc}" fetch="${fetch_dsrc_branch}"/>
-	</target>
-	
-	<target name="git_update_submod_configs_check" description="Check if the configs_branch property is set">
-		<condition property="configs_branch_is_set" else="false">
-			<isset property="configs_branch"/>
-		</condition>
-	</target>
-	
-	<target name="git_update_submod_configs" description="Checkout the configs branch" depends="git_update_submod_configs_check" if="configs_branch_is_set">
-		<git-checkout branch="${configs_branch}" dir="${basedir}/exe"/>
-	</target>
-	
-	<target name="git_update_submod_serverdata_check" description="Check if the serverdata_branch property is set">
-		<condition property="serverdata_branch_is_set" else="false">
-			<isset property="serverdata_branch"/>
-		</condition>
-	</target>
-	
-	<target name="git_update_submod_serverdata" description="Checkout the serverdata branch" depends="git_update_submod_serverdata_check" if="serverdata_branch_is_set">
-		<git-checkout branch="${serverdata_branch}" dir="${serverdata}" fetch="${fetch_serverdata_branch}"/>
-	</target>
-	
-	<target name="git_update_submod_stationapi_check" description="Check if the stationapi_branch property is set">
-		<condition property="stationapi_branch_is_set" else="false">
-			<isset property="stationapi_branch"/>
-		</condition>
-	</target>
-	
-	<target name="git_update_submod_stationapi" description="Checkout the stationapi branch" depends="git_update_submod_stationapi_check" if="stationapi_branch_is_set">
-		<git-checkout branch="${stationapi_branch}" dir="${stationapi}"/>
-	</target>
-	
-	<target name="git_update_submods" description="Pull down the sub-modules for swg-main">
-		<git-update-submods dir="${basedir}"/>
-		<antcall target="git_update_submod_src"/>
-		<antcall target="git_update_submod_dsrc"/>
-		<antcall target="git_update_submod_configs"/>
-		<antcall target="git_update_submod_serverdata"/>
-		<antcall target="git_update_submod_stationapi"/>
-	</target>
+	<macrodef name="sync-modules">
+		<attribute name="mode"/>
+		<sequential>
+			<exec executable="python3" failonerror="true">
+				<arg value="installer/sync.py"/><arg value="@{mode}"/>
+				<arg value="${src_branch}"/><arg value="${dsrc_branch}"/><arg value="${configs_branch}"/>
+				<arg value="${serverdata_branch}"/><arg value="${stationapi_branch}"/>
+				<arg value="${fetch_dsrc_branch}"/><arg value="${fetch_serverdata_branch}"/>
+			</exec>
+		</sequential>
+	</macrodef>
 
-	<target name="update_configs" description="updates the configuration files with the desired settings" if="firstrun">
-		<replace dir="${exe}" propertyFile="${basedir}/build.properties">
-			<include name="**/*.cfg"/>
-			<replacefilter token="CLUSTERNAME" value="${cluster_name}"/>
-			<replacefilter token="HOSTIP" value="${ADDR4}"/>
-			<replacefilter token="DBUSERNAME" value="${db_username}"/>
-			<replacefilter token="DBSERVICE" value="${service_name}"/>
-			<replacefilter token="DBPASSWORD" value="${db_password}"/>
-		</replace>
-		<!-- Older config revisions ship a literal Oracle DSN. -->
-		<replaceregexp file="${exe}/linux/default.cfg" byline="true" match="^DSN=.*" replace="DSN=postgresql://${dbip}:${pg_port}/${db_service}" if:set="postgresql"/>
-		<replaceregexp file="${exe}/linux/servercommon.cfg" byline="true" match="^databaseProtocol=.*" replace="databaseProtocol=POSTGRESQL" if:set="postgresql"/>
-		<antcall target="set_ubuntu_cfg"/>
+	<target name="git_update_submods" description="Initialize missing submodules and select the configured revisions">
+		<sync-modules mode="checkout"/>
 	</target>
-
-	<exec executable="bash" outputproperty="os_version_id">
-		<arg value="-c"/>
-		<arg value="source /etc/os-release &amp;&amp; echo $VERSION_ID"/>
-	</exec>
-
-	<condition property="is_ubuntu18">
-		<equals arg1="${os_version_id}" arg2="18.04"/>
-	</condition>
-
-	<target name="set_ubuntu_cfg" depends="init" if="is_ubuntu18">
-		<replace dir="${exe}">
-			<include name="**/*.cfg"/>
-			<replacefilter token="environmentVariable=PATH+=/usr/java/bin:./" value="environmentVariable=PATH+=/usr/lib/jvm/java-11-openjdk-${java_arch}/bin:./"/>
-			<replacefilter token="environmentVariable=LD_LIBRARY_PATH+=/usr/java/lib:/usr/java/lib/server:./" value="environmentVariable=LD_LIBRARY_PATH+=/usr/lib/jvm/java-11-openjdk-${java_arch}/lib:/usr/lib/jvm/java-11-openjdk-${java_arch}/lib/server:./"/>
-			<!-- Also fix configs already rewritten for the other bitness. -->
-			<replacefilter token="/usr/lib/jvm/java-11-openjdk-i386" value="/usr/lib/jvm/java-11-openjdk-${java_arch}"/>
-			<replacefilter token="/usr/lib/jvm/java-11-openjdk-amd64" value="/usr/lib/jvm/java-11-openjdk-${java_arch}"/>
-		</replace>
+	<target name="update_configs" depends="init" description="Render connection settings without replacing local options">
+		<swg-action name="update_configs"/>
 	</target>
 
 	<!-- Creates the Make files for our SRC that will be used during compile stage -->
 	<target name="prepare_src" depends="init,get_arch,set_compiler" description="compile server code">
+		<swg-action name="check_build"/>
 		<antcall target="prepare_src_x86_32" if:true="${compile.x86_32}"/>
 		<antcall target="prepare_src_x86_64" if:true="${compile.x86_64}"/>
 		<antcall target="prepare_src_ni" unless:true="${compile.x86}"/>
@@ -319,7 +326,7 @@
 			<env key="CC" value="${cc_compiler}" unless:true="${use_gcc}"/>
 			<env key="CXX" value="${cxx_compiler}" unless:true="${use_gcc}"/>
 			<env key="LDFLAGS" value="-L/usr/lib64"/>
-			<env key="CMAKE_PREFIX_PATH" value="/usr/lib64:/lib64"/>
+			<env key="CMAKE_PREFIX_PATH" value="/usr/lib64:/lib64" unless:set="env.CMAKE_PREFIX_PATH"/>
 			<arg value="-DSWG_DATABASE=${db_backend}"/>
 			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}" unless:set="postgresql"/>
 			<arg value="-DCMAKE_BUILD_TYPE=${src_build_type}"/>
@@ -392,9 +399,12 @@
 			<arg value="--build"/>
 			<arg value="."/>
 		</exec>
-		<copy file="${stationapi}/extras/logger.cfg.dist" tofile="${basedir}/chat/etc/stationapi/logger.cfg"/>
-		<copy file="${stationapi}/extras/swgchat.cfg.dist" tofile="${basedir}/chat/etc/stationapi/swgchat.cfg"/>
-		<copy file="${stationapi}/extras/stationchat.db.dist" tofile="${basedir}/chat/var/stationapi/stationchat.db" failonerror="false"/>
+		<available file="${basedir}/chat/etc/stationapi/logger.cfg" property="chat.logger"/>
+		<available file="${basedir}/chat/etc/stationapi/swgchat.cfg" property="chat.config"/>
+		<available file="${basedir}/chat/var/stationapi/stationchat.db" property="chat.database"/>
+		<copy file="${stationapi}/extras/logger.cfg.dist" tofile="${basedir}/chat/etc/stationapi/logger.cfg" unless:set="chat.logger"/>
+		<copy file="${stationapi}/extras/swgchat.cfg.dist" tofile="${basedir}/chat/etc/stationapi/swgchat.cfg" unless:set="chat.config"/>
+		<copy file="${stationapi}/extras/stationchat.db.dist" tofile="${basedir}/chat/var/stationapi/stationchat.db" unless:set="chat.database"/>
 		<copy file="${stationapi}/extras/init_database.sql" tofile="${basedir}/chat/init_database.sql"/>
 	</target>
 	
@@ -406,22 +416,24 @@
 		<antcall target="create_symlinks"/>
 	</target>
 
-	<!-- Compiles all code necessary for server execution -->
-	<target name="compile" depends="compile_src,compile_chat,compile_java,compile_miff,compile_tab,compile_tpf,load_templates">
-		<antcall target="label_station_id_scheme"/>
+	<target name="build_only" description="Compile server, chat, scripts and data without database writes"
+	        depends="compile_src,compile_chat,compile_java,process_templates">
+		<swg-action name="validate_outputs"/>
+	</target>
+	<target name="compile" description="Build and add templates on an initialized world"
+	        depends="build_only,load_templates,label_station_id_scheme"/>
+
+	<!-- Mirror directories once, without creating a temporary file per input. -->
+	<target name="-data_dirs">
+		<copy todir="${data}" includeemptydirs="true">
+			<fileset dir="${dsrc}"><type type="dir"/></fileset>
+		</copy>
 	</target>
 
 	<!-- Compiles all .mif files -->
-	<target name="compile_miff">
+	<target name="compile_miff" depends="-data_dirs">
 		<fileset id="miff_files" dir="${dsrc}" includes="**/*.mif" excludes="**/asset_customization_manager.mif"/>
-		<touch mkdirs="true" verbose="false">
-		  <fileset refid="miff_files"/>
-		  <mapper type="glob" from="*.mif" to="${data}/*/.tmp" />
-		</touch>
-		<delete>
-		  <fileset dir="${data}" includes="**/.tmp"/>
-		</delete>
-		<apply executable="./Miff" dir="${tools_home}" dest="${data}" parallel="false" type="file">
+		<apply executable="./Miff" failonerror="true" dir="${tools_home}" dest="${data}" parallel="false" type="file">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<arg value="-i"/>
 			<srcfile prefix="&quot;" suffix="&quot;"/>
@@ -430,21 +442,13 @@
 			<fileset refid="miff_files"/>
 			<mapper type="glob" from="*.mif" to="*.iff"/>
 		</apply>
-		<antcall target="cleanup"/>
 	</target>
 
 	<!-- Compiles all .tab files -->
-	<target name="compile_tab">
+	<target name="compile_tab" depends="-data_dirs">
 		<property name="server_datatables" location="${dsrc_server}/datatables"/>
 		<property name="shared_datatables" location="${dsrc_shared}/datatables"/>
 		<property name="include_datatables" location="${shared_datatables}/include"/>
-		<touch mkdirs="true" verbose="false">
-			<fileset dir="${dsrc}" includes="**/*.tab"/>
-			<mapper type="glob" from="*.tab" to="${data}/*/.tmp" />
-		</touch>
-		<delete>
-			<fileset dir="${data}" includes="**/.tmp"/>
-		</delete>
 		<apply executable="./DataTableTool" dir="${tools_home}" dest="${data}" parallel="false" type="file" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<arg value="-i"/>
@@ -456,27 +460,20 @@
 			<fileset dir="${dsrc}" includes="**/*.tab" excludes="**/object_template_crc_string_table.tab,**/quest_crc_string_table.tab"/>
 			<mapper type="glob" from="*.tab" to="*.iff"/>
 		</apply>
-		<antcall target="cleanup"/>
 	</target>
 
 	<!-- Compiles all Template Files (.tpf) -->
-	<target name="compile_tpf" description="compile the template files (*.tpf) into .iff">
+	<target name="compile_tpf" depends="-data_dirs" description="compile the template files (*.tpf) into .iff">
 		<echo message="Looking for Template Files to compile... please wait..."/>
-		<touch mkdirs="true" verbose="false">
-			<fileset dir="${dsrc}" includes="**/*.tpf"/>
-			<mapper type="glob" from="*.tpf" to="${data}/*/.tmp" />
-		</touch>
-		<delete>
-			<fileset dir="${data}" includes="**/.tmp"/>
-		</delete>
-		<apply executable="${tools_home}/TemplateCompiler" dir="${basedir}" dest="${basedir}" parallel="false" type="file" failonerror="false" relative="true">
+		<!-- TemplateCompiler accepts a list and stops at the first error.
+		     Batch inputs so a clean VM need not launch over 60,000 processes. -->
+		<apply executable="${tools_home}/TemplateCompiler" dir="${basedir}" dest="${basedir}" parallel="true" maxparallel="100" type="file" failonerror="true" relative="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<arg value="-compile"/>
 			<srcfile/>
 			<fileset dir="${basedir}" includes="${dsrc}/**/*.tpf"/>
 			<mapper type="glob" from="${dsrc}/*.tpf" to="${data}/*.iff"/>
 		</apply>
-		<antcall target="cleanup"/>
 	</target>
 	
 	<!-- Compiles all Template Definition Files (.tdf) -->
@@ -489,7 +486,7 @@
 		<delete>
 			<fileset dir="${data}" includes="**/.tmp"/>
 		</delete>
-		<apply executable="${tools_home}/TemplateDefinitionCompiler" dir="${basedir}" dest="${basedir}" parallel="false" type="file" failonerror="false" relative="true">
+		<apply executable="${tools_home}/TemplateDefinitionCompiler" dir="${basedir}" dest="${basedir}" parallel="false" type="file" failonerror="true" relative="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<arg value="-compile"/>
 			<srcfile/>
@@ -501,242 +498,62 @@
 	-->
 	<!-- Creates the Object Template CRC file -->
 	<target name="build_object_template_crc" description="creates the object template crc file" depends="compile_tpf, compile_miff">
-		<exec executable="utils/build_object_template_crc_string_tables.py" dir="${basedir}">
+		<exec executable="utils/build_object_template_crc_string_tables.py" dir="${basedir}" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 		</exec>
 	</target>
 
 	<!-- Creates the Quest CRC file -->
 	<target name="build_quest_crc" description="creates the quest crc file" depends="compile_tab">
-		<exec executable="utils/build_quest_crc_string_tables.py" dir="${basedir}">
+		<exec executable="utils/build_quest_crc_string_tables.py" dir="${basedir}" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 		</exec>
 	</target>
 
 	<!-- Creates the Planet CRC file -->
 	<target name="build_planet_crc" description="creates the planet crc file" depends="compile_tab">
-		<exec executable="utils/build_planet_crc_string_tables.py" dir="${basedir}">
+		<exec executable="utils/build_planet_crc_string_tables.py" dir="${basedir}" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 		</exec>
 	</target>
 
 	<!-- Creates SQL (insert statements) to get all the CRC Templates into the database -->
 	<target name="process_templates" description="generates sql from generated crc files" depends="build_object_template_crc,build_quest_crc">
-		<exec executable="perl" dir="${basedir}/src/game/server/database/templates" input="${object_crc_file}" output="${templates_sql_file}" failonerror="true">
+		<exec executable="perl" dir="${basedir}/src/game/server/database/templates" input="${object_crc_file}" output="${templates_sql_file}.tmp" failonerror="true">
 			<env key="PATH" value="${env.PATH}:${tools_home}"/>
 			<arg value="processTemplateList.pl"/>
 			<arg value="--postgresql" if:set="postgresql"/>
 		</exec>
+		<move file="${templates_sql_file}.tmp" tofile="${templates_sql_file}" overwrite="true" failonerror="true"/>
 	</target>
 
-	<!-- libpq uses the same endpoint as the server. Keep the password out of command arguments. -->
-	<condition property="postgres.config_password">
-		<not><equals arg1="${db_password}" arg2="@libpq"/></not>
-	</condition>
-	<macrodef name="postgres">
-		<attribute name="action"/>
-		<sequential>
-			<exec executable="bash" failonerror="true">
-				<env key="PGHOST" value="${dbip}"/>
-				<env key="PGPORT" value="${pg_port}"/>
-				<env key="PGUSER" value="${db_username}"/>
-				<env key="PGDATABASE" value="${db_service}"/>
-				<env key="PGPASSWORD" value="${db_password}" if:set="postgres.config_password"/>
-				<env key="SWG_CLUSTER" value="${cluster_name}"/>
-				<env key="SWG_ADDRESS" value="${ADDR4}"/>
-				<env key="SWG_ACCOUNT_LIMIT" value="${max_characters_per_account}"/>
-				<env key="SWG_CLUSTER_LIMIT" value="${max_characters_per_cluster}"/>
-				<env key="SWG_SLOTS" value="${character_slots}"/>
-				<arg value="${src}/game/server/database/postgresql/manage.sh"/>
-				<arg value="@{action}"/>
-				<arg value="${templates_sql_file}"/>
-			</exec>
-		</sequential>
-	</macrodef>
-
-	<target name="postgres_boot" if="postgresql" description="Install or check PostgreSQL, load missing templates and refresh the cluster address">
-		<postgres action="boot"/>
+	<target name="postgres_boot" description="Validate and refresh an existing PostgreSQL world" depends="init">
+		<swg-action name="postgres_boot"/>
 	</target>
-
-	<target name="load_templates" description="loads generated templates into the database" depends="process_templates">
-		<postgres action="templates" if:set="postgresql"/>
-		<exec executable="sqlplus" dir="${build}" unless:set="postgresql">
-			<arg value="${db_username}/${db_password}@${dbip}/${db_service}"/>
-			<arg value="@${templates_sql_file}"/>
-		</exec>
+	<target name="load_templates" description="Install additional validated templates" depends="init,process_templates">
+		<swg-action name="load_templates"/>
 	</target>
-
-	<!-- Target used to create database tables -->
-	<target name="create_database" description="creates database tables from existing sql scripts" depends="init" if="firstrun">
-		<postgres action="install" if:set="postgresql"/>
-		<antcall target="oracle_create_database" unless:set="postgresql"/>
+	<target name="create_database" description="Explicitly initialize an empty database" depends="init">
+		<swg-action name="create_database"/>
 	</target>
-
-	<target name="oracle_create_database" unless="postgresql">
-		<replace file="build.properties" token="firstrun = true" value="firstrun = false"/>
-		<exec executable="perl" dir="${basedir}/src/game/server/database/build/linux">
-			<env key="PATH" value="${env.PATH}:${tools_home}"/>
-			<arg value="database_update.pl"/>
-			<arg value="--username=${db_username}"/>
-			<arg value="--password=${db_password}"/>
-			<arg value="--service=${dbip}/${db_service}"/>
-			<arg value="--goldusername=${db_username}"/>
-			<arg value="--loginusername=${db_username}"/>
-			<arg value="--createnewcluster"/>
-			<arg value="--packages"/>
-		</exec>
-		<antcall target="add_new_cluster"/>
-		<antcall target="configure_limits"/>
-		<antcall target="update_database"/>
+	<target name="update_database" description="Apply database updates to an existing world" depends="init">
+		<swg-action name="update_database"/>
 	</target>
-
-	<!-- Target used to update the game database with the latest changes -->
-	<target name="update_database" description="runs the database update script to acquire the latest changes to the database">
-		<postgres action="install" if:set="postgresql"/>
-		<antcall target="oracle_update_database" unless:set="postgresql"/>
+	<target name="label_station_id_scheme" description="Verify or label account IDs without re-keying" depends="init">
+		<swg-action name="label_station_id_scheme"/>
 	</target>
-
-	<target name="oracle_update_database" unless="postgresql">
-		<replace file="build.properties" token="firstrun = true" value="firstrun = false"/>
-		<exec executable="perl" dir="${basedir}/src/game/server/database/build/linux">
-			<env key="PATH" value="${env.PATH}:${tools_home}"/>
-			<arg value="database_update.pl"/>
-			<arg value="--username=${db_username}"/>
-			<arg value="--password=${db_password}"/>
-			<arg value="--service=${dbip}/${db_service}"/>
-			<arg value="--goldusername=${db_username}"/>
-			<arg value="--loginusername=${db_username}"/>
-			<arg value="--delta"/>
-		</exec>
-		<!-- Label a database update 272 left unlabelled. Needs the compiled
-		     stationIdScheme; before the first compile, compile runs it. -->
-		<available property="sid.tool.built" file="${tools_home}/stationIdScheme"/>
-		<antcall target="label_station_id_scheme" if:set="sid.tool.built"/>
-		<echo unless:set="sid.tool.built" message="stationIdScheme is not built yet; the station id scheme is checked after compiling."/>
+	<target name="add_new_cluster" description="Explicitly add a cluster" depends="init">
+		<swg-action name="add_new_cluster"/>
 	</target>
-	
-	<!-- Labels an existing login database with the rule its station ids were
-	     created with (database update 272; see
-	     src/game/server/database/tools/station_id_scheme/README.md).
-	     update_database runs it automatically. It exports the station ids and
-	     lets stationIdScheme classify them. When the evidence is incomplete
-	     (usual for older servers) it records station_id_scheme from the
-	     properties, gcc32 by default: the rule every 32-bit server used.
-	     stationIdScheme refuses that if any account proves the other rule.
-	     A database the 64-bit branch created before the fix sets
-	     station_id_scheme = gcc64 in local.properties. -->
-	<target name="station_id_scheme_check" depends="init,oracle_station_id_scheme_check">
-		<postgres action="check" if:set="postgresql"/>
-		<property name="sid.skip" value="true" if:set="postgresql"/>
+	<target name="configure_limits" description="Set character limits explicitly" depends="init">
+		<swg-action name="configure_limits"/>
 	</target>
-
-	<target name="oracle_station_id_scheme_check" unless="postgresql">
-		<property name="sid_dir" location="${build}/station_id_scheme"/>
-		<property name="sid_tool" location="${tools_home}/stationIdScheme"/>
-		<exec executable="sqlplus" outputproperty="sid.existing" resultproperty="sid.query.rc" failonerror="false" inputstring="set heading off feedback off pagesize 0&#10;whenever sqlerror exit failure&#10;select scheme || ' (' || basis || ', ' || to_char(recorded_at, 'YYYY-MM-DD') || ')' from station_id_scheme;&#10;exit&#10;">
-			<arg value="-s"/>
-			<arg value="-L"/>
-			<arg value="${db_username}/${db_password}@${dbip}/${db_service}"/>
-		</exec>
-		<condition property="sid.labelled"><matches string="${sid.existing}" pattern="gcc(32|64)"/></condition>
-		<condition property="sid.no_table"><not><equals arg1="${sid.query.rc}" arg2="0"/></not></condition>
-		<condition property="sid.skip"><or><isset property="sid.labelled"/><isset property="sid.no_table"/></or></condition>
-		<echo if:set="sid.labelled" message="Station id scheme: ${sid.existing}."/>
-		<echo if:set="sid.no_table" message="No station_id_scheme table yet (or the database is unreachable); run ant update_database to apply update 272 and label it."/>
-	</target>
-
-	<target name="label_station_id_scheme" description="labels an existing login database with its station id scheme (after update 272)" depends="station_id_scheme_check" unless="sid.skip">
-		<fail message="${sid_tool} not found; run ant compile_src, then ant label_station_id_scheme.">
-			<condition><not><available file="${sid_tool}"/></not></condition>
-		</fail>
-		<mkdir dir="${sid_dir}"/>
-		<delete file="${sid_dir}/label.sql" quiet="true"/>
-		<exec executable="sqlplus" dir="${src}/game/server/database/tools/station_id_scheme" output="${sid_dir}/ids.tsv" failonerror="true">
-			<arg value="-s"/>
-			<arg value="-L"/>
-			<arg value="${db_username}/${db_password}@${dbip}/${db_service}"/>
-			<arg value="@export.sql"/>
-		</exec>
-		<exec executable="${sid_tool}" input="${sid_dir}/ids.tsv" output="${sid_dir}/label.sql" error="${sid_dir}/report.txt" resultproperty="sid.classify.rc">
-			<arg value="classify"/>
-		</exec>
-		<condition property="sid.undecided"><not><equals arg1="${sid.classify.rc}" arg2="0"/></not></condition>
-		<fail message="The evidence does not decide the station id scheme and station_id_scheme is not set. Set station_id_scheme = gcc32 in local.properties if this database only ever ran 32-bit builds (gcc64 if the 64-bit branch created it before the fix). Report: ${sid_dir}/report.txt">
-			<condition><and><isset property="sid.undecided"/><not><isset property="station_id_scheme"/></not></and></condition>
-		</fail>
-		<exec executable="${sid_tool}" input="${sid_dir}/ids.tsv" output="${sid_dir}/label.sql" error="${sid_dir}/assert.txt" resultproperty="sid.assert.rc" if:set="sid.undecided">
-			<arg value="assert"/>
-			<arg value="${station_id_scheme}"/>
-		</exec>
-		<loadfile property="sid.report" srcFile="${sid_dir}/report.txt" quiet="true"/>
-		<loadfile property="sid.assert" srcFile="${sid_dir}/assert.txt" quiet="true" if:set="sid.undecided"/>
-		<echo message="${sid.report}" unless:set="sid.undecided"/>
-		<echo message="${sid.assert}" if:set="sid.undecided"/>
-		<fail message="stationIdScheme refused to record ${station_id_scheme}: some accounts prove the other rule. Do not start the LoginServer; see ${sid_dir}/report.txt and the README.">
-			<condition><and><isset property="sid.assert.rc"/><not><equals arg1="${sid.assert.rc}" arg2="0"/></not></and></condition>
-		</fail>
-		<exec executable="sqlplus" dir="${sid_dir}" failonerror="true">
-			<arg value="-s"/>
-			<arg value="-L"/>
-			<arg value="${db_username}/${db_password}@${dbip}/${db_service}"/>
-			<arg value="@label.sql"/>
-		</exec>
-		<echo message="Station id scheme recorded. Keep ${sid_dir}/report.txt with your records."/>
-	</target>
-
-	<target name="add_new_cluster" description="Adds the cluster name to the database" if="firstrun">
-		<postgres action="cluster" if:set="postgresql"/>
-		<antcall target="oracle_add_new_cluster" unless:set="postgresql"/>
-	</target>
-
-	<target name="oracle_add_new_cluster" unless="postgresql">
-		<sql classpath="${oracle_home}/lib/ojdbc8.jar"
-			 driver="oracle.jdbc.OracleDriver"
-			 url="jdbc:oracle:thin:@//${dbip}:1521/${db_service}"
-			 userid="${db_username}"
-			 password="${db_password}">
-			insert into cluster_list (id, name, num_characters, address, secret, locked, not_recommended)
-			select (select nvl(max(id)+1,1) from cluster_list), '${cluster_name}', 0, '${ADDR4}', 'N', 'N', 'N' from dual
-			where not exists (select '${cluster_name}', '${ADDR4}' from cluster_list);
-		</sql>
-	</target>
-
-	<target name="configure_limits" description="Defines the limits of the cluster and accounts in the database" depends="init">
-		<postgres action="limits" if:set="postgresql"/>
-		<antcall target="oracle_configure_limits" unless:set="postgresql"/>
-	</target>
-
-	<target name="oracle_configure_limits" unless="postgresql">
-		<sql classpath="${oracle_home}/lib/ojdbc8.jar"
-			 driver="oracle.jdbc.OracleDriver"
-			 url="jdbc:oracle:thin:@//${dbip}:1521/${db_service}"
-			 userid="${db_username}"
-			 password="${db_password}">
-			update default_char_limits set account_limit = ${max_characters_per_account}, cluster_limit = ${max_characters_per_cluster};
-			update default_character_slots set num_slots = ${character_slots} where character_type_id = 1;
-		</sql>
-	</target>
-
-	<!-- Target used to delete database tables - change properties file "firstrun" from "false" to "true" to enable execution -->
-	<target name="drop_database" description="completely wipes database data">
+	<target name="drop_database" description="Completely wipe the Oracle database" depends="-stopped">
 		<fail if="postgresql" message="drop_database is an Oracle-only target."/>
-		<input message="All data WILL BE DELETED from SWG DB!!!  ARE YOU SURE YOU WANT TO DELETE?  Type the word DELETE if you do: " addproperty="do.delete"/>
-		<condition property="do.drop">
-		  <equals arg1="DELETE" arg2="${do.delete}"/>
-		</condition>
-		<fail unless="do.drop">Database Drop Aborted.</fail>
-		<replace file="build.properties" token="firstrun = true" value="firstrun = false"/>
-		<exec executable="perl" dir="${basedir}/src/game/server/database/build/linux">
-			<env key="PATH" value="${env.PATH}:${tools_home}"/>
-			<arg value="database_update.pl"/>
-			<arg value="--username=${db_username}"/>
-			<arg value="--password=${db_password}"/>
-			<arg value="--service=${dbip}/${db_service}"/>
-			<arg value="--goldusername=${db_username}"/>
-			<arg value="--loginusername=${db_username}"/>
-			<arg value="--drop"/>
-			<arg value="--packages"/>
-		</exec>
+		<fail unless="${firstrun}" message="Set -Dfirstrun=true explicitly before dropping a database."/>
+		<input message="Delete all Oracle data? Type DELETE to confirm." addproperty="do.delete"/>
+		<fail message="Database drop aborted"><condition><not><equals arg1="DELETE" arg2="${do.delete}"/></not></condition></fail>
+		<swg-action name="drop_database"/>
 	</target>
 
 	<target name="create_symlinks">
@@ -755,54 +572,11 @@
         <get src="${serverpath}" dest="${filepath}" />
     </target>
 
-	<target name="start" description="starts the server" depends="create_symlinks,stop,webcfg">
-		<exec executable="./exec.sh" />
+	<target name="start" description="Start Station Chat, LoginServer and TaskManager" depends="-stopped,create_symlinks,webcfg">
+		<swg-action name="start"/>
 	</target>
-	
-	<target name="stop" description="stops the login server">
-		<exec executable="killall" dir="${basedir}">
-			<arg value="LoginServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="CentralServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="ChatServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="CommoditiesServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="ConnectionServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="CustomerServiceServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="LogServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="MetricsServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="PlanetServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="ServerConsole"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="SwgDatabaseServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="-9"/>
-			<arg value="SwgGameServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="TransferServer"/>
-		</exec>
-		<exec executable="killall" dir="${basedir}">
-			<arg value="TaskManager"/>
-		</exec>
+	<target name="stop" description="Wait for a final save and shutdown of this installation" depends="init">
+		<swg-action name="stop"/>
 	</target>
 
 	<!-- Cleans up empty folders from the build folder -->
@@ -817,22 +591,23 @@
 		</delete>
 	</target>
 	
-	<target name="git_update_main" description="Checkout the swg-main branch" >
-		<git-pull dir="${basedir}" branch="${swg_main_branch}"/>
-	</target>
-	
-	<target name="git_update_submods_to_latest_commit" description="Updates all submodules to the latest remote repository commit">
-		<exec executable="git" dir="${basedir}">
-			<arg value="submodule"/>
-			<arg value="foreach"/>
-			<arg line="'(git checkout master; git pull)&amp;'"/>
+	<target name="git_update_main" description="Fast-forward the configured parent branch">
+		<exec executable="python3" failonerror="true">
+			<arg value="installer/sync.py"/><arg value="parent"/><arg value="${swg_main_branch}"/>
 		</exec>
 	</target>
-	
-	<!-- Call this to simply update SWG when you want your code updated to the latest version -->
-	<target name="update_swg" description="Updates the entire codebase with latest from the remote repositories and recompiles" depends="git_update_main,git_update_submods_to_latest_commit,update_database,compile">
+	<target name="git_update_submods_to_latest_commit" description="Fast-forward the selected submodule branches">
+		<sync-modules mode="update"/>
 	</target>
-	
+
+	<!-- Reparse the updated build and defaults. Explicit -D values are retained. -->
+	<target name="update_swg" description="Update an existing stopped world" depends="-stopped,git_update_main">
+		<ant antfile="build.xml" target="apply_swg_update" inheritall="false"/>
+	</target>
+	<target name="apply_swg_update" depends="-stopped,git_update_submods_to_latest_commit,get_num_procs">
+		<swg-action name="update"/>
+	</target>
+
 	<!-- Begin ACM Related Targets -->
 	<target name="cleanup_acm">
 		<echo>Preface: Clean up any existing files so we don't get wires crossed.</echo>

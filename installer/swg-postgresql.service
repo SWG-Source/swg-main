@@ -1,0 +1,19 @@
+[Unit]
+Description=SWG PostgreSQL 19
+After=local-fs.target
+ConditionPathExists=/var/lib/pgsql/swg19/PG_VERSION
+
+[Service]
+Type=notify
+TimeoutStartSec=300
+User=postgres
+Group=postgres
+RuntimeDirectory=postgresql
+RuntimeDirectoryMode=0755
+ExecStart=/usr/lib/postgresql19/bin/postgres -D /var/lib/pgsql/swg19
+KillSignal=SIGINT
+TimeoutStopSec=300
+SendSIGKILL=no
+
+[Install]
+WantedBy=multi-user.target
