@@ -39,7 +39,7 @@
 	<property file="build.properties"/>
 	<property name="pg_major" value="0"/>
 	<property name="station_id_scheme" value=""/>
-	<property name="start_timeout" value="600"/>
+	<property name="start_timeout" value="1800"/>
 	<property name="stop_timeout" value="240"/>
 	<property name="fetch_dsrc_branch" value="false"/>
 	<property name="fetch_serverdata_branch" value="false"/>
@@ -164,6 +164,8 @@
 	<target name="swg" description="Install or rebuild the world without cleaning an existing server"
 	        depends="-stopped,git_update_submods,get_num_procs">
 		<swg-action name="install"/>
+		<echo if:set="pg.selected">The full 37-zone world needs at least 16 GiB plus headroom. For smaller VMs, see docs/postgresql/INSTALL.md before starting.</echo>
+		<echo>Installed. Run ant start to open the world and ant stop to save and shut down.</echo>
 	</target>
 	<target name="prepare_migration" description="Build a separate server without initializing its database"
 	        depends="-stopped,git_update_submods,get_num_procs">
