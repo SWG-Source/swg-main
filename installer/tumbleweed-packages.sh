@@ -37,9 +37,9 @@ if ! "${zypp[@]}" refresh swg-oss; then
     exit 1
 fi
 zypp+=(--no-refresh)
-if [[ $snapshot == latest ]]; then
-    # Only the disposable Docker base can be ahead of or behind the published
-    # repository. Sync the whole base before installing development packages.
+if [[ ${1:-vm} == client ]]; then
+    # Sync only the disposable Docker base. This also replaces minimal
+    # variants like libcurl-mini in dated images with the full OSS packages.
     "${zypp[@]}" dup --no-recommends
 fi
 "${zypp[@]}" install --no-recommends --repo swg-oss \

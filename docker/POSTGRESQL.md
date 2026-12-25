@@ -35,7 +35,7 @@ The **game and importer** share the [VM installer](../installer/tumbleweed-packa
 
 By default `install`, `prepare` and `update` pull the current Tumbleweed base. The build synchronizes that disposable base to the published OSS repository before installing packages, since the registry can publish a newer snapshot first. This may move some base packages back one snapshot. The host and existing database are unaffected.
 
-To match a VM release, read `/etc/swg/tumbleweed-snapshot` from the prepared VM and set `TUMBLEWEED_SNAPSHOT` to that eight-digit date in the project's environment file. Compose passes it to the game and importer. A dated build uses the corresponding image and signed [snapshot repository](https://download.opensuse.org/history/). Remove the override to resume rolling builds.
+To match a VM release, read `/etc/swg/tumbleweed-snapshot` from the prepared VM and set `TUMBLEWEED_SNAPSHOT` to that eight-digit date in the project's environment file. Compose passes it to the game and importer. A dated build synchronizes the corresponding base image with the signed [snapshot repository](https://download.opensuse.org/history/). This also brings minimal container libraries such as libcurl in line with the VM. Remove the override to resume rolling builds.
 
 For a clean toolchain check, run this from the repository root. Use `--build-arg TUMBLEWEED_SNAPSHOT=YYYYMMDD` to test a specific available snapshot.
 
