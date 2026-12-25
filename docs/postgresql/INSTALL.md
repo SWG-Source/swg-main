@@ -137,7 +137,24 @@ test ! -e chat/var/stationapi/stationchat.db && \
 
 Use a separate VM or checkout with a separate empty database. Keep the old installation intact. **Do not run `ant swg` on this destination first.** It would create a new world. The importer handles one combined version 272 game and login schema. Custom tables, external applications, custom PL/SQL and split schemas need their own conversion. Review the [importer's checks and limitations](../../src/game/server/database/postgresql/README.md#offline-oracle-import).
 
-1. Rehearse on a restored copy of the source. Upgrade older schemas on that copy, resolve the station ID label, and run the [Oracle integer audit](../../src/game/server/database/tools/int32_audit/README.md). Confirm the Oracle service accepts the Python driver's thin mode. Use the original `cluster_name` on the destination.
+### Check the Oracle source
+
+Rehearse on a restored copy. As the SWG schema owner, run these read-only queries in SQL Developer or SQL*Plus. Record the owner and service for the connection, and keep the exact cluster name and account rule for comparison.
+
+```sql
+SELECT USER AS owner, SYS_CONTEXT('USERENV', 'SERVICE_NAME') AS service_name FROM dual;
+SELECT version_number FROM version_number;
+SELECT scheme FROM station_id_scheme WHERE id = 1;
+SELECT name FROM cluster_list;
+SELECT COUNT(*) AS blocked_rows FROM resource_types
+WHERE depleted_timestamp BETWEEN 2147483648 AND 4294967295;
+```
+
+The [importer](../../src/game/server/database/postgresql/import_oracle.py) expects version **272**, a recorded **gcc32** or **gcc64** scheme and **zero** blocked rows. Upgrade older schemas on the restored copy. If the label is missing, follow the [account rule instructions](../../src/game/server/database/tools/station_id_scheme/README.md). Investigate blocked rows on the copy and run the full [Oracle integer audit](../../src/game/server/database/tools/int32_audit/README.md) before importing.
+
+### Rehearse and transfer
+
+1. Confirm the Oracle service accepts the Python driver's thin mode. Use the original `cluster_name` on the destination. For a custom name on the prepared VM, run `swg-install checkout` and set `cluster_name` in `~/swg-main/local.properties` before preparing the migration.
 2. On a fresh VM, run `swg-install migrate`, or use `ant prepare_migration` from the destination checkout. This builds the game and reserves the checkout without initializing the empty database.
 3. Set the source connection details in the destination shell. If the Oracle listener is available only on the old VM, you can use SSH from a second terminal on the new VM. For example, run `ssh -NT -o ExitOnForwardFailure=yes -L 127.0.0.1:11521:127.0.0.1:1521 user@old-vm` and keep that session open during the copy. Use `127.0.0.1:11521/your-service` as the DSN and substitute the original service name. With direct access, use the Oracle host and listener port as shown below.
 
@@ -166,6 +183,15 @@ unset SWG_ORACLE_PASSWORD SWG_ORACLE_DSN SWG_ORACLE_USER
 
 Only a world that never used Station Chat should use `SWG_NO_CHAT=yes` instead of a backup. The commit runs the verification again, activates the PostgreSQL functions, views and cluster address, and installs the checked chat copy. If activation fails after a successful commit, fix the reported issue and use `ant migrate_activate` on the same copy. Avoid repeating the transfer into a populated database.
 
-5. Create and test a PostgreSQL backup. For example, as the game owner use `pg_dump -Fc -d swg -f swg.dump` and restore into an empty scratch database using `pg_restore --exit-on-error --no-owner -d swg_check swg.dump`. Keep private backups outside the checkout. Run `ant start` on an isolated network. Test known accounts and compare [persistent character state](../../src/game/server/database/postgresql/tests/capture_character_state.sql) across a stop, restart and reconnect.
+5. Keep both games stopped and both databases running. Run these queries on the Oracle source and the activated PostgreSQL destination. The cluster names, account rule and both counts should match. Resolve any differences before allowing logins.
+
+```sql
+SELECT name FROM cluster_list ORDER BY name;
+SELECT scheme FROM station_id_scheme WHERE id = 1;
+SELECT COUNT(*) AS players FROM players;
+SELECT COUNT(*) AS objects FROM objects;
+```
+
+6. Create and test a PostgreSQL backup. For example, as the game owner use `pg_dump -Fc -d swg -f swg.dump` and restore into an empty scratch database using `pg_restore --exit-on-error --no-owner -d swg_check swg.dump`. Keep private backups outside the checkout. Run `ant start` on an isolated network. Test known accounts and compare [persistent character state](../../src/game/server/database/postgresql/tests/capture_character_state.sql) across a stop, restart and reconnect.
 
 Before allowing new writes, rollback means stopping the PostgreSQL server and returning to the preserved Oracle installation with its matching chat backup. Later player progress does not replicate back to Oracle.
