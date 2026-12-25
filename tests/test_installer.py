@@ -479,6 +479,32 @@ class GitTests(TemporaryInstall):
         self.assertEqual(self.command("-C", "serverdata", "rev-parse", "--abbrev-ref", "HEAD"), b"HEAD\n")
         self.assertEqual(len(Path(".swg/revisions").read_text().splitlines()), 6)
 
+    def test_first_update_advances_a_clean_detached_source(self):
+        self.command("init", "-b", "master")
+        self.command("commit", "--allow-empty", "-m", "root")
+        self.command("-C", "src", "checkout", "--detach", "release")
+        sync.main("update", *self.refs)
+        expected = self.command("-C", "origin", "rev-parse", "HEAD")
+        self.assertEqual(self.command("-C", "src", "rev-parse", "HEAD"), expected)
+        self.assertEqual(self.command("-C", "src", "symbolic-ref", "--short", "HEAD"), b"master\n")
+        self.assertEqual(self.command("-C", "src", "status", "--porcelain"), b"")
+        self.assertIn(b"src " + expected, Path(".swg/revisions").read_bytes())
+
+    def test_interrupted_legacy_checkout_keeps_the_index_and_stops_before_build(self):
+        # The old background checkout could replace files and the index
+        # while leaving HEAD detached at the original source commit.
+        self.command("-C", "src", "pull", "--ff-only")
+        self.command("-C", "src", "checkout", "--detach", "release")
+        self.command("-C", "src", "checkout", "master", "--", "file")
+        before = self.command("-C", "src", "rev-parse", "HEAD")
+        with self.assertRaisesRegex(SystemExit, "Reconcile local changes in src"):
+            sync.main("update", *self.refs)
+        self.assertEqual(self.command("-C", "src", "rev-parse", "HEAD"), before)
+        self.assertEqual(self.command("-C", "src", "show", ":file"), b"new")
+        self.assertEqual(Path("src/file").read_text(), "new")
+        self.assertEqual(Path("dsrc/file").read_text(), "old")
+        self.assertFalse(Path(".swg/revisions").exists())
+
     def test_operator_edits_block_the_entire_update(self):
         Path("exe/file").write_text("mine")
         with self.assertRaisesRegex(SystemExit, "Reconcile local"):
