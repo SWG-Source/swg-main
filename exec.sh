@@ -1,4 +1,4 @@
 #!/bin/bash
 set -e
 cd "$(dirname "$0")"
-exec ant start
+exec python3 -B installer/console.py

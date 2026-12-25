@@ -11,6 +11,7 @@
 !dsrc/**
 !serverdata/**
 !installer/**
+installer/console.py
 **/.git
 **/.env
 **/.env.*
