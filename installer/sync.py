@@ -142,6 +142,18 @@ def apply(repo, branch, target, detached, has_local, edits):
 
 
 def main(mode, *refs):
+    if mode == "legacy":
+        # An older Ant process may already be updating the database in
+        # parallel with Git. Do not start another pull or discard its index.
+        for repo in MODULES:
+            pin = git(".", "rev-parse", "--verify", "HEAD:" + repo)
+            if (not (Path(repo) / ".git").exists() or
+                    not git(repo, "merge-base", "--is-ancestor", pin, "HEAD", test=True) or
+                    not git(repo, "diff", "--cached", "--quiet", "HEAD", test=True)):
+                sys.exit("Old Ant update stopped. Check {} for an incomplete pull or staged changes. "
+                         "Keep the server stopped, review Git and the database, then follow the first "
+                         "update instructions in docs/postgresql/INSTALL.md.".format(repo))
+        return
     if mode == "parent":
         apply(*plan(".", refs[0], True))
         return

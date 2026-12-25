@@ -505,6 +505,50 @@ class GitTests(TemporaryInstall):
         self.assertEqual(Path("dsrc/file").read_text(), "old")
         self.assertFalse(Path(".swg/revisions").exists())
 
+    @unittest.skipUnless(shutil.which("ant"), "Ant is required for the first update test")
+    def test_old_ant_reloads_the_release_and_checks_background_pulls(self):
+        self.command("init", "-b", "master")
+        for module in sync.MODULES:
+            repo = "origin" if module == "src" else module
+            pin = self.command("-C", repo, "rev-parse", "HEAD").decode().strip()
+            self.command("update-index", "--add", "--cacheinfo", "160000", pin, module)
+        self.command("commit", "-m", "release")
+        for name in ("build.properties", "git_targets.xml"):
+            shutil.copy(ROOT / name, name)
+        shutil.copy(ROOT / "build.xml", "incoming.xml")
+        shutil.copytree(ROOT / "installer", "installer")
+        Path("installer/build.py").write_text("from pathlib import Path\nPath('continued').touch()\n")
+        Path("local.properties").write_text("db_backend = ORACLE\nbits = 32\n")
+
+        def old_update():
+            # The original update target has already been parsed. Antcall
+            # reloads the incoming file, carrying the old checker property.
+            Path("build.xml").write_text("""<project xmlns:if="ant:if">
+                <target name="update_swg">
+                    <copy file="incoming.xml" tofile="build.xml" overwrite="true"/>
+                    <property name="sid.tool.built" value="true"/>
+                    <antcall target="label_station_id_scheme" if:set="sid.tool.built"/>
+                </target>
+            </project>""")
+            return subprocess.run(["ant", "update_swg"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+        stale = old_update()
+        self.assertNotEqual(stale.returncode, 0, stale.stdout)
+        self.assertIn(b"Old Ant update stopped. Check src", stale.stdout)
+        self.assertFalse(Path("continued").exists())
+        self.command("-C", "src", "pull", "--ff-only")
+        self.command("-C", "dsrc", "pull", "--ff-only")  # Data can already be ahead of its pin.
+        self.command("-C", "src", "checkout", "release", "--", "file")
+        staged = old_update()
+        self.assertNotEqual(staged.returncode, 0, staged.stdout)
+        self.assertIn(b"Old Ant update stopped. Check src", staged.stdout)
+        self.assertEqual(self.command("-C", "src", "show", ":file"), b"old")
+        self.assertFalse(Path("continued").exists())
+        self.command("-C", "src", "checkout", "HEAD", "--", "file")
+        clean = old_update()
+        self.assertEqual(clean.returncode, 0, clean.stdout)
+        self.assertTrue(Path("continued").exists())
+
     def test_operator_edits_block_the_entire_update(self):
         Path("exe/file").write_text("mine")
         with self.assertRaisesRegex(SystemExit, "Reconcile local"):

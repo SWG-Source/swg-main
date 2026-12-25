@@ -542,6 +542,11 @@
 		<swg-action name="update_database"/>
 	</target>
 	<target name="label_station_id_scheme" description="Verify or label account IDs without re-keying" depends="init">
+		<!-- The original update_swg reloads this target via antcall after
+		     starting background Git jobs. Check their result before continuing. -->
+		<exec executable="python3" failonerror="true" if:set="sid.tool.built">
+			<arg value="-B"/><arg value="installer/sync.py"/><arg value="legacy"/>
+		</exec>
 		<swg-action name="label_station_id_scheme"/>
 	</target>
 	<target name="add_new_cluster" description="Explicitly add a cluster" depends="init">
