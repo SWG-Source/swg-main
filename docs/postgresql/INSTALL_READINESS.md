@@ -12,8 +12,8 @@ Test the [first update from the previous PostgreSQL build](INSTALL.md#first-upda
 
 ## Release order
 
-1. Publish and review `src/postgresql` first. The parent pins that commit. Keep the standalone Oracle build available through the transition.
-2. Publish `swg-main/postgresql` with the matching source and the tested data revisions. Check that `CONFIGS_REVISION` in the [Docker build](../../docker/Dockerfile.postgresql) matches the `exe` revision in the parent. Verify a clean recursive clone and a first update from the old scripts. After source lands on `master`, verify the pin is reachable. If the source merge rewrote its history, repin to the resulting source commit. Repeat the tests on the proposed parent release. No operator should need to switch the source submodule by hand.
+1. Publish and review `src/postgresql` and `configs/postgresql` first. Keep the standalone Oracle build available through the transition.
+2. Publish `swg-main/postgresql` with the matching source, configs and tested data revisions. Verify a clean recursive clone and a first update from the old scripts. After both dependencies land on `master`, verify that each commit is reachable. If a merge rewrote history, update the affected submodule reference. Keep `CONFIGS_REVISION` in the [Docker build](../../docker/Dockerfile.postgresql) identical to the parent's `exe` revision. Repeat the tests on the proposed parent release.
 3. Build the new VM from that release with `SWG_INSTALL_BRANCH=master`. Test a separate copy. Ship the uninitialized image with PostgreSQL enabled, an empty `swg` database, the home Ant launcher, and a first login for `swg`. Keep the old Oracle image and backup instructions available.
 4. Publish instructions for existing operators before changing the recommended download. The first parent pull must finish before Ant reads the new scripts. Original Docker users must preserve Station Chat before replacing their container. Conversion is a separate maintenance window.
 

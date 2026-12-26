@@ -131,15 +131,16 @@ def interface(address):
 
 
 def java_environment(value, current, previous):
-    """Refresh the launcher's generated search paths after a JDK upgrade."""
-    current = current.rstrip("/")
-    if "/usr/java/" in value:
-        return value.replace("/usr/java/", current + "/")
+    """Replace only template paths and paths generated for the previous JDK."""
     name, append, paths = value.partition("+=")
-    if not previous or not append or name not in ("PATH", "LD_LIBRARY_PATH"):
+    if not append or name not in ("PATH", "LD_LIBRARY_PATH"):
         return value
     suffixes = ("/bin",) if name == "PATH" else ("/lib", "/lib/server")
-    owned = {previous.rstrip("/") + suffix: current + suffix for suffix in suffixes}
+    # Both VM 3.0.2 and VM 4.0 templates can be present during an update.
+    homes = {"/usr/java", "/usr/lib64/jvm/java-25-openjdk-25"}
+    if previous:
+        homes.add(previous.rstrip("/"))
+    owned = {home + suffix: current.rstrip("/") + suffix for home in homes for suffix in suffixes}
     return name + append + ":".join(owned.get(path, path) for path in paths.split(":"))
 
 

@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import fcntl
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,19 @@ def git(repo, *args, **kwargs):
     return subprocess.check_output(command).decode("utf-8", "surrogateescape").rstrip("\n")
 
 
+def java_block(data, vm):
+    """Match a VM's path pair only when both lines are enabled or both disabled."""
+    match = re.search(rb"^#These two lines are for VM " + re.escape(vm) + rb" Bit Java[^\n]*\n"
+                      rb"(?P<pair>(?P<prefix>#?)environmentVariable=PATH\+=[^\n]+\n"
+                      rb"(?P=prefix)environmentVariable=LD_LIBRARY_PATH\+=[^\n]+\n)",
+                      data, re.M)
+    return match.group("pair") if match else None
+
+
+def commented(block):
+    return b"".join(b"#" + line for line in block.splitlines(True))
+
+
 def merge_config(repo, old, target, name):
     """Reconcile only installed, unstaged config files. Never stash credentials in Git."""
     path = Path(repo) / name
@@ -34,15 +48,32 @@ def merge_config(repo, old, target, name):
         if not git(repo, "ls-tree", ref, "--", name).startswith("100"):
             return None
     before = path.read_bytes()
+    local = before.replace(b"\r\n", b"\n")
     base = git(repo, "show", old + ":" + name, raw=True).replace(b"\r\n", b"\n")
     incoming = git(repo, "show", target + ":" + name, raw=True).replace(b"\r\n", b"\n")
     # The old template hard-coded Oracle. Its replacement token must not
     # turn an already configured connection back into an unset one.
     if name == "linux/default.cfg" and b"DSN=DBSERVICE\n" in incoming:
         base = base.replace(b"\nDSN=//127.0.0.1/swg\n", b"\nDSN=DBSERVICE\n")
+    if name == "linux/servercommon.cfg":
+        # VM 4.0 moves the active pair. Carry the installed paths to their
+        # new location so Git can merge the rest of the file normally.
+        original = java_block(base, b"3.0.2 32")
+        installed = java_block(local, b"3.0.2 32")
+        replacement = java_block(incoming, b"4.0 64")
+        if original and not original.startswith(b"#") and replacement and not replacement.startswith(b"#"):
+            if not installed:
+                return None
+            base = base.replace(original, installed, 1)
+            if installed.startswith(b"#"):
+                # An operator may have selected another VM block.
+                incoming = incoming.replace(commented(original), installed, 1)
+                incoming = incoming.replace(replacement, commented(replacement), 1)
+            elif installed != original:
+                incoming = incoming.replace(replacement, installed, 1)
     with tempfile.TemporaryDirectory(dir=".swg") as directory:
         files = []
-        for filename, data in (("local", before.replace(b"\r\n", b"\n")), ("old", base), ("new", incoming)):
+        for filename, data in (("local", local), ("old", base), ("new", incoming)):
             files.append(str(Path(directory) / filename))
             Path(files[-1]).write_bytes(data)
         result = subprocess.run(["git", "merge-file", "-p"] + files, stdout=subprocess.PIPE)

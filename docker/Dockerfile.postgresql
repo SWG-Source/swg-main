@@ -12,7 +12,7 @@ WORKDIR /swg-main
 FROM toolchain AS native
 ARG MAKE_JOBS=4
 # Never send rendered native credentials or operator overrides to the builder.
-ARG CONFIGS_REVISION=920845a9fc6c0e5231f98f9cc0b61572ea0fb76f
+ARG CONFIGS_REVISION=50866e4b79dff7defd871294ded377f73eb1989d
 RUN git clone --no-checkout https://github.com/SWG-Source/configs.git exe \
     && git -C exe checkout --detach "$CONFIGS_REVISION" && rm -r exe/.git
 COPY build.xml build.properties git_targets.xml ./

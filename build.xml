@@ -22,12 +22,13 @@
 	<property file="installer/postgresql.properties" if:set="fresh.profile"/>
 	<condition property="pg.selected"><equals arg1="${db_backend}" arg2="POSTGRESQL" casesensitive="false"/></condition>
 	<property file="/etc/swg/vm.properties" if:set="pg.selected"/>
+	<property name="java_home.64" value="${java.home}" if:set="pg.selected"/>
 	<property name="db_password" value="@libpq" if:set="pg.selected"/>
 	<condition property="bits" value="64">
 		<or><isset property="pg.selected"/><equals arg1="${install.profile}" arg2="legacy64"/></or>
 	</condition>
 
-	<!-- On the review branch the matching source is also named postgresql.
+	<!-- Use the matching source and config branches during review.
 	     Master builds and explicit overrides retain their normal branches. -->
 	<available file=".git" property="has.git"/>
 	<exec executable="git" outputproperty="current.branch" if:set="has.git">
@@ -36,6 +37,7 @@
 	<condition property="review.branch"><equals arg1="${current.branch}" arg2="postgresql"/></condition>
 	<property name="swg_main_branch" value="postgresql" if:set="review.branch"/>
 	<property name="src_branch" value="postgresql" if:set="review.branch"/>
+	<property name="configs_branch" value="postgresql" if:set="review.branch"/>
 	<property file="build.properties"/>
 	<property name="pg_major" value="0"/>
 	<property name="station_id_scheme" value=""/>

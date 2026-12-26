@@ -41,6 +41,26 @@ class TemporaryInstall(unittest.TestCase):
 
 
 class ConfigTests(TemporaryInstall):
+    def test_vm4_launcher_defaults_and_legacy_java_overrides(self):
+        self.configs()
+        common = config.CONFIG / "servercommon.cfg"
+        template = common.read_bytes()
+
+        def check_paths(home):
+            paths = [line for line in common.read_text().splitlines()
+                     if line.startswith(("environmentVariable=PATH+=", "environmentVariable=LD_LIBRARY_PATH+="))]
+            self.assertEqual(paths, ["environmentVariable=PATH+={}/bin:./".format(home),
+                                     "environmentVariable=LD_LIBRARY_PATH+={0}/lib:{0}/lib/server:./".format(home)])
+
+        check_paths("/usr/lib64/jvm/java-25-openjdk-25")
+        for bits, home in (("32", "/usr/java"), ("64", "/usr/lib/jvm/java-11-openjdk-amd64")):
+            with self.subTest(bits=bits):
+                common.write_bytes(template)
+                settings = dict(self.s, db_backend="ORACLE", bits=bits, dbip="oracle", java_home=home)
+                config.publish(config.render(settings))
+                check_paths(home)
+                self.assertEqual(config.render(settings), {})
+
     def test_jdk_upgrade_refreshes_only_generated_launcher_paths(self):
         self.configs()
         marker = Path("tumbleweed-snapshot")
@@ -622,6 +642,38 @@ class GitTests(TemporaryInstall):
         self.assertEqual(self.command("-C", "exe", "diff", "--cached"), b"")
         self.assertNotIn(b"private", self.command("-C", "exe", "show", ":linux/servercommon.cfg"))
         self.assertFalse(Path(".swg/previous").exists())
+
+    def test_vm4_upgrade_preserves_the_selected_java_paths(self):
+        common = Path("origin/linux/servercommon.cfg")
+        common.parent.mkdir()
+        old = ("#These two lines are for VM 3.0.2 32 Bit Java (Upon Release).\n"
+               "environmentVariable=PATH+=/usr/java/bin:./\n"
+               "environmentVariable=LD_LIBRARY_PATH+=/usr/java/lib:/usr/java/lib/server:./\n")
+        other = ("#environmentVariable=PATH+=/opt/site/bin:./\n"
+                 "#environmentVariable=LD_LIBRARY_PATH+=/opt/site/lib:/opt/site/lib/server:./\n")
+        includes = "\n.include nodes.cfg\n"
+        common.write_text("databasePWD=DBPASSWORD\n" + old + "\n" + other + includes)
+        self.command("-C", "origin", "add", "linux")
+        self.command("-C", "origin", "commit", "-m", "VM 3")
+        self.command("-C", "exe", "pull", "--ff-only")
+        installed = config.CONFIG / common.name
+        (config.CONFIG / "default.cfg").write_text("databaseUID=user\n")
+        disabled = old.replace("\nenvironmentVariable=", "\n#environmentVariable=")
+        vm4 = old.replace("3.0.2 32", "4.0 64").replace("/usr/java", "/usr/lib64/jvm/java-25-openjdk-25")
+        common.write_text("databasePWD=DBPASSWORD\n" + disabled + "\n" + other + "\n" + vm4 + includes)
+        self.command("-C", "origin", "commit", "-am", "VM 4")
+        selected = other.replace("#environmentVariable", "environmentVariable")
+        for local in (old.replace("/usr/java", "/opt/site") + "\n" + other,
+                      disabled + "\n" + selected,
+                      disabled.replace("/usr/java", "/opt/site") + "\n" + selected):
+            with self.subTest(local=local):
+                installed.write_text("databasePWD=private\n" + local + includes)
+                edits = sync.plan("exe", "master", True)[-1]
+                merged = edits["linux/servercommon.cfg"][1].decode()
+                self.assertIn("databasePWD=private\n", merged)
+                self.assertIn("VM 4.0 64 Bit Java", merged)
+                self.assertEqual([line for line in merged.splitlines() if line.startswith("environmentVariable=")],
+                                 selected.splitlines())
 
     def test_config_conflicts_and_staged_edits_stop_before_checkout(self):
         installed = self.old_appliance()

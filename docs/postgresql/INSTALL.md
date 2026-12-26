@@ -63,7 +63,9 @@ git clone -b postgresql https://github.com/SWG-Source/swg-main.git
 cd swg-main
 ```
 
-The `postgresql` parent selects `src/postgresql`. The release parent selects `src/master`. No manual submodule switches are needed. Use `local.properties` for site overrides. For example, a TCP connection to a preconfigured database on an openSUSE host can use the following settings.
+On a fresh clone, `ant swg` selects the matching `postgresql` branches for `src` and `configs` (checked out under `exe`). The release uses `master` in both repositories. The VM 4.0 template uses 64-bit OpenJDK 25. PostgreSQL installs use the JDK running Ant unless you set `java_home.64`. The installer writes that JDK's paths into the active launcher block.
+
+Use `local.properties` for site overrides. For example, a TCP connection to a preconfigured database on an openSUSE host can use the following settings.
 
 ```properties
 db_backend = POSTGRESQL
@@ -92,6 +94,8 @@ Keep your existing checkout, database, local settings and chat together. Oracle 
 5. Run `ant start` and check a known player's roster, inventory, balances and mail before reopening. Reconnect after a normal logout and restart.
 
 ### First update from an earlier PostgreSQL build
+
+If you are testing the `postgresql` branch and `exe` still uses `master`, follow steps 1–3 above, then run `git -C exe fetch origin` and `ant git_update_submods` once before step 4. This selects the new configs branch while carrying over rendered settings. Skip this step on a release checkout.
 
 Follow the stopped update above. This release upgrades the [storage of embedded NULs](../../src/game/server/database/postgresql/README.md#packed-strings-and-existing-postgresql-worlds) in the same database. The first update scans game text and can take longer on a large world. Keep the complete database backup including views. The driver checks `public.swg_text_format` at startup, so a plain restart of the new build against the earlier database will stop with an upgrade message.
 

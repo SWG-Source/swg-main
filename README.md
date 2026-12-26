@@ -17,4 +17,4 @@ Oracle and PostgreSQL installations stay on their existing database and architec
 
 The [original VM guide](https://github.com/SWG-Source/swg-main/wiki/Initial-Setup-Of-The-Virtual-Machine-VM-version-3.0-%28%22Irish%22%29) covers the older Oracle appliance. The original [Docker Compose project](docker/README.md) also uses Oracle.
 
-During review, the `postgresql` branch selects the matching [server source branch](https://github.com/SWG-Source/src/compare/master...postgresql). See the [Wiki](https://github.com/SWG-Source/swg-main/wiki) and [community Discord](https://discord.gg/Va8e6n8) for more help.
+During review, the `postgresql` branch selects the matching [server source](https://github.com/SWG-Source/src/compare/master...postgresql) and [config](https://github.com/SWG-Source/configs/compare/master...postgresql) branches. See the [Wiki](https://github.com/SWG-Source/swg-main/wiki) and [community Discord](https://discord.gg/Va8e6n8) for more help.
