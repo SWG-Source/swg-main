@@ -1,19 +1,19 @@
 #!/bin/bash
-# Keep the 19 credentials and volumes separate from Oracle and PostgreSQL 16.
+# Use the PostgreSQL project and its private environment file for every command.
 set -euo pipefail
 caller=$PWD
 cd "$(dirname "$0")"
 umask 077
-envfile=.env.postgresql19
-# Compose gives exported shell variables priority over --env-file. An old
-# project's credentials must never silently replace the two saved passwords.
-unset SWG_PG_ADMIN_PASSWORD SWG_PG_PASSWORD
+envfile=.env.postgresql
+# Keep another checkout's exported project name and passwords from overriding
+# this project's settings in --env-file.
+unset COMPOSE_PROJECT_NAME SWG_PG_ADMIN_PASSWORD SWG_PG_PASSWORD
 if [[ ! -e $envfile ]]; then
     case "${1:-}" in
         install|prepare) ;;
         *) echo "Run install, prepare or create $envfile from .env.postgresql.example first." >&2; exit 1 ;;
     esac
-    tmp=$(mktemp .env.postgresql19.XXXXXXXX)
+    tmp=$(mktemp "$envfile.XXXXXXXX")
     trap 'rm -f "$tmp"' EXIT
     while IFS= read -r line; do
         case "$line" in
@@ -27,7 +27,7 @@ if [[ ! -e $envfile ]]; then
     rm "$tmp"
     trap - EXIT
 fi
-compose=(docker compose --env-file "$envfile" -p swg-postgresql19 -f docker-compose.postgresql19.yml)
+compose=(docker compose --env-file "$envfile" -f docker-compose.postgresql.yml)
 require_stopped() {
     local running
     running=$("${compose[@]}" ps --status running -q swg)

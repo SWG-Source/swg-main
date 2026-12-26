@@ -105,7 +105,7 @@ class ConfigTests(TemporaryInstall):
         config.publish(config.render(self.s))
         config.save(self.s)
         for key, value in (("db_backend", "ORACLE"), ("bits", "32"), ("dbip", "other"),
-                           ("db_service", "other"), ("pg_major", "16"), ("cluster_name", "wrong")):
+                           ("db_service", "other"), ("pg_major", "999"), ("cluster_name", "wrong")):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 config.render(dict(self.s, **{key: value}))
         self.assertEqual(config.render(self.s), {})
@@ -154,7 +154,7 @@ class ConfigTests(TemporaryInstall):
         self.assertEqual(install_profile.legacy_defaults(), {})
         default = config.CONFIG / "default.cfg"
         for dsn, backend, host in (("//127.0.0.1/swg", "ORACLE", "127.0.0.1"),
-                                   ("postgresql://pg16:5433/swg", "POSTGRESQL", "pg16")):
+                                   ("postgresql://pg:5433/swg", "POSTGRESQL", "pg")):
             with self.subTest(dsn=dsn):
                 default.write_text("DSN={}\nclusterName=Old World\ndatabaseUID=user1\ndatabasePWD=hidden\n".format(dsn))
                 values = install_profile.legacy_defaults()
@@ -183,7 +183,7 @@ class ConfigTests(TemporaryInstall):
         with mock.patch.dict(os.environ, {"PGHOST": "other"}):
             with self.assertRaisesRegex(ValueError, "socket"):
                 database.pg_environment(self.s)
-            self.assertEqual(database.pg_environment(dict(self.s, dbip="pg19"))["PGHOST"], "pg19")
+            self.assertEqual(database.pg_environment(dict(self.s, dbip="pg"))["PGHOST"], "pg")
 
     def test_environment_cannot_redirect_a_saved_database(self):
         with mock.patch.dict(os.environ, {"PGHOST": "/run/postgresql"}, clear=True):

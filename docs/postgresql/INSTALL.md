@@ -8,7 +8,7 @@
 | Save and shut down | Same checkout | `ant stop` |
 | Update a stopped world on its current database | Same checkout | `ant update_swg` |
 | Copy an Oracle world | Separate, unused PostgreSQL checkout | [Begin with `ant prepare_migration`](#optional-oracle-migration) |
-| New Docker project | Top of a separate checkout | [`docker/postgresql19.sh install`](../../docker/POSTGRESQL.md) |
+| New Docker project | Top of a separate checkout | [`docker/postgresql.sh install`](../../docker/POSTGRESQL.md) |
 
 See the [release checks and verification record](INSTALL_READINESS.md) for tested versions and remaining release gates. The VM image recipe lives in this branch. The older Oracle appliance still uses Oracle. Downloading that appliance and pulling a new checkout will not provision a PostgreSQL service.
 
@@ -83,7 +83,7 @@ Use a [libpq password file](https://www.postgresql.org/docs/19/libpq-pgpass.html
 
 ## Updating an existing installation
 
-Keep your existing checkout, database, local settings and chat together. There is no requirement to convert Oracle or upgrade PostgreSQL 16 to 19. For Docker see the separate [Oracle chat backup](../../docker/README.md#preserve-oracle-chat-before-replacing-a-container) and [PostgreSQL volume](../../docker/POSTGRESQL.md) instructions.
+Keep your existing checkout, database, local settings and chat together. Oracle conversion is optional. For Docker see the separate [Oracle chat backup](../../docker/README.md#preserve-oracle-chat-before-replacing-a-container) and [PostgreSQL volume](../../docker/POSTGRESQL.md) instructions.
 
 1. Schedule downtime. On the old release, use the normal in-game saved shutdown or its documented graceful shutdown. Some older `ant stop` targets forcibly kill processes. After the new launcher is installed, `ant stop` requests a final save and waits for the game servers to exit.
 2. Back up the database, `chat/`, `exe/linux/`, `local.properties`, any web settings, and `.swg/` if present. Record the parent and submodule commits and keep the previous build available. Rehearse the update on a restored copy.
@@ -119,30 +119,7 @@ A clean detached submodule is normal after a recursive clone. The new updater ca
 - The old Oracle account checker lacks the `verify` command. If an update encounters it before compilation, Ant can rebuild the checker in the current checkout. An outdated checker at startup, a missing build or a mismatched build directory needs a stopped update. Check the source revision and CMake paths first. Do not change the recorded rule to fix a tool version error.
 - For an unlabelled Oracle installation, the updater examines saved account names before changing the schema. If evidence is incomplete, establish the rule from the original server history. Only then set `station_id_scheme = gcc32` or `station_id_scheme = gcc64` in `local.properties`. Mixed evidence needs investigation. See the [account compatibility guide](../../src/game/server/database/tools/station_id_scheme/README.md). A 64-bit server can use either rule. Migration preserves the recorded rule.
 - Keep space for the build plus a copy of binaries and compiled data. A failed build restores previous files. If a hard interruption leaves `.swg/previous`, preserve that directory and recover its files at their original relative paths before retrying. Keep `.swg/pending.properties` during a fresh install retry. Git revisions and Oracle DDL are outside the file rollback. After a database failure, check the schema and restore a matched backup if necessary. Never start a mismatched build against a partially updated database.
-- For a PostgreSQL major upgrade, use a [supported upgrade method](https://www.postgresql.org/support/versioning/) and a separate installation. A new image tag cannot upgrade an old data directory. See the [16 to 19 example](../../docker/POSTGRESQL.md#optional-postgresql-16-to-19-upgrade).
-
-## Optional PostgreSQL 16 to 19 upgrade on a VM
-
-An existing 16 installation can keep using its own PostgreSQL 16 database. To move to 19, use a separate prepared VM, the original cluster name and a **logical** database backup. Keep the original database, checkout and chat intact. There is also a [Docker procedure](../../docker/POSTGRESQL.md#optional-postgresql-16-to-19-upgrade).
-
-1. Rehearse with a stopped copy of the source. For the final transfer, shut down the game and stop all writers. With the source database still running, use `pg_dump -Fc -d swg -f /secure/path/swg.dump` as the owner and `sqlite3 chat/var/stationapi/stationchat.db ".backup /secure/path/chat.db"`. Adapt the database and connection settings to your installation. Transfer both backups privately to the new VM and keep copies off the machine.
-2. On the **new** VM, log in as `swg`. These commands assume the default database and cluster, a combined SWG schema and an unused destination. Check that `psql -XwAtc "select count(*) from information_schema.tables where table_schema='public'"` prints `0`. Run `swg-install checkout` to fetch the installer. Leave the game database empty until the restore. Avoid `ant prepare_migration` here because it reserves the destination for the Oracle importer.
-
-```sh
-cd ~/swg-main
-pg_restore --single-transaction --no-owner --exit-on-error -d swg /secure/path/swg.dump
-sqlite3 -readonly /secure/path/chat.db 'pragma quick_check'
-```
-
-3. Check that the restore succeeded, that SQLite returned `ok` and that there is no existing `chat/var/stationapi/stationchat.db`. If either step failed, correct the cause on a separate unused destination. Put any custom `cluster_name` in `local.properties` first. Specify PostgreSQL explicitly for the first build because the restored chat already identifies this as an existing installation.
-
-```sh
-test ! -e chat/var/stationapi/stationchat.db && \
-    install -D -m 0600 /secure/path/chat.db chat/var/stationapi/stationchat.db && \
-    ant -Ddb_backend=POSTGRESQL -Dbits=64 swg
-```
-
-4. Restore reviewed site settings without copying a 16 server's connection profile or data directory. Check the account ID rule, roster, [player snapshot](../../src/game/server/database/postgresql/tests/capture_character_state.sql) and chat. Use the same version of the snapshot query on both hosts, including the explicit `C` sort order. Test `ant start`, a login, saved stop and reconnect before allowing players to connect. Roll back before new writes by shutting down the destination and resuming the preserved 16 installation.
+- For a PostgreSQL major upgrade, use a [supported upgrade method](https://www.postgresql.org/support/versioning/) and a separate installation. A new image tag cannot upgrade an old data directory.
 
 ## Optional Oracle migration
 

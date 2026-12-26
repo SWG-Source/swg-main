@@ -1,4 +1,5 @@
-"""Exercise the PostgreSQL 19 wrapper in a private checkout without a Docker daemon."""
+"""Exercise the PostgreSQL wrapper and Compose file without a Docker daemon."""
+import json
 import os
 from pathlib import Path
 import shutil
@@ -21,24 +22,24 @@ class DockerInstaller(unittest.TestCase):
         project.mkdir()
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        self.wrapper = project / "postgresql19.sh"
-        self.credentials = project / ".env.postgresql19"
+        self.wrapper = project / "postgresql.sh"
+        self.credentials = project / ".env.postgresql"
         self.log = self.root / "operations"
-        for name in ("postgresql19.sh", ".env.postgresql.example"):
+        for name in ("postgresql.sh", ".env.postgresql.example"):
             shutil.copy2(str(DOCKER / name), str(project))
         for repo in ("src", "dsrc", "stationapi", "serverdata"):
             (self.root / repo / ".git").mkdir(parents=True)
         database = self.root / "src/game/server/database/postgresql"
         database.mkdir(parents=True)
         (database / "manage.sh").touch()
-        # Require the project name, file and credentials on every invocation.
-        # Fail if a different project's exported passwords leaked into Compose.
+        # Require the same Compose file and credentials on every invocation.
+        # Fail if a different project's exported settings leaked into Compose.
         self.stub("docker", r'''
 set -eu
-[[ ! -v SWG_PG_PASSWORD && ! -v SWG_PG_ADMIN_PASSWORD ]]
+[[ ! -v COMPOSE_PROJECT_NAME && ! -v SWG_PG_PASSWORD && ! -v SWG_PG_ADMIN_PASSWORD ]]
 if [[ $1 == inspect ]]; then echo "$STOP_CODE"; exit; fi
-[[ "$*" == "compose --env-file .env.postgresql19 -p swg-postgresql19 -f docker-compose.postgresql19.yml "* ]]
-shift 7
+[[ "$*" == "compose --env-file .env.postgresql -f docker-compose.postgresql.yml "* ]]
+shift 5
 echo "$*" >> "$LOG"
 case "$1" in
     ps) echo "$RUNNING" ;;
@@ -49,7 +50,7 @@ esac
         self.stub("git", 'echo "git $*" >> "$LOG"\n')
         self.env = dict(os.environ, PATH=str(self.bin) + ":" + os.environ["PATH"],
                         LOG=str(self.log), RUNNING="", STOP_CODE="0", BUILD_CODE="0",
-                        SWG_PG_PASSWORD="old", SWG_PG_ADMIN_PASSWORD="other")
+                        COMPOSE_PROJECT_NAME="another-project", SWG_PG_PASSWORD="old", SWG_PG_ADMIN_PASSWORD="other")
 
     def stub(self, program, text):
         path = self.bin / program
@@ -64,8 +65,8 @@ esac
         return self.log.read_text().splitlines()
 
     def test_distinct_private_passwords_and_explicit_first_run(self):
-        old = self.credentials.with_name(".env.postgresql")
-        old.write_text("keep\n")
+        oracle = self.credentials.with_name(".env")
+        oracle.write_text("keep\n")
         self.assertEqual(self.call("update", success=False), [])
         self.assertFalse(self.credentials.exists())
         self.assertEqual(self.call("prepare"), ["ps --status running -q swg", "build --pull swg", "up -d --wait postgres"])
@@ -80,7 +81,7 @@ esac
         self.assertEqual(actions[1], "git -C .. submodule update --init --recursive -- dsrc")
         self.assertEqual(actions[-2:], ["run --rm --no-deps -T swg bash /entrypoint.sh initialize", "up -d swg"])
         self.assertEqual(saved, self.credentials.read_bytes())
-        self.assertEqual(old.read_text(), "keep\n")
+        self.assertEqual(oracle.read_text(), "keep\n")
 
     def test_build_before_stop_and_no_update_after_unsaved_shutdown(self):
         self.call("prepare")
@@ -105,3 +106,44 @@ esac
         self.assertEqual(self.call("restore-chat", backup.name)[-1],
                          "run --rm --no-deps -T swg bash /entrypoint.sh restore-chat")
         self.assertEqual(self.log.with_suffix(".chat").read_bytes(), backup.read_bytes())
+
+
+@unittest.skipUnless(shutil.which("docker"), "requires the Docker Compose CLI")
+class PostgresqlCompose(unittest.TestCase):
+    def test_postgresql_project(self):
+        if subprocess.call(["docker", "compose", "version"], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL):
+            self.skipTest("requires Docker Compose v2")
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            for name in ("postgresql.sh", "docker-compose.postgresql.yml", "postgresql-init.sql"):
+                shutil.copy2(str(DOCKER / name), str(project))
+            settings = project / ".env.postgresql"
+            settings.write_text("SWG_PG_ADMIN_PASSWORD=test-admin\nSWG_PG_PASSWORD=test-game\n"
+                                "SWG_PUBLIC_IP=127.0.0.1\n")
+            env = {k: v for k, v in os.environ.items() if not k.startswith(("SWG_", "COMPOSE_", "TUMBLEWEED_"))}
+            env.update(COMPOSE_PROJECT_NAME="another-project", SWG_PG_ADMIN_PASSWORD="old", SWG_PG_PASSWORD="other")
+            wrapper = str(project / "postgresql.sh")
+            default = json.loads(subprocess.check_output([wrapper, "config", "--format", "json"], env=env))
+            with settings.open("a") as private:
+                private.write("COMPOSE_PROJECT_NAME=swg-test\nTUMBLEWEED_SNAPSHOT=20261223\n")
+            custom = json.loads(subprocess.check_output(
+                [wrapper, "--profile", "migration", "config", "--format", "json"], env=env))
+        self.assertEqual(default["name"], "swg-postgresql")
+        self.assertEqual(set(default["services"]), {"postgres", "swg"})
+        self.assertEqual(default["services"]["swg"]["build"]["args"]["TUMBLEWEED_SNAPSHOT"], "latest")
+        self.assertEqual(default["services"]["swg"]["environment"]["SWG_PG_MAJOR"], "19")
+        postgres = default["services"]["postgres"]
+        self.assertEqual(postgres["image"], "postgres:19-bookworm")
+        self.assertEqual(postgres["environment"]["POSTGRES_PASSWORD"], "test-admin")
+        self.assertEqual(postgres["environment"]["SWG_PG_PASSWORD"], "test-game")
+        self.assertEqual([v["target"] for v in postgres["volumes"] if v["type"] == "volume"],
+                         ["/var/lib/postgresql"])
+
+        self.assertEqual(custom["name"], "swg-test")
+        services = custom["services"]
+        self.assertEqual(set(services), {"postgres", "swg", "migrate"})
+        self.assertEqual(services["migrate"]["build"]["target"], "importer")
+        for service in ("swg", "migrate"):
+            self.assertEqual(services[service]["build"]["args"]["TUMBLEWEED_SNAPSHOT"], "20261223")
+            self.assertEqual(services[service]["environment"]["PGPASSWORD"], "test-game")

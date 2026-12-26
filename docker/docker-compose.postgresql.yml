@@ -1,9 +1,22 @@
-# Existing PostgreSQL 16 installations keep this project and volume layout.
-# Use docker-compose.postgresql19.yml for a new world.
 name: swg-postgresql
+
+x-game-build: &game-build
+  context: ..
+  dockerfile: docker/Dockerfile.postgresql
+  args:
+    MAKE_JOBS: ${MAKE_JOBS:-4}
+    TUMBLEWEED_SNAPSHOT: ${TUMBLEWEED_SNAPSHOT:-latest}
+
+x-game-database: &game-database
+  PGHOST: postgres
+  PGDATABASE: swg
+  PGUSER: swg
+  PGPASSWORD: ${SWG_PG_PASSWORD:?set the game role password}
+  SWG_CLUSTER: ${SWG_CLUSTER:-swg}
+
 services:
   postgres:
-    image: postgres:16-bookworm
+    image: postgres:19-bookworm
     environment:
       # Allow a slow first checkpoint on virtual disks.
       PGCTLTIMEOUT: "180"
@@ -11,8 +24,21 @@ services:
       POSTGRES_PASSWORD: ${SWG_PG_ADMIN_PASSWORD:?set a separate database administrator password}
       SWG_PG_PASSWORD: ${SWG_PG_PASSWORD:?set the game role password}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
       - ./postgresql-init.sql:/docker-entrypoint-initdb.d/10-swg.sql:ro
+    # Reject an older volume mounted at its root before the image can create
+    # a second cluster next to the original one.
+    entrypoint:
+      - bash
+      - -ec
+      - |
+        for file in /var/lib/postgresql/{PG_VERSION,data/PG_VERSION,*/docker/PG_VERSION}; do
+          if [[ -e $$file && $$file != "$$PGDATA/PG_VERSION" ]]; then
+            echo "Wrong data volume. Start the original project and use dump/restore." >&2
+            exit 1
+          fi
+        done
+        exec docker-entrypoint.sh postgres
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "swg", "-d", "swg"]
       interval: 5s
@@ -26,44 +52,27 @@ services:
   migrate:
     profiles: ["migration"]
     build:
-      context: ..
-      dockerfile: docker/Dockerfile.postgresql
+      <<: *game-build
       target: importer
-      args:
-        MAKE_JOBS: ${MAKE_JOBS:-4}
-        TUMBLEWEED_SNAPSHOT: ${TUMBLEWEED_SNAPSHOT:-latest}
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      PGHOST: postgres
-      PGDATABASE: swg
-      PGUSER: swg
-      PGPASSWORD: ${SWG_PG_PASSWORD:?set the game role password}
-      SWG_CLUSTER: ${SWG_CLUSTER:-swg}
+      <<: *game-database
       SWG_ORACLE_DSN:
       SWG_ORACLE_USER:
       SWG_ORACLE_PASSWORD:
 
   swg:
     hostname: swg
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.postgresql
-      args:
-        MAKE_JOBS: ${MAKE_JOBS:-4}
-        TUMBLEWEED_SNAPSHOT: ${TUMBLEWEED_SNAPSHOT:-latest}
+    build: *game-build
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      PGHOST: postgres
-      PGDATABASE: swg
-      PGUSER: swg
-      PGPASSWORD: ${SWG_PG_PASSWORD:?set the game role password}
-      SWG_PG_MAJOR: "16"
+      <<: *game-database
+      SWG_PG_MAJOR: "19"
       SWG_PUBLIC_IP: ${SWG_PUBLIC_IP:?set the client-facing IP address}
-      SWG_CLUSTER: ${SWG_CLUSTER:-swg}
       SWG_STOP_TIMEOUT: ${SWG_STOP_TIMEOUT:-240}
     stop_grace_period: 5m
     ports:

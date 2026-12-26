@@ -9,7 +9,7 @@ ant swg
 ant start
 ```
 
-The installer fetches missing repositories, compiles the server, chat and game data, then creates the world. The VM menu shortcut **Install SWG Server** also handles the initial checkout. See [installation and image preparation](docs/postgresql/INSTALL.md) for the VM recipe and other hosts. The [release checklist](docs/postgresql/INSTALL_READINESS.md) tracks validation before distribution. For Docker, use [the PostgreSQL 19 setup](docker/POSTGRESQL.md).
+The installer fetches missing repositories, compiles the server, chat and game data, then creates the world. The VM menu shortcut **Install SWG Server** also handles the initial checkout. See [installation and image preparation](docs/postgresql/INSTALL.md) for the VM recipe and other hosts. The [release checklist](docs/postgresql/INSTALL_READINESS.md) tracks validation before distribution. For a new Docker server, run [`docker/postgresql.sh install`](docker/POSTGRESQL.md) from the checkout root.
 
 ## Keep an existing world
 
