@@ -1,4 +1,4 @@
-"""Exercise the PostgreSQL wrapper and Compose file without a Docker daemon."""
+"""Test Docker startup, the PostgreSQL wrapper and Compose settings without a Docker daemon."""
 import json
 import os
 from pathlib import Path
@@ -147,3 +147,36 @@ class PostgresqlCompose(unittest.TestCase):
         for service in ("swg", "migrate"):
             self.assertEqual(services[service]["build"]["args"]["TUMBLEWEED_SNAPSHOT"], "20261223")
             self.assertEqual(services[service]["environment"]["PGPASSWORD"], "test-game")
+
+
+class OracleEntrypoint(unittest.TestCase):
+    def test_address_update_uses_separate_sqlplus_lines_and_reports_failures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "exe/linux").mkdir(parents=True)
+            (root / "exe/linux/localOptions.cfg").write_text("[ConnectionServer]\n")
+            # Capture the SQL and simulate an Oracle failure before any server starts.
+            stubs = r"""
+hostname() { echo 192.0.2.10; }
+ant() { :; }
+sqlplus() {
+    local input
+    input=$(cat)
+    if [[ $input == *"update cluster_list"* ]]; then
+        printf '%s\n' "$input" > address.sql
+        echo "Oracle update failed"
+        return 1
+    fi
+    echo 1
+}
+"""
+            entry = (DOCKER / "entrypoint.sh").read_text().replace("cd /swg-main", "cd .")
+            env = dict(os.environ, SWG_DATABASE="ORACLE", SWG_REQUIRE_CHAT="0", SWG_PUBLIC_IP="192.0.2.20")
+            run = subprocess.run(["bash", "-c", stubs + entry], cwd=temp, env=env, timeout=10,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            sql = (root / "address.sql").read_text().splitlines()
+            self.assertIn("update cluster_list set address='192.0.2.10' where name='swg';", sql)
+            self.assertEqual(sql[-1], "exit success commit")
+            self.assertIn("whenever sqlerror exit failure rollback", sql)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn(b"Oracle update failed", run.stdout)

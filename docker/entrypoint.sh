@@ -28,7 +28,7 @@ if [[ ${1:-} == restore-chat ]]; then
 fi
 if [[ ${SWG_REQUIRE_CHAT:-0} == 1 ]]; then check_chat "$chat_db"; fi
 
-sql() { printf 'whenever sqlerror exit failure rollback\nwhenever oserror exit failure rollback\nset heading off feedback off pagesize 0\n%s\nexit\n' "$1" | sqlplus -s -L "$DB"; }
+sql() { printf 'whenever sqlerror exit failure rollback\nwhenever oserror exit failure rollback\nset heading off feedback off pagesize 0\n%s\nexit success commit\n' "$1" | sqlplus -s -L "$DB"; }
 
 echo "Waiting for the database..."
 case "$backend" in
@@ -106,7 +106,7 @@ else
     # that are already applied are skipped.
     ant update_database
 
-    sql "update cluster_list set address='$SELF_IP' where name='swg'; commit;" > /dev/null
+    sql "update cluster_list set address='$SELF_IP' where name='swg';"
 fi
 
 # Chat server (stationapi).
