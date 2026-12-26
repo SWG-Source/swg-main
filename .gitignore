@@ -8,3 +8,5 @@ miff/
 local.properties
 *.log
 webcfg.properties
+.swg/
+__pycache__/

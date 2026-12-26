@@ -14,3 +14,5 @@ crc_call = ['./tools/buildCrcStringTable.pl', ifffile, inputfile]
 p = Popen(crc_call, stdin=PIPE, stdout=PIPE)
 
 p.communicate()
+if p.returncode:
+	raise SystemExit(p.returncode)

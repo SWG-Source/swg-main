@@ -1,0 +1,43 @@
+# Set a published YYYYMMDD to reproduce the VM's toolchain.
+ARG TUMBLEWEED_SNAPSHOT=latest
+FROM registry.opensuse.org/opensuse/tumbleweed:${TUMBLEWEED_SNAPSHOT} AS toolchain
+ARG TUMBLEWEED_SNAPSHOT
+COPY installer/tumbleweed-packages.sh /tmp/tumbleweed-packages.sh
+RUN bash /tmp/tumbleweed-packages.sh client "$TUMBLEWEED_SNAPSHOT"
+ENV JAVA_HOME=/opt/swg/jdk SWG_DATABASE=POSTGRESQL
+ENV PATH=${JAVA_HOME}/bin:/usr/lib/postgresql19/bin:${PATH} \
+    LD_LIBRARY_PATH=${JAVA_HOME}/lib/server:${JAVA_HOME}/lib
+WORKDIR /swg-main
+
+FROM toolchain AS native
+ARG MAKE_JOBS=4
+# Never send rendered native credentials or operator overrides to the builder.
+ARG CONFIGS_REVISION=50866e4b79dff7defd871294ded377f73eb1989d
+RUN git clone --no-checkout https://github.com/SWG-Source/configs.git exe \
+    && git -C exe checkout --detach "$CONFIGS_REVISION" && rm -r exe/.git
+COPY build.xml build.properties git_targets.xml ./
+COPY installer/ installer/
+COPY docker/postgresql.properties ./local.properties
+COPY tools/ tools/
+COPY utils/ utils/
+COPY src/ src/
+RUN ant -Dnproc=${MAKE_JOBS} compile_src
+# Optional offline job. Use the exact same account classifier as LoginServer.
+FROM native AS importer
+RUN python3 -m venv /opt/swg/import \
+    && /opt/swg/import/bin/python -m pip install --no-cache-dir -r src/game/server/database/postgresql/import-requirements.txt
+USER nobody
+ENTRYPOINT ["/opt/swg/import/bin/python", "src/game/server/database/postgresql/import_oracle.py", "--station-id-tool", "build/bin/stationIdScheme", "--verify"]
+
+FROM native AS server
+COPY stationapi/ stationapi/
+RUN ant -Dnproc=${MAKE_JOBS} compile_chat
+COPY dsrc/ dsrc/
+RUN mkdir -p serverdata && ant -q -Dnproc=${MAKE_JOBS} build_only
+COPY serverdata/ serverdata/
+RUN mkdir /config-templates && cp exe/linux/default.cfg exe/linux/localOptions.cfg \
+    exe/linux/nodes.cfg exe/linux/servercommon.cfg /config-templates/ \
+    && mv chat/var/stationapi/stationchat.db /config-templates/
+COPY docker/entrypoint.sh /entrypoint.sh
+EXPOSE 44451-44453 44462-44464 44451-44453/udp 44462-44464/udp
+CMD ["bash", "/entrypoint.sh"]

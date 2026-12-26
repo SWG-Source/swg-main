@@ -35,6 +35,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         perl \
         psmisc \
         python \
+        python3 \
+        procps \
         sqlite3 \
         wget \
         zlib1g-dev \

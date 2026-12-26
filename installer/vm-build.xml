@@ -1,0 +1,26 @@
+<!-- Installed as ~swg/build.xml only on a new appliance. -->
+<project name="SWG VM" default="help">
+    <target name="help">
+        <echo>Run ant swg to install, or ant prepare_migration for a separate migration destination.</echo>
+    </target>
+
+    <target name="-checkout">
+        <exec executable="/usr/local/bin/swg-install" failonerror="true">
+            <arg value="checkout"/>
+        </exec>
+    </target>
+
+    <!-- Load the build from the selected release. Forward explicit -D options. -->
+    <target name="swg" depends="-checkout">
+        <ant dir="swg-main" target="swg" inheritall="false"/>
+    </target>
+    <target name="prepare_migration" depends="-checkout">
+        <ant dir="swg-main" target="prepare_migration" inheritall="false"/>
+    </target>
+    <target name="start"><ant dir="swg-main" target="start" inheritall="false"/></target>
+    <target name="stop"><ant dir="swg-main" target="stop" inheritall="false"/></target>
+    <target name="update_swg"><ant dir="swg-main" target="update_swg" inheritall="false"/></target>
+    <target name="migrate_check"><ant dir="swg-main" target="migrate_check" inheritall="false"/></target>
+    <target name="migrate_commit"><ant dir="swg-main" target="migrate_commit" inheritall="false"/></target>
+    <target name="migrate_activate"><ant dir="swg-main" target="migrate_activate" inheritall="false"/></target>
+</project>
