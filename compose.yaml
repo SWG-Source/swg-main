@@ -1,0 +1,75 @@
+# SWG Source • save this file as compose.yaml and run: docker compose up -d
+# Keep all three volumes together. "down -v" deletes the world and chat.
+name: swg-server
+
+x-server: &server
+  image: ${SWG_IMAGE:-ghcr.io/swg-source/swg:pg19}
+  platform: linux/amd64
+
+services:
+  # Generate private credentials only for a new installation. This short-lived
+  # container checks the volume set before Postgres can initialize a new cluster.
+  setup:
+    <<: *server
+    user: "0:0"
+    network_mode: none
+    command: ["python3", "-B", "/prepare.py"]
+    healthcheck:
+      disable: true
+    volumes:
+      - pgdata:/pgdata:ro
+      - pginit:/pginit
+      - game:/state
+
+  postgres:
+    image: postgres:19-bookworm
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: swg
+      POSTGRES_PASSWORD_FILE: /docker-entrypoint-initdb.d/.admin
+      PGCTLTIMEOUT: "180"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - pginit:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "swg", "-d", "swg"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+    stop_grace_period: 3m
+    restart: unless-stopped
+
+  swg:
+    <<: *server
+    hostname: swg
+    depends_on:
+      postgres:
+        condition: service_healthy
+    init: true
+    environment:
+      # Development server with admin access. Keep on a trusted private network.
+      SWG_PUBLIC_IP: ${SWG_PUBLIC_IP:-127.0.0.1}
+      SWG_CLUSTER: ${SWG_CLUSTER:-swg}
+      # Use corellia,tatooine on smaller hosts. The full world needs 20+ GiB.
+      SWG_PLANETS: ${SWG_PLANETS:-all}
+    ports:
+      - "${SWG_PUBLIC_IP:-127.0.0.1}:44451-44453:44451-44453/tcp"
+      - "${SWG_PUBLIC_IP:-127.0.0.1}:44462-44464:44462-44464/tcp"
+      - "${SWG_PUBLIC_IP:-127.0.0.1}:44451-44453:44451-44453/udp"
+      - "${SWG_PUBLIC_IP:-127.0.0.1}:44462-44464:44462-44464/udp"
+    volumes:
+      - game:/swg-main/chat/var/stationapi
+    stop_grace_period: 5m
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+volumes:
+  pgdata:
+  pginit:
+  game:
