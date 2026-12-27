@@ -1,6 +1,6 @@
 # Oracle servers in Docker
 
-Use [PostgreSQL 19](POSTGRESQL.md) for a new installation. This page covers the original Oracle project. It runs Oracle Database Free 23 in `oracle` and the 64-bit game cluster in `swg`. The original project and `oradata` volume stay in place. An [Oracle migration](POSTGRESQL.md#optional-oracle-migration) is optional.
+Use the [prebuilt PostgreSQL 19 server](PREBUILT.md) for a new installation. This page covers the original Oracle project. It runs Oracle Database Free 23 in `oracle` and the 64-bit game cluster in `swg`. The original project and `oradata` volume stay in place. An [Oracle migration](POSTGRESQL.md#optional-oracle-migration) is optional.
 
 **Before any rebuild or container replacement, [back up Station Chat](#preserve-oracle-chat-before-replacing-a-container).** The original container holds SQLite mail and chat data outside Oracle.
 

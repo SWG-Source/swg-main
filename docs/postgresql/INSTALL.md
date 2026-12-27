@@ -8,7 +8,8 @@
 | Save and shut down | Same checkout | `ant stop` |
 | Update a stopped world on its current database | Same checkout | `ant update_swg` |
 | Copy an Oracle world | Separate, unused PostgreSQL checkout | [Begin with `ant prepare_migration`](#optional-oracle-migration) |
-| New Docker project | Top of a separate checkout | [`docker/postgresql.sh install`](../../docker/POSTGRESQL.md) |
+| New Docker server | Folder with just [compose.yaml](../../compose.yaml) | [`docker compose up -d`](../../docker/PREBUILT.md) |
+| Build a modified server in Docker | Top of a separate checkout | [`docker/postgresql.sh install`](../../docker/POSTGRESQL.md) |
 
 See the [release checks and verification record](INSTALL_READINESS.md) for tested versions and remaining release gates. The VM image recipe lives in this branch. The older Oracle appliance still uses Oracle. Downloading that appliance and pulling a new checkout will not provision a PostgreSQL service.
 

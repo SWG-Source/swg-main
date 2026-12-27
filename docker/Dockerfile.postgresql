@@ -21,7 +21,14 @@ COPY docker/postgresql.properties ./local.properties
 COPY tools/ tools/
 COPY utils/ utils/
 COPY src/ src/
-RUN ant -Dnproc=${MAKE_JOBS} compile_src
+# Do not ship binaries tailored to a particular CI runner's instruction set.
+# Keep native optimization for the developer build. Only edit the build copy.
+ARG SWG_MARCH=native
+RUN if [ "$SWG_MARCH" = x86-64-v2 ]; then \
+        grep -q -- '-march=native' src/CMakeLists.txt && \
+        sed -i 's/-march=native/-march=x86-64-v2 -mtune=generic/g' src/CMakeLists.txt || exit 1; \
+    elif [ "$SWG_MARCH" != native ]; then exit 1; fi && \
+    ant -Dnproc=${MAKE_JOBS} compile_src
 # Optional offline job. Use the exact same account classifier as LoginServer.
 FROM native AS importer
 RUN python3 -m venv /opt/swg/import \
@@ -29,15 +36,79 @@ RUN python3 -m venv /opt/swg/import \
 USER nobody
 ENTRYPOINT ["/opt/swg/import/bin/python", "src/game/server/database/postgresql/import_oracle.py", "--station-id-tool", "build/bin/stationIdScheme", "--verify"]
 
-FROM native AS server
+FROM native AS compiled
 COPY stationapi/ stationapi/
 RUN ant -Dnproc=${MAKE_JOBS} compile_chat
 COPY dsrc/ dsrc/
 RUN mkdir -p serverdata && ant -q -Dnproc=${MAKE_JOBS} build_only
-COPY serverdata/ serverdata/
 RUN mkdir /config-templates && cp exe/linux/default.cfg exe/linux/localOptions.cfg \
     exe/linux/nodes.cfg exe/linux/servercommon.cfg /config-templates/ \
     && mv chat/var/stationapi/stationchat.db /config-templates/
+
+FROM compiled AS checked
+RUN test "$SWG_MARCH" = x86-64-v2 \
+    && grep -q -- '-march=x86-64-v2' build/external/ours/library/localization/src/CMakeFiles/localization.dir/flags.make \
+    && chat/stationapi_tests && python3 -B installer/build.py validate_outputs \
+    && sqlite3 -readonly /config-templates/stationchat.db 'pragma quick_check' | grep -x ok
+
+# Use the exact libraries we linked against, including Tumbleweed's versioned
+# Boost package. Copy the resulting filesystem without the toolchain layers.
+FROM toolchain AS runtime
+RUN zypper --no-refresh --non-interactive remove \
+        $(rpm -qa --qf '%{NAME}\n' | grep -E '^(gcc[0-9]*(-c\+\+)?|cpp[0-9]*|cmake(-full)?|binutils|git-core|bison|flex|perl|make|python[0-9]+-pip|.*-devel(-gcc[0-9]+)?)$' | grep -v '^java-') \
+    && groupadd -g 10001 swg && useradd -u 10001 -g swg -d /swg-main swg \
+    && install -d -o swg -g swg /swg-main/.swg /swg-main/chat/var/log \
+    && ant -version && psql --version
+
+# Published image. No source checkout, CMake build directories or database.
+FROM scratch AS prebuilt
+COPY --from=runtime / /
+ENV PATH=/opt/swg/jdk/bin:/usr/lib/postgresql19/bin:/usr/local/bin:/usr/sbin:/usr/bin:/bin \
+    JAVA_HOME=/opt/swg/jdk LD_LIBRARY_PATH=/opt/swg/jdk/lib/server:/opt/swg/jdk/lib \
+    SWG_DATABASE=POSTGRESQL SWG_PG_MAJOR=19 SWG_CLUSTER=swg SWG_PUBLIC_IP=127.0.0.1 \
+    PGHOST=postgres PGDATABASE=swg PGUSER=swg PGPORT=5432 \
+    PGPASSFILE=/swg-main/chat/var/stationapi/.pgpass
+WORKDIR /swg-main
+COPY serverdata/ serverdata/
+COPY --from=checked /swg-main/build/bin/ build/bin/
+COPY --from=compiled /swg-main/build/templates.sql build/
+COPY --from=compiled /swg-main/data/ data/
+COPY --from=compiled --chown=10001:10001 /swg-main/exe/ exe/
+COPY --from=compiled /swg-main/chat/stationchat chat/
+COPY --from=compiled /swg-main/chat/etc/ chat/etc/
+COPY --from=compiled /config-templates/ /config-templates/
+COPY docker/postgresql-init.sql /config-templates/
+COPY build.xml build.properties git_targets.xml ./
+COPY docker/postgresql.properties local.properties
+COPY installer/ installer/
+COPY src/game/server/database/postgresql/*.sql \
+     src/game/server/database/postgresql/generate_objects.py \
+     src/game/server/database/postgresql/manage.sh src/game/server/database/postgresql/
+COPY src/game/server/database/packages/persister.plsqlh src/game/server/database/packages/
+COPY src/game/server/database/tools/station_id_scheme/export_pg.sql src/game/server/database/tools/station_id_scheme/
+COPY src/LICENSE.md /licenses/src.md
+COPY dsrc/LICENSE.md /licenses/dsrc.md
+COPY stationapi/LICENSE.txt stationapi/externals/easyloggingpp/LICENCE /licenses/stationapi/
+COPY docker/entrypoint.sh docker/prepare.py /
+ARG SWG_REVISION
+RUN echo "$SWG_REVISION" | grep -Eq '^[0-9a-f]{40}$' && echo "$SWG_REVISION" > /etc/swg/revision \
+    && chown swg:swg data/sku.0/sys.client/compiled \
+    && test -x build/bin/SwgGameServer && test -s build/templates.sql \
+    && test -f data/sku.0/sys.server/compiled/game/script/system_process.class \
+    && test -s serverdata/misc/override.cfg
+LABEL org.opencontainers.image.source="https://github.com/SWG-Source/swg-main" \
+      org.opencontainers.image.title="SWG Source server" \
+      org.opencontainers.image.description="64-bit SWG server, Station Chat and compiled game data for PostgreSQL 19" \
+      org.opencontainers.image.revision="${SWG_REVISION}"
+USER swg
+EXPOSE 44451-44453 44462-44464 44451-44453/udp 44462-44464/udp
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30m --retries=3 \
+    CMD test -f /tmp/swg-ready && pgrep -x LoginServer >/dev/null && pgrep -x TaskManager >/dev/null && pgrep -x stationchat >/dev/null
+CMD ["bash", "/entrypoint.sh", "prebuilt"]
+
+# Keep the full development image as the default target for source builds.
+FROM compiled AS server
+COPY serverdata/ serverdata/
 COPY docker/entrypoint.sh /entrypoint.sh
 EXPOSE 44451-44453 44462-44464 44451-44453/udp 44462-44464/udp
 CMD ["bash", "/entrypoint.sh"]

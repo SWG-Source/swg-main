@@ -1,6 +1,6 @@
 # PostgreSQL release checks
 
-**The VM, Docker and release tests use PostgreSQL 19 and 64-bit server binaries.** Follow the [installation and upgrade guide](INSTALL.md) for Ant or the [Docker guide](../../docker/POSTGRESQL.md) for Compose.
+**The VM, Docker and release tests use PostgreSQL 19 and 64-bit server binaries.** Follow the [installation and upgrade guide](INSTALL.md) for Ant, [prebuilt server guide](../../docker/PREBUILT.md) for Compose or [Docker source build guide](../../docker/POSTGRESQL.md) for local changes.
 
 Existing installations retain their database and architecture. Keep installing PostgreSQL minor releases within the same major. Changing the Docker image tag cannot upgrade a database volume.
 

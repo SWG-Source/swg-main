@@ -1,0 +1,64 @@
+name: Publish the prebuilt SWG server
+
+on:
+  push:
+    tags: ['server-v*']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ghcr-swg-server
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'SWG-Source/swg-main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      REPOSITORY: ghcr.io/swg-source/swg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Verify pinned sources and Compose configuration
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^server-v[0-9][0-9A-Za-z._-]*$ ]]
+          git submodule status --recursive
+          test "$(git rev-parse HEAD:exe)" = "$(sed -n 's/^ARG CONFIGS_REVISION=//p' docker/Dockerfile.postgresql)"
+          python3 -B -m unittest discover -s tests -v
+          docker compose config --quiet
+          df -h .
+
+      - name: Build the portable release from the tagged checkout
+        run: |
+          docker build --pull --target prebuilt --platform linux/amd64 --provenance=false \
+            --build-arg MAKE_JOBS="$(nproc)" --build-arg SWG_MARCH=x86-64-v2 \
+            --build-arg SWG_REVISION="$GITHUB_SHA" \
+            -f docker/Dockerfile.postgresql -t "$REPOSITORY:sha-$GITHUB_SHA" .
+
+      - name: Test a clean install, saved restart and update with PostgreSQL 19
+        run: |
+          docker pull postgres:19-bookworm
+          SWG_IMAGE="$REPOSITORY:sha-$GITHUB_SHA" tests/check-prebuilt.sh
+
+      - name: Push the tested image to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export DOCKER_CONFIG="$RUNNER_TEMP/swg-docker"
+          mkdir -m 700 "$DOCKER_CONFIG"
+          trap 'docker logout ghcr.io' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          unset GHCR_TOKEN
+          image="$REPOSITORY:sha-$GITHUB_SHA"
+          docker push "$image"
+          for tag in "${GITHUB_REF_NAME#server-}" pg19 latest; do
+            docker tag "$image" "$REPOSITORY:$tag"
+            docker push "$REPOSITORY:$tag"
+          done
+          docker image inspect "$image" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"

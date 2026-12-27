@@ -1,4 +1,6 @@
-# PostgreSQL in Docker
+# Build the PostgreSQL server from source in Docker
+
+For the one-file install, [run the prebuilt server](PREBUILT.md). Use this guide to change the source, migrate from Oracle or manage an existing `swg-postgresql` project.
 
 The [PostgreSQL Compose file](docker-compose.postgresql.yml) runs PostgreSQL 19 and a 64-bit game server. Use `docker/postgresql.sh` for the `swg-postgresql` project. The database volume mounts at `/var/lib/postgresql`, and Station Chat has its own volume. The [Oracle project](README.md) uses separate settings and storage.
 
@@ -8,10 +10,10 @@ Commands below run from the **root of swg-main**. Install Git, Docker with Compo
 
 ## Fresh installation
 
-Use `install` only for an empty destination. Check `docker compose ls --all` first. If `swg-postgresql` is taken, choose an unused project name in the [private settings](#private-settings) before installing. Omit `-b postgresql` after the release lands on master.
+Use `install` only for an empty destination. Check `docker compose ls --all` first. If `swg-postgresql` is taken, choose an unused project name in the [private settings](#private-settings) before installing.
 
 ```sh
-git clone -b postgresql https://github.com/SWG-Source/swg-main.git
+git clone https://github.com/SWG-Source/swg-main.git
 cd swg-main
 docker/postgresql.sh install
 docker/postgresql.sh logs -f swg

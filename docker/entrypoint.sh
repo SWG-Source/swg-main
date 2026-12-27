@@ -1,5 +1,6 @@
 #!/bin/bash
-# PostgreSQL creation is an explicit, one-time operation. Boot requires an existing world.
+# The source build uses explicit initialization. Only the standalone image can
+# initialize from the pending marker written by its offline setup service.
 set -euo pipefail
 cd /swg-main
 
@@ -8,6 +9,7 @@ backend=${SWG_DATABASE:-ORACLE}
 SELF_IP=$(hostname -i | awk '{print $1}')
 database_args=()
 chat_db=chat/var/stationapi/stationchat.db
+mode=${1:-start}
 
 check_chat() {
     # The Oracle image ships a SQLite CLI predating the -readonly option.
@@ -30,17 +32,52 @@ if [[ ${SWG_REQUIRE_CHAT:-0} == 1 ]]; then check_chat "$chat_db"; fi
 
 sql() { printf 'whenever sqlerror exit failure rollback\nwhenever oserror exit failure rollback\nset heading off feedback off pagesize 0\n%s\nexit success commit\n' "$1" | sqlplus -s -L "$DB"; }
 
+update_world() {
+    bash src/game/server/database/postgresql/manage.sh check
+    ant -q "${database_args[@]}" label_station_id_scheme
+    bash src/game/server/database/postgresql/manage.sh update build/templates.sql
+}
+
+start_prebuilt() {
+    local marker=${chat_db%/*}/.release installed revision
+    installed=$(cat "$marker")
+    revision=$(cat /etc/swg/revision)
+    check_chat "$chat_db"
+    if [[ $installed == pending ]]; then
+        # initialize is transactional. If interrupted after commit, verify the
+        # existing world on retry instead of attempting to create another one.
+        local fresh
+        fresh=$(psql -XwqAt -v ON_ERROR_STOP=1 -c "select to_regclass('public.version_number') is null")
+        if [[ $fresh == t ]]; then
+            echo "Creating the SWG world and loading compiled templates."
+            bash src/game/server/database/postgresql/manage.sh initialize build/templates.sql
+        else
+            bash src/game/server/database/postgresql/manage.sh check
+        fi
+    elif [[ ! $installed =~ ^[0-9a-f]{40}$ ]]; then
+        echo "Invalid SWG release marker. Check the game volume." >&2
+        exit 1
+    elif [[ $installed != "$revision" ]]; then
+        echo "Updating the existing SWG world for $revision."
+        update_world
+    else
+        return
+    fi
+    printf '%s\n' "$revision" > "$marker.new"
+    mv "$marker.new" "$marker"
+}
+
 echo "Waiting for the database..."
 case "$backend" in
     POSTGRESQL)
-        : "${PGPASSWORD:?Set the PostgreSQL game role password}"
+        [[ -n ${PGPASSWORD:-} || -s ${PGPASSFILE:-} ]] || { echo "Missing PostgreSQL game credentials." >&2; exit 1; }
         : "${PGHOST:?Set the PostgreSQL host}" "${PGDATABASE:?Set the PostgreSQL database}" "${PGUSER:?Set the PostgreSQL role}"
         pg_isready -q -t 10 || { echo "PostgreSQL is not ready"; exit 1; }
         export SWG_ADDRESS="$SELF_IP"
         database_args=(-Ddb_backend=POSTGRESQL "-Dpg_major=${SWG_PG_MAJOR:-0}" "-Ddbip=$PGHOST" "-Dpg_port=${PGPORT:-5432}"
             "-Ddb_service=$PGDATABASE" "-Ddb_username=$PGUSER" -Ddb_password=@libpq
             "-Dcluster_name=${SWG_CLUSTER:-swg}")
-        case "${1:-start}" in
+        case "$mode" in
             initialize)
                 [[ ! -e $chat_db ]] || { echo "Chat already exists. Check your volumes before installing." >&2; exit 1; }
                 [[ $(psql -XwqAt -v ON_ERROR_STOP=1 -c "select to_regclass('public.version_number') is null") == t ]] ||
@@ -54,19 +91,18 @@ case "$backend" in
                 exit 0 ;;
             update)
                 check_chat "$chat_db"
-                bash src/game/server/database/postgresql/manage.sh check
-                ant -q "${database_args[@]}" label_station_id_scheme
-                bash src/game/server/database/postgresql/manage.sh update build/templates.sql
+                update_world
                 exit 0 ;;
-            start) ;;
-            *) echo "Expected initialize, update, restore-chat or start" >&2; exit 2 ;;
+            prebuilt)
+                python3 -B /prepare.py configure
+                start_prebuilt ;;
+            start)
+                check_chat "$chat_db"
+                # Ant substitutes HOSTIP and CLUSTERNAME in place. Start
+                # with clean templates if the container acquired a new IP.
+                if [[ -d /config-templates ]]; then cp /config-templates/*.cfg exe/linux/; fi ;;
+            *) echo "Expected initialize, update, restore-chat, prebuilt or start" >&2; exit 2 ;;
         esac
-        check_chat "$chat_db"
-        # Ant replaces HOSTIP and CLUSTERNAME in place. Restore the image's
-        # templates before each start in case the container acquired a new IP.
-        if [[ -d /config-templates ]]; then
-            cp /config-templates/*.cfg exe/linux/
-        fi
         ;;
     ORACLE)
         DB="swg/swg@oracle/FREEPDB1"
@@ -114,12 +150,30 @@ if [[ "$backend" == ORACLE && ! -s chat/var/stationapi/stationchat.db ]]; then
     mkdir -p chat/var/stationapi
     sqlite3 chat/var/stationapi/stationchat.db < chat/init_database.sql
 fi
-(cd chat && ./stationchat > /var/log/stationchat.log 2>&1 &)
+if [[ $mode == prebuilt ]]; then
+    (cd chat && exec ./stationchat) &
+else
+    (cd chat && ./stationchat > /var/log/stationchat.log 2>&1 &)
+fi
 
 ant create_symlinks
 cd exe/linux
 rm -f .shutdown
-./bin/LoginServer -- @servercommon.cfg &
+if [[ $mode == prebuilt ]]; then
+    rm -f /tmp/swg-ready
+    # Follow the same readiness signal as ant start, including loss of readiness.
+    ./bin/LoginServer -- @servercommon.cfg > >(
+        while IFS= read -r line; do
+            printf '%s\n' "$line"
+            case "$line" in
+                *"Cluster $SWG_CLUSTER is ready for players."*) touch /tmp/swg-ready ;;
+                *"Cluster $SWG_CLUSTER is not ready for players."*) rm -f /tmp/swg-ready ;;
+            esac
+        done
+    ) 2>&1 &
+else
+    ./bin/LoginServer -- @servercommon.cfg &
+fi
 login=$!
 sleep 4
 ./bin/TaskManager -- @servercommon.cfg &
@@ -136,6 +190,7 @@ exit_status=0
 on_stop() {
     [ -n "$stop_requested" ] && return
     stop_requested=$SECONDS
+    if [[ $mode == prebuilt ]]; then rm -f /tmp/swg-ready; fi
     echo "Stop requested: saving and shutting down the cluster (up to ${stop_timeout}s)..."
     echo 1 > .shutdown
 }

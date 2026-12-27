@@ -9,4 +9,6 @@ local.properties
 *.log
 webcfg.properties
 .swg/
+/.env
+/swg-*.tar
 __pycache__/

@@ -3,6 +3,8 @@
 !build.properties
 !git_targets.xml
 !docker/entrypoint.sh
+!docker/prepare.py
+!docker/postgresql-init.sql
 !docker/postgresql.properties
 !tools/**
 !utils/**
