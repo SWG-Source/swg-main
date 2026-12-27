@@ -59,11 +59,12 @@ Look for `Cluster saved and stopped`. If shutdown timed out, investigate the las
 docker compose stop postgres
 umask 077
 backup="swg-$(date -u +%Y%m%dT%H%M%SZ).tar"
+docker image inspect --format '{{index .RepoDigests 0}}' "$(docker compose images -q swg)" > "$backup.image" &&
 docker compose run --rm --no-deps -T setup tar -C / -cpf - pgdata pginit state > "$backup" &&
   tar -tf "$backup" > /dev/null
 ```
 
-Keep the archive, a copy of `compose.yaml`, any `.env` and the image version together off the host. Use `docker compose images` to identify the running images. To resume, run `docker compose up -d`. To update after backing up, run
+Keep the archive, its `.image` file, a copy of `compose.yaml` and any `.env` together off the host. The `.image` file records the exact SWG image digest, even after the `pg19` tag moves. To resume, run `docker compose up -d`. To update after backing up, run
 
 ```sh
 docker compose pull
@@ -78,6 +79,9 @@ Use an **unused** project name and the original game image. The example assumes 
 
 ```sh
 export COMPOSE_PROJECT_NAME=swg-restore
+test -s "$backup.image" &&
+SWG_IMAGE=$(cat "$backup.image") &&
+export SWG_IMAGE &&
 docker compose create --no-recreate &&
 image=$(docker compose images -q swg) &&
 docker run --rm -i --network none --user 0:0 \
@@ -96,4 +100,4 @@ Confirm a known character and chat history before switching over. Keep using the
 
 Maintainers tag the reviewed parent commit as `server-vYYYY.MM.DD` (with an optional patch suffix) and push the tag. The [release workflow](../.github/workflows/publish-server.yml) checks out the pinned submodules, builds the portable image, then starts, saves, reopens and tests an update on a disposable two-zone world. Only a passing image is pushed to GHCR as `sha-<commit>`, `vYYYY.MM.DD`, `pg19` and `latest`.
 
-On first publication, make the [package](https://github.com/orgs/SWG-Source/packages/container/swg) public and confirm an anonymous pull. Attach the tagged `compose.yaml` to the GitHub release as `compose.yaml` so the download link continues to serve the tested file.
+On first publication, make the [package](https://github.com/SWG-Source/swg-main/pkgs/container/swg) public and confirm an anonymous pull. Attach the tagged `compose.yaml` to the GitHub release as `compose.yaml` so the download link continues to serve the tested file.

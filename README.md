@@ -8,7 +8,7 @@
 docker compose up -d
 ```
 
-Compose pulls the [compiled SWG server](https://github.com/orgs/SWG-Source/packages/container/swg) and PostgreSQL 19. It creates the network, private credentials, world and Station Chat storage on first start. You only need Docker with Compose and a compatible game client.
+Compose pulls the [compiled SWG server](https://github.com/SWG-Source/swg-main/pkgs/container/swg) and PostgreSQL 19. It creates the network, private credentials, world and Station Chat storage on first start. You only need Docker with Compose and a compatible game client.
 
 Follow `docker compose logs -f swg`. Once you see `Cluster swg is ready for players.`, connect to **127.0.0.1** on port **44453**. The development server binds to the local machine by default.
 
