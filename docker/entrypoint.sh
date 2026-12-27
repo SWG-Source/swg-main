@@ -61,7 +61,9 @@ start_prebuilt() {
         echo "Updating the existing SWG world for $revision."
         update_world
     else
-        return
+        # A bare return would propagate the failed comparison under set -e.
+        echo "Starting the saved SWG world."
+        return 0
     fi
     printf '%s\n' "$revision" > "$marker.new"
     mv "$marker.new" "$marker"
@@ -151,7 +153,11 @@ if [[ "$backend" == ORACLE && ! -s chat/var/stationapi/stationchat.db ]]; then
     sqlite3 chat/var/stationapi/stationchat.db < chat/init_database.sql
 fi
 if [[ $mode == prebuilt ]]; then
-    (cd chat && exec ./stationchat) &
+    # Each game process tries to create the same shared chat rooms at launch.
+    # Keep other Station Chat diagnostics, including database errors, visible.
+    (cd chat && exec ./stationchat) > >(
+        grep --line-buffered -vF 'ChatAPI Result Exception: [ROOM_ALREADYEXISTS] ChatRoom already exists'
+    ) &
 else
     (cd chat && ./stationchat > /var/log/stationchat.log 2>&1 &)
 fi

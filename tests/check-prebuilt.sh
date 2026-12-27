@@ -24,9 +24,14 @@ postgres() { compose exec -T postgres psql -XwAt -v ON_ERROR_STOP=1 -U swg -d sw
 start() {
     compose up -d --pull never --wait --wait-timeout 1200
     compose logs --no-color swg | grep -F 'Cluster swg is ready for players.'
+    if compose logs --no-color swg | grep -F 'ChatAPI Result Exception: [ROOM_ALREADYEXISTS]'; then
+        echo "Routine chat room creation flooded the server log." >&2
+        exit 1
+    fi
     compose exec -T swg bash -ec '
         test "$(id -u)" != 0
         test ! -e /docker-entrypoint-initdb.d/.admin
+        test ! -s chat/var/log/swgchat.log
         test ! -d dsrc
         if command -v g++ || command -v cmake; then exit 1; fi
         test -s build/bin/SwgGameServer
@@ -54,6 +59,7 @@ chat=chat/var/stationapi/stationchat.db
 compose run --rm --no-deps -T swg sqlite3 "$chat" 'create table compose_probe as select 29 as id'
 compose down
 start
+compose logs --no-color swg | grep -F 'Starting the saved SWG world.'
 verify_saved_world() {
     test "$(postgres 'select count(*) from compose_probe left join objects using (object_id) where objects.object_id is null')" = 0
     test "$(compose exec -T swg sqlite3 -readonly "$chat" 'select id from compose_probe')" = 29
