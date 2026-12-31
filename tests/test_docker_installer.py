@@ -104,6 +104,27 @@ esac
         self.credentials.write_text("SWG_ACCOUNTS_ENABLED=typo\n")
         self.assertEqual(self.call("up", success=False), [])
 
+    def test_quic_requires_both_switches_and_a_station(self):
+        self.call("accounts-init")
+        self.assertEqual(self.call("quic-init", success=False), [])
+        self.credentials.write_text("SWG_ACCOUNTS_ENABLED=false\nSWG_QUIC_ENABLED=true\n")
+        self.assertEqual(self.call("up", success=False), [])
+        self.credentials.write_text("SWG_ACCOUNTS_ENABLED=true\n")
+        self.call("quic-init")
+        credentials = self.credentials.with_name(".env.postgresql.quic")
+        self.assertEqual(stat.S_IMODE(credentials.stat().st_mode), 0o600)
+        values = dict(line.split("=", 1) for line in credentials.read_text().splitlines())
+        self.assertNotEqual(values["SWG_QUIC_LOGIN_KEY"], values["SWG_QUIC_WORLD_KEY"])
+        self.assertEqual(self.call("quic-init", success=False), [])
+        self.credentials.write_text("SWG_ACCOUNTS_ENABLED=true\nSWG_QUIC_ENABLED=true\n")
+        self.assertEqual(self.call("up", success=False), [])
+        negative = credentials.read_text().replace("STATION=", "STATION=4294967296")
+        credentials.write_text(negative)
+        self.assertEqual(self.call("up", success=False), [])
+        credentials.write_text(negative.replace("4294967296", "123"))
+        self.stub("docker", 'echo "$*" >> "$LOG"\n')
+        self.assertIn("-f docker-compose.quic.yml config -q", self.call("config", "-q")[0])
+
     def test_build_before_stop_and_no_update_after_unsaved_shutdown(self):
         self.call("prepare")
         self.env.update(RUNNING="game", BUILD_CODE="1")
@@ -163,6 +184,24 @@ class PostgresqlCompose(unittest.TestCase):
                 self.assertFalse(managed[service].get("ports"))
             for service in ("accounts-api", "audit-api", "admin"):
                 self.assertTrue(all(port["host_ip"] == "127.0.0.1" for port in managed[service]["ports"]))
+
+            self.assertNotIn("certificates", managed)
+            with config.open("a") as f:
+                f.write("SWG_QUIC_STATION=123\nSWG_QUIC_LOGIN_KEY=test-login\nSWG_QUIC_WORLD_KEY=test-world\n")
+            secure = model("docker-compose.quic.yml")
+            server = secure["swg"]
+            self.assertEqual(server["build"]["args"]["SWG_QUIC"], "true")
+            self.assertEqual({(p["host_ip"], str(p["published"]), p["protocol"]) for p in server["ports"]},
+                             {("127.0.0.1", "44453", "udp"), ("127.0.0.1", "44463", "udp")})
+            self.assertEqual(secure["certificates"]["network_mode"], "none")
+            self.assertEqual(secure["accounts-api"]["environment"]["Provisioning__AllowPassthrough"], "false")
+            for name, service in secure.items():
+                for mount in service.get("volumes", []):
+                    if mount["source"] == "authorities":
+                        self.assertEqual(name, "certificates")
+                    if mount["source"] in {"api-tls", "game-tls"} and name != "certificates":
+                        self.assertTrue(mount["read_only"])
+                        self.assertEqual(name, {"api-tls": "accounts-api", "game-tls": "swg"}[mount["source"]])
 
     def test_postgresql_project(self):
         if subprocess.call(["docker", "compose", "version"], stdout=subprocess.DEVNULL,

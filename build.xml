@@ -334,6 +334,9 @@
 			<env key="CMAKE_PREFIX_PATH" value="/usr/lib64:/lib64" unless:set="env.CMAKE_PREFIX_PATH"/>
 			<!-- FindJNI caches versioned paths across JDK upgrades. -->
 			<arg value="-UJAVA_*" if:set="postgresql"/>
+			<arg value="-DSWG_DATAGRAM_DRIVER=ON" if:true="${swg_quic}"/>
+			<arg value="-DSWG_MSQUIC_INCLUDE=/opt/swg/quic" if:true="${swg_quic}"/>
+			<arg value="-DSWG_MSQUIC_LIBRARY=/opt/swg/quic/libmsquic.so.2" if:true="${swg_quic}"/>
 			<arg value="-DSWG_DATABASE=${db_backend}"/>
 			<arg value="-DCMAKE_ORACLE_INCLUDE_DIR=${oracle_include}" unless:set="postgresql"/>
 			<arg value="-DCMAKE_BUILD_TYPE=${src_build_type}"/>

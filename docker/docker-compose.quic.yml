@@ -1,0 +1,38 @@
+# Local Win64 only. Selected by postgresql.sh after both opt-ins.
+name: swg-postgresql
+include:
+  - path:
+      - ${SWG_ACCOUNTS_DIR:-../../swg-accounts}/compose.yaml
+      - ${SWG_ACCOUNTS_DIR:-../../swg-accounts}/compose.audit.yaml
+      - ${SWG_ACCOUNTS_DIR:-../../swg-accounts}/compose.galaxy.yaml
+      - ${SWG_ACCOUNTS_DIR:-../../swg-accounts}/compose.quic.yaml
+    env_file: ./galaxy.defaults
+services:
+  postgres:
+    extends: {file: docker-compose.postgresql.yml, service: postgres}
+  game-migrate:
+    extends: {file: docker-compose.postgresql.yml, service: migrate}
+  swg:
+    extends: {file: docker-compose.accounts.yml, service: swg}
+    image: ${COMPOSE_PROJECT_NAME}-swg-quic:local
+    build:
+      args:
+        SWG_QUIC: "true"
+    environment:
+      SWG_PUBLIC_IP: "127.0.0.1"
+      SWG_QUIC_ENABLED: "true"
+      SWG_QUIC_LOGIN_KEY: ${SWG_QUIC_LOGIN_KEY:?Run quic-init}
+      SWG_QUIC_WORLD_KEY: ${SWG_QUIC_WORLD_KEY:?Run quic-init}
+      SWG_QUIC_REVISION: /run/swg-game/revision
+    depends_on:
+      certificates: {condition: service_healthy}
+    ports: !override
+      - "127.0.0.1:44453:44453/udp"
+      - "127.0.0.1:44463:44463/udp"
+    volumes:
+      - game-tls:/run/swg-game:ro
+networks:
+  default:
+volumes:
+  pgdata:
+  chatdata:

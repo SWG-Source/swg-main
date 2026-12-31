@@ -3,6 +3,7 @@
 !build.properties
 !git_targets.xml
 !docker/entrypoint.sh
+!docker/install-quic.sh
 !docker/postgresql.properties
 !tools/**
 !utils/**

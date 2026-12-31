@@ -2,6 +2,7 @@
 ARG TUMBLEWEED_SNAPSHOT=latest
 FROM registry.opensuse.org/opensuse/tumbleweed:${TUMBLEWEED_SNAPSHOT} AS toolchain
 ARG TUMBLEWEED_SNAPSHOT
+COPY docker/install-quic.sh /tmp/install-quic.sh
 COPY installer/tumbleweed-packages.sh /tmp/tumbleweed-packages.sh
 RUN bash /tmp/tumbleweed-packages.sh client "$TUMBLEWEED_SNAPSHOT"
 ENV JAVA_HOME=/opt/swg/jdk SWG_DATABASE=POSTGRESQL
@@ -10,6 +11,8 @@ ENV PATH=${JAVA_HOME}/bin:/usr/lib/postgresql19/bin:${PATH} \
 WORKDIR /swg-main
 
 FROM toolchain AS native
+ARG SWG_QUIC=false
+RUN case "$SWG_QUIC" in true) bash /tmp/install-quic.sh ;; false) ;; *) exit 1 ;; esac
 ARG MAKE_JOBS=4
 # Never send rendered native credentials or operator overrides to the builder.
 ARG CONFIGS_REVISION=50866e4b79dff7defd871294ded377f73eb1989d
@@ -21,7 +24,7 @@ COPY docker/postgresql.properties ./local.properties
 COPY tools/ tools/
 COPY utils/ utils/
 COPY src/ src/
-RUN ant -Dnproc=${MAKE_JOBS} compile_src
+RUN ant -Dswg_quic="$SWG_QUIC" -Dnproc=${MAKE_JOBS} compile_src
 # Optional offline job. Use the exact same account classifier as LoginServer.
 FROM native AS importer
 RUN python3 -m venv /opt/swg/import \

@@ -110,6 +110,10 @@ else
 fi
 
 # Keep standalone and existing external authentication configurations untouched.
+if [[ ${SWG_QUIC_ENABLED:-false} != false && ${SWG_ACCOUNTS_ENABLED:-false} != true ]]; then
+    echo "QUIC requires explicit account integration." >&2
+    exit 1
+fi
 if [[ ${SWG_ACCOUNTS_ENABLED:-false} == true ]]; then
     [[ $backend == POSTGRESQL && ${SWG_ACCOUNT_GALAXY:-} =~ ^[a-z0-9_-]{1,64}$ &&
        ${SWG_ACCOUNT_GAME_KEY:-} =~ ^[a-fA-F0-9]{64}$ ]] ||
@@ -124,11 +128,39 @@ if [[ ${SWG_ACCOUNTS_ENABLED:-false} == true ]]; then
         exit 1
     fi
     chmod 600 "$cfg"
-    printf '\n[AccountService]\nenabled=true\nendpoint=http://accounts-api:8080\ngalaxy=%s\napiKey=%s\n' \
-        "$SWG_ACCOUNT_GALAXY" "$SWG_ACCOUNT_GAME_KEY" >> "$cfg"
+    endpoint=http://accounts-api:8080
+    tls=()
+    case "${SWG_QUIC_ENABLED:-false}" in
+        true)
+            [[ ${SWG_QUIC_LOGIN_KEY:-} =~ ^[a-fA-F0-9]{64}$ && ${SWG_QUIC_WORLD_KEY:-} =~ ^[a-fA-F0-9]{64}$ &&
+               $SWG_QUIC_LOGIN_KEY != "$SWG_QUIC_WORLD_KEY" && $SWG_QUIC_LOGIN_KEY != "$SWG_ACCOUNT_GAME_KEY" &&
+               $SWG_QUIC_WORLD_KEY != "$SWG_ACCOUNT_GAME_KEY" ]] ||
+                { echo "QUIC requires independent listener credentials." >&2; exit 1; }
+            for file in ca.crt current/server.crt current/server.key revision; do
+                test -s "/run/swg-game/$file" || { echo "Missing QUIC certificate material." >&2; exit 1; }
+            done
+            endpoint=https://accounts-api:8443
+            tls=(--cacert /run/swg-game/ca.crt)
+            ;;
+        false) ;;
+        *) echo "Unknown QUIC setting." >&2; exit 1 ;;
+    esac
+    printf '\n[AccountService]\nenabled=true\nendpoint=%s\ngalaxy=%s\napiKey=%s\n' \
+        "$endpoint" "$SWG_ACCOUNT_GALAXY" "$SWG_ACCOUNT_GAME_KEY" >> "$cfg"
+    if [[ ${SWG_QUIC_ENABLED:-false} == true ]]; then
+        cat >> "$cfg" <<SETTINGS
+authenticationMode=required
+quicLoginKey=$SWG_QUIC_LOGIN_KEY
+quicWorldKey=$SWG_QUIC_WORLD_KEY
+quicAuthority=/run/swg-game/ca.crt
+quicCertificate=/run/swg-game/current/server.crt
+quicPrivateKey=/run/swg-game/current/server.key
+SETTINGS
+        unset SWG_QUIC_LOGIN_KEY SWG_QUIC_WORLD_KEY
+    fi
     unset SWG_ACCOUNT_GAME_KEY
     curl --noproxy '*' -fsS --max-time 4 --retry 20 --retry-all-errors --retry-delay 3 \
-        http://accounts-api:8080/health/ready -o /dev/null ||
+        "${tls[@]}" "$endpoint/health/ready" -o /dev/null ||
         { echo "Account API unavailable. Refusing unmanaged startup." >&2; exit 1; }
 elif [[ ${SWG_ACCOUNTS_ENABLED:-false} != false ]]; then
     echo "Expected SWG_ACCOUNTS_ENABLED=true or false." >&2

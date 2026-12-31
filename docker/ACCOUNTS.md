@@ -1,5 +1,7 @@
 # Optional accounts for a local PostgreSQL galaxy
 
+See [local Win64 QUIC](QUIC.md) for the separate encrypted transport opt-in and automatic certificate renewal.
+
 The normal `docker/postgresql.sh install` starts only PostgreSQL and SWG. No accounts checkout, identity provider, account keys or new login settings are required. Keep using the wrapper for subsequent commands. It selects the deployment from a private file and preserves the project name, game database and chat volume.
 
 ## Enable on one Docker host

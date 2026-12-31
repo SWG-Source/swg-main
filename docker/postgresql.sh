@@ -77,6 +77,46 @@ case "$account_mode" in
     false|'') ;;
     *) echo "Expected one SWG_ACCOUNTS_ENABLED=true or false setting." >&2; exit 1 ;;
 esac
+quic=.env.postgresql.quic
+if [[ ${1:-} == quic-init ]]; then
+    [[ $account_mode == true && ! -e $quic ]] ||
+        { echo "Enable accounts first. Existing QUIC credentials will not be overwritten." >&2; exit 1; }
+    tmp=$(mktemp "$quic.XXXXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    {
+        echo "SWG_QUIC_STATION="
+        for role in LOGIN WORLD; do
+            secret=$(openssl rand -hex 32)
+            printf 'SWG_QUIC_%s_KEY=%s\n' "$role" "$secret"
+        done
+    } > "$tmp"
+    ln "$tmp" "$quic"
+    echo "Set SWG_QUIC_STATION in $quic before setting SWG_QUIC_ENABLED=true in $envfile."
+    exit 0
+fi
+if grep -Eq '^[[:space:]]*(export[[:space:]]+)?SWG_QUIC_ENABLED([[:space:]]|=|$)' "$envfile"; then
+    quic_mode=$(sed -n 's/^SWG_QUIC_ENABLED=//p' "$envfile" | tr -d '\r')
+    [[ $quic_mode == true || $quic_mode == false ]] ||
+        { echo "Expected SWG_QUIC_ENABLED=true or false." >&2; exit 1; }
+else
+    quic_mode=false
+fi
+if [[ $quic_mode == true ]]; then
+    [[ $account_mode == true && -s $quic ]] ||
+        { echo "QUIC requires enabled accounts and quic-init." >&2; exit 1; }
+    unset SWG_QUIC_LOGIN_KEY SWG_QUIC_WORLD_KEY SWG_QUIC_STATION
+    station=$(sed -n 's/^SWG_QUIC_STATION=//p' "$quic" | tr -d '\r')
+    [[ $station =~ ^[1-9][0-9]{0,9}$ && $station -le 4294967295 ]] ||
+        { echo "Set a verified test Station ID in $quic." >&2; exit 1; }
+    compose=(docker compose --env-file "$envfile" --env-file "$accounts" --env-file "$quic" -f docker-compose.quic.yml)
+    case "${1:-}" in
+        quic-ca) exec "${compose[@]}" exec -T certificates cat /authority/game.crt ;;
+        quic-renew) exec "${compose[@]}" exec -T -e FORCE_RENEW=1 certificates bash /issue.sh once ;;
+    esac
+elif [[ ${1:-} == quic-ca || ${1:-} == quic-renew ]]; then
+    echo "QUIC is disabled." >&2
+    exit 1
+fi
 require_stopped() {
     local running
     running=$("${compose[@]}" ps --status running -q swg)
@@ -99,6 +139,10 @@ case "${1:-}" in
         if [[ $account_mode == true ]]; then
             [[ -f ../src/engine/server/application/ConnectionServer/src/shared/AccountServiceConfig.h ]] ||
                 { echo "Use the matching account-aware src revision." >&2; exit 1; }
+            if [[ $quic_mode == true ]]; then
+                grep -q SWG_QUIC_REVISION ../src/external/3rd/library/udplibrary/quic/SwgQuic.cpp ||
+                    { echo "Update the src submodule to the pinned QUIC revision before building." >&2; exit 1; }
+            fi
             "${compose[@]}" build --pull migrate audit-api admin
         fi
         "${compose[@]}" build --pull swg
