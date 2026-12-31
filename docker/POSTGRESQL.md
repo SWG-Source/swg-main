@@ -8,16 +8,22 @@ The [optional account deployment](ACCOUNTS.md) adds Keycloak, account and audit 
 
 The [PostgreSQL Compose file](docker-compose.postgresql.yml) runs PostgreSQL 19 and a 64-bit game server. Use `docker/postgresql.sh` for the `swg-postgresql` project. The database volume mounts at `/var/lib/postgresql`, and Station Chat has its own volume. The [Oracle project](README.md) uses separate settings and storage.
 
-Commands below run from the **root of swg-main**. Install Git, Docker with Compose v2 and OpenSSL. Keep the development defaults on a private test network. The supplied game configs enable development mode and administrator access. Allow memory for the game as well as the database and build tools. The [VM sizing notes](../docs/postgresql/INSTALL.md#fresh-installation) describe the 37-zone configuration.
+Commands below run from the **root of swg-main**. Install Git, Docker with Compose v2 and OpenSSL. Keep the development defaults on a private test network. The supplied game configs enable development mode and administrator access. Allow memory for the game as well as the database and build tools. The [VM sizing notes](../docs/postgresql/INSTALL.md#fresh-installation) describe the full planet list.
 
 **Existing world?** Keep the original project name, volumes and passwords. If you used the earlier versioned wrapper, copy its private settings into `docker/.env.postgresql` and set `COMPOSE_PROJECT_NAME` there to the name shown by `docker compose ls --all`. Check `docker/postgresql.sh ps -a` before following the [update instructions](#back-up-restore-and-update).
 
+## New player tutorial
+
+Fresh builds enable the tutorial. If you trim the planet list, keep both `newbieTutorialEnabled=1` and `startPlanet=tutorial` in the rendered `exe/linux/localOptions.cfg` or disable both together. The choice applies at character creation. Restarting with the tutorial enabled leaves existing characters where they are.
+
+The PostgreSQL image fetches a clean copy of the configs repository. When changing the defaults, update both the `exe` submodule and `CONFIGS_REVISION` in `docker/Dockerfile.postgresql` to the same published commit.
+
 ## Fresh installation
 
-Use `install` only for an empty destination. Check `docker compose ls --all` first. If `swg-postgresql` is taken, choose an unused project name in the [private settings](#private-settings) before installing. Omit `-b postgresql` after the release lands on master.
+Use `install` only for an empty destination. Check `docker compose ls --all` first. If `swg-postgresql` is taken, choose an unused project name in the [private settings](#private-settings) before installing. Omit `-b feature/opt-in-accounts-compose` after the release lands on master.
 
 ```sh
-git clone -b postgresql https://github.com/SWG-Source/swg-main.git
+git clone -b feature/opt-in-accounts-compose https://github.com/SWG-Source/swg-main.git
 cd swg-main
 docker/postgresql.sh install
 docker/postgresql.sh logs -f swg

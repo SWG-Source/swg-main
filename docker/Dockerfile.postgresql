@@ -15,7 +15,7 @@ ARG SWG_QUIC=false
 RUN case "$SWG_QUIC" in true) bash /tmp/install-quic.sh ;; false) ;; *) exit 1 ;; esac
 ARG MAKE_JOBS=4
 # Never send rendered native credentials or operator overrides to the builder.
-ARG CONFIGS_REVISION=50866e4b79dff7defd871294ded377f73eb1989d
+ARG CONFIGS_REVISION=e09123dfab2fa4086af676d8e997b5373d31ac4f
 RUN git clone --no-checkout https://github.com/SWG-Source/configs.git exe \
     && git -C exe checkout --detach "$CONFIGS_REVISION" && rm -r exe/.git
 COPY build.xml build.properties git_targets.xml ./
