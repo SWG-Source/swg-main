@@ -25,7 +25,7 @@ services:
       SWG_PG_PASSWORD: ${SWG_PG_PASSWORD:?set the game role password}
     volumes:
       - pgdata:/var/lib/postgresql
-      - ./postgresql-init.sql:/docker-entrypoint-initdb.d/10-swg.sql:ro
+      - ./postgresql-init.sql:/run/swg-init.sql:ro
     # Reject an older volume mounted at its root before the image can create
     # a second cluster next to the original one.
     entrypoint:
@@ -38,9 +38,14 @@ services:
             exit 1
           fi
         done
+        # A private checkout may mount the SQL as 0600. Stage the script
+        # before the official entrypoint drops privileges to postgres.
+        install -o postgres -g postgres -m 0400 /run/swg-init.sql /docker-entrypoint-initdb.d/10-swg.sql
         exec docker-entrypoint.sh postgres
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "swg", "-d", "swg"]
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$$SWG_PG_PASSWORD" psql -XwqAt -h postgres -U swg -d swg -c 'select 1' >/dev/null
       interval: 5s
       timeout: 5s
       retries: 60

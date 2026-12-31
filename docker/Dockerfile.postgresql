@@ -41,6 +41,9 @@ COPY serverdata/ serverdata/
 RUN mkdir /config-templates && cp exe/linux/default.cfg exe/linux/localOptions.cfg \
     exe/linux/nodes.cfg exe/linux/servercommon.cfg /config-templates/ \
     && mv chat/var/stationapi/stationchat.db /config-templates/
+# Drop the upstream development defaults only from the bundled template.
+# Explicit operator configuration and fixed veteran time settings are unaffected.
+RUN sed -i -E '/^[[:space:]]*veteranDebug(TriggerAll|EnableOverrideAccountAge)[[:space:]]*=/d' /config-templates/localOptions.cfg
 COPY docker/entrypoint.sh /entrypoint.sh
 EXPOSE 44451-44453 44462-44464 44451-44453/udp 44462-44464/udp
 CMD ["bash", "/entrypoint.sh"]

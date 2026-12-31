@@ -1,5 +1,7 @@
 # PostgreSQL in Docker
 
+The bundled image omits upstream veteran debug settings that grant all rewards or enable a debug age override. Configure veteran time explicitly if you need a fixed age for testing. The database health check runs a query over the game network with the game credentials. A volume with a failed first initialization needs diagnosis before use. Preserve existing volumes and check the PostgreSQL logs before attempting recovery.
+
 The [optional account deployment](ACCOUNTS.md) adds Keycloak, account and audit services and the Angular console. Standalone remains the default.
 
 The [PostgreSQL Compose file](docker-compose.postgresql.yml) runs PostgreSQL 19 and a 64-bit game server. Use `docker/postgresql.sh` for the `swg-postgresql` project. The database volume mounts at `/var/lib/postgresql`, and Station Chat has its own volume. The [Oracle project](README.md) uses separate settings and storage.

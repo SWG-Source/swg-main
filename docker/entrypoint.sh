@@ -43,7 +43,9 @@ case "$backend" in
         case "${1:-start}" in
             initialize)
                 [[ ! -e $chat_db ]] || { echo "Chat already exists. Check your volumes before installing." >&2; exit 1; }
-                [[ $(psql -XwqAt -v ON_ERROR_STOP=1 -c "select to_regclass('public.version_number') is null") == t ]] ||
+                empty=$(psql -XwqAt -v ON_ERROR_STOP=1 -c "select to_regclass('public.version_number') is null") ||
+                    { echo "Cannot check the game database. Verify the game role and database initialization." >&2; exit 1; }
+                [[ $empty == t ]] ||
                     { echo "A world already exists. Use the update command." >&2; exit 1; }
                 tmp=$(mktemp "$chat_db.XXXXXXXX")
                 trap 'rm -f "$tmp"' EXIT
@@ -132,7 +134,7 @@ if [[ ${SWG_ACCOUNTS_ENABLED:-false} == true ]]; then
     tls=()
     case "${SWG_QUIC_ENABLED:-false}" in
         true)
-            [[ ${SWG_QUIC_LOGIN_KEY:-} =~ ^[a-fA-F0-9]{64}$ && ${SWG_QUIC_WORLD_KEY:-} =~ ^[a-fA-F0-9]{64}$ &&
+            [[ ${SWG_QUIC_LOGIN_KEY:-} =~ ^[A-F0-9]{64}$ && ${SWG_QUIC_WORLD_KEY:-} =~ ^[A-F0-9]{64}$ &&
                $SWG_QUIC_LOGIN_KEY != "$SWG_QUIC_WORLD_KEY" && $SWG_QUIC_LOGIN_KEY != "$SWG_ACCOUNT_GAME_KEY" &&
                $SWG_QUIC_WORLD_KEY != "$SWG_ACCOUNT_GAME_KEY" ]] ||
                 { echo "QUIC requires independent listener credentials." >&2; exit 1; }

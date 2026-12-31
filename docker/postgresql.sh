@@ -86,7 +86,7 @@ if [[ ${1:-} == quic-init ]]; then
     {
         echo "SWG_QUIC_STATION="
         for role in LOGIN WORLD; do
-            secret=$(openssl rand -hex 32)
+            secret=$(openssl rand -hex 32 | tr a-f A-F)
             printf 'SWG_QUIC_%s_KEY=%s\n' "$role" "$secret"
         done
     } > "$tmp"
@@ -108,6 +108,10 @@ if [[ $quic_mode == true ]]; then
     station=$(sed -n 's/^SWG_QUIC_STATION=//p' "$quic" | tr -d '\r')
     [[ $station =~ ^[1-9][0-9]{0,9}$ && $station -le 4294967295 ]] ||
         { echo "Set a verified test Station ID in $quic." >&2; exit 1; }
+    for role in LOGIN WORLD; do
+        grep -Eq "^SWG_QUIC_${role}_KEY=[0-9A-F]{64}$" "$quic" ||
+            { echo "Expected uppercase 64-character QUIC listener keys. Check the private QUIC file." >&2; exit 1; }
+    done
     compose=(docker compose --env-file "$envfile" --env-file "$accounts" --env-file "$quic" -f docker-compose.quic.yml)
     case "${1:-}" in
         quic-ca) exec "${compose[@]}" exec -T certificates cat /authority/game.crt ;;

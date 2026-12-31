@@ -114,6 +114,8 @@ esac
         credentials = self.credentials.with_name(".env.postgresql.quic")
         self.assertEqual(stat.S_IMODE(credentials.stat().st_mode), 0o600)
         values = dict(line.split("=", 1) for line in credentials.read_text().splitlines())
+        for role in ("LOGIN", "WORLD"):
+            self.assertRegex(values[f"SWG_QUIC_{role}_KEY"], r"^[A-F0-9]{64}$")
         self.assertNotEqual(values["SWG_QUIC_LOGIN_KEY"], values["SWG_QUIC_WORLD_KEY"])
         self.assertEqual(self.call("quic-init", success=False), [])
         self.credentials.write_text("SWG_ACCOUNTS_ENABLED=true\nSWG_QUIC_ENABLED=true\n")
@@ -228,6 +230,10 @@ class PostgresqlCompose(unittest.TestCase):
         self.assertEqual(default["services"]["swg"]["environment"]["SWG_PG_MAJOR"], "19")
         postgres = default["services"]["postgres"]
         self.assertEqual(postgres["image"], "postgres:19-bookworm")
+        self.assertIn("install -o postgres", postgres["entrypoint"][-1])
+        self.assertIn("/run/swg-init.sql", [v["target"] for v in postgres["volumes"]])
+        self.assertIn("psql -XwqAt -h postgres", postgres["healthcheck"]["test"][-1])
+        self.assertNotIn("test-game", postgres["healthcheck"]["test"][-1])
         self.assertEqual(postgres["environment"]["POSTGRES_PASSWORD"], "test-admin")
         self.assertEqual(postgres["environment"]["SWG_PG_PASSWORD"], "test-game")
         self.assertEqual([v["target"] for v in postgres["volumes"] if v["type"] == "volume"],
