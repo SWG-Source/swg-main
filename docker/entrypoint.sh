@@ -109,6 +109,32 @@ else
     sql "update cluster_list set address='$SELF_IP' where name='swg';"
 fi
 
+# Keep standalone and existing external authentication configurations untouched.
+if [[ ${SWG_ACCOUNTS_ENABLED:-false} == true ]]; then
+    [[ $backend == POSTGRESQL && ${SWG_ACCOUNT_GALAXY:-} =~ ^[a-z0-9_-]{1,64}$ &&
+       ${SWG_ACCOUNT_GAME_KEY:-} =~ ^[a-fA-F0-9]{64}$ ]] ||
+        { echo "Invalid account deployment settings." >&2; exit 1; }
+    for server in LoginServer ConnectionServer; do
+        grep -aq 'AccountService' "build/bin/$server" ||
+            { echo "$server lacks AccountService support. Rebuild from the matching source." >&2; exit 1; }
+    done
+    cfg=exe/linux/servercommon.cfg
+    if grep -Eq '^[[:space:]]*\[AccountService\]' "$cfg"; then
+        echo "Refusing a duplicate AccountService section." >&2
+        exit 1
+    fi
+    chmod 600 "$cfg"
+    printf '\n[AccountService]\nenabled=true\nendpoint=http://accounts-api:8080\ngalaxy=%s\napiKey=%s\n' \
+        "$SWG_ACCOUNT_GALAXY" "$SWG_ACCOUNT_GAME_KEY" >> "$cfg"
+    unset SWG_ACCOUNT_GAME_KEY
+    curl --noproxy '*' -fsS --max-time 4 --retry 20 --retry-all-errors --retry-delay 3 \
+        http://accounts-api:8080/health/ready -o /dev/null ||
+        { echo "Account API unavailable. Refusing unmanaged startup." >&2; exit 1; }
+elif [[ ${SWG_ACCOUNTS_ENABLED:-false} != false ]]; then
+    echo "Expected SWG_ACCOUNTS_ENABLED=true or false." >&2
+    exit 1
+fi
+
 # Chat server (stationapi).
 if [[ "$backend" == ORACLE && ! -s chat/var/stationapi/stationchat.db ]]; then
     mkdir -p chat/var/stationapi

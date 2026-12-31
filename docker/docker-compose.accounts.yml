@@ -1,0 +1,32 @@
+# Explicit alternative to docker-compose.postgresql.yml. Reuse its game volumes.
+name: swg-postgresql
+include:
+  - path:
+      - ${SWG_ACCOUNTS_DIR:-../../swg-accounts}/compose.yaml
+      - ${SWG_ACCOUNTS_DIR:-../../swg-accounts}/compose.audit.yaml
+      - ${SWG_ACCOUNTS_DIR:-../../swg-accounts}/compose.galaxy.yaml
+    env_file: ./galaxy.defaults
+services:
+  postgres:
+    extends: {file: docker-compose.postgresql.yml, service: postgres}
+  game-migrate:
+    extends: {file: docker-compose.postgresql.yml, service: migrate}
+  swg:
+    extends: {file: docker-compose.postgresql.yml, service: swg}
+    environment:
+      SWG_ACCOUNTS_ENABLED: "true"
+      SWG_ACCOUNT_GALAXY: ${SWG_ACCOUNT_GALAXY:?Set SWG_ACCOUNT_GALAXY}
+      SWG_ACCOUNT_GAME_KEY: ${GAME_KEY:?Set GAME_KEY}
+    volumes:
+      - ./entrypoint.sh:/entrypoint.sh:ro
+    networks: [default, game-api]
+    depends_on:
+      postgres: {condition: service_healthy}
+      accounts-api: {condition: service_started}
+      audit-api: {condition: service_started}
+      keycloak: {condition: service_started}
+networks:
+  default:
+volumes:
+  pgdata:
+  chatdata:

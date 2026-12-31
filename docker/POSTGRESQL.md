@@ -1,5 +1,7 @@
 # PostgreSQL in Docker
 
+The [optional account deployment](ACCOUNTS.md) adds Keycloak, account and audit services and the Angular console. Standalone remains the default.
+
 The [PostgreSQL Compose file](docker-compose.postgresql.yml) runs PostgreSQL 19 and a 64-bit game server. Use `docker/postgresql.sh` for the `swg-postgresql` project. The database volume mounts at `/var/lib/postgresql`, and Station Chat has its own volume. The [Oracle project](README.md) uses separate settings and storage.
 
 Commands below run from the **root of swg-main**. Install Git, Docker with Compose v2 and OpenSSL. Keep the development defaults on a private test network. The supplied game configs enable development mode and administrator access. Allow memory for the game as well as the database and build tools. The [VM sizing notes](../docs/postgresql/INSTALL.md#fresh-installation) describe the 37-zone configuration.

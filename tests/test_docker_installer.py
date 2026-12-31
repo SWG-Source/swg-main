@@ -83,6 +83,27 @@ esac
         self.assertEqual(saved, self.credentials.read_bytes())
         self.assertEqual(oracle.read_text(), "keep\n")
 
+    def test_account_credentials_are_private_and_do_not_enable_integration(self):
+        self.assertEqual(self.call("accounts-init"), [])
+        path = self.credentials.with_name(".env.postgresql.accounts")
+        original = path.read_bytes()
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        secrets = [line.split("=", 1)[1] for line in original.decode().splitlines()
+                   if line.split("=", 1)[0].endswith(("_KEY", "_PASSWORD", "_SECRET"))]
+        self.assertEqual(len(set(secrets)), 15)
+        self.assertTrue(all(len(key) == 64 for key in secrets))
+        self.call("accounts-init", success=False)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(self.call("config", "--services"), ["config --services"])
+        self.credentials.write_text("SWG_ACCOUNTS_ENABLED=true\n")
+        self.stub("docker", 'echo "$*" >> "$LOG"\n')
+        self.assertEqual(self.call("config", "-q"), [
+            "compose --env-file .env.postgresql --env-file .env.postgresql.accounts -f docker-compose.accounts.yml config -q"])
+        path.unlink()
+        self.assertEqual(self.call("up", success=False), [])
+        self.credentials.write_text("SWG_ACCOUNTS_ENABLED=typo\n")
+        self.assertEqual(self.call("up", success=False), [])
+
     def test_build_before_stop_and_no_update_after_unsaved_shutdown(self):
         self.call("prepare")
         self.env.update(RUNNING="game", BUILD_CODE="1")
@@ -110,6 +131,39 @@ esac
 
 @unittest.skipUnless(shutil.which("docker"), "requires the Docker Compose CLI")
 class PostgresqlCompose(unittest.TestCase):
+    def test_optional_account_topology(self):
+        accounts = DOCKER.parents[1] / "swg-accounts"
+        if not (accounts / "compose.galaxy.yaml").is_file():
+            self.skipTest("requires the optional sibling swg-accounts checkout")
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "settings"
+            keys = "DB_PASSWORD API_PASSWORD GAME_KEY IMPORT_KEY DISCOVERY_KEY AUDIT_WRITE_KEY AUDIT_READ_KEY AUDIT_DB_PASSWORD AUDIT_API_PASSWORD IDENTITY_DB_PASSWORD IDENTITY_ADMIN_PASSWORD OIDC_CLIENT_SECRET OWNERSHIP_KEY DISCIPLINE_KEY ENTITLEMENT_KEY"
+            config.write_text("SWG_PG_ADMIN_PASSWORD=test-admin\nSWG_PG_PASSWORD=test-game\n"
+                              "SWG_PUBLIC_IP=127.0.0.1\nSWG_ACCOUNT_GALAXY=example\n"
+                              "SWG_STATION_SCHEME=gcc32\nIDENTITY_ADMIN=operator\n" +
+                              "".join(key + "=test-" + key + "\n" for key in keys.split()))
+            env = {k: v for k, v in os.environ.items() if k in
+                   ("PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "DOCKER_CONFIG", "APPDATA", "PROGRAMFILES", "PROGRAMDATA", "LOCALAPPDATA", "TEMP", "TMP")}
+            def model(file):
+                return json.loads(subprocess.check_output(
+                    ["docker", "compose", "--env-file", str(config), "-f", file, "config", "--format", "json"],
+                    cwd=DOCKER, env=env))["services"]
+            standalone = model("docker-compose.postgresql.yml")
+            self.assertEqual(set(standalone), {"postgres", "swg"})
+            self.assertNotIn("SWG_ACCOUNT_GAME_KEY", standalone["swg"]["environment"])
+            managed = model("docker-compose.accounts.yml")
+            self.assertEqual(set(managed), {"postgres", "swg", "accounts-db", "accounts-api",
+                                            "migrate", "audit-api", "audit-db", "admin", "keycloak", "keycloak-db"})
+            self.assertEqual(managed["swg"]["environment"]["SWG_ACCOUNT_GAME_KEY"], "test-GAME_KEY")
+            api = managed["accounts-api"]["environment"]
+            self.assertEqual(api["Provisioning__Schemes__example"], "gcc32")
+            self.assertEqual(api["Provisioning__AllowPassthrough"], "false")
+            self.assertFalse(api["RosterSources__kuat"])
+            for service in ("accounts-db", "audit-db", "keycloak-db", "postgres"):
+                self.assertFalse(managed[service].get("ports"))
+            for service in ("accounts-api", "audit-api", "admin"):
+                self.assertTrue(all(port["host_ip"] == "127.0.0.1" for port in managed[service]["ports"]))
+
     def test_postgresql_project(self):
         if subprocess.call(["docker", "compose", "version"], stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL):
