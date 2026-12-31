@@ -1,5 +1,7 @@
 # PostgreSQL in Docker
 
+To name a single galaxy at character selection, set `SWG_CLUSTER_DISPLAY_NAME=Rothana` in `docker/.env.postgresql` and recreate the game container after a clean shutdown. Keep `SWG_CLUSTER` equal to the stored cluster name. LoginServer advertises the label only for that cluster. Use a unique name of 1–24 ASCII letters, digits, underscores or hyphens. Empty or invalid labels fall back to the stored name. The label leaves the numeric cluster ID, account galaxy identifier and saved characters unchanged. Clients may use a fresh profile directory for a new name.
+
 The bundled image omits upstream veteran debug settings that grant all rewards or enable a debug age override. Configure veteran time explicitly if you need a fixed age for testing. The database health check runs a query over the game network with the game credentials. A volume with a failed first initialization needs diagnosis before use. Preserve existing volumes and check the PostgreSQL logs before attempting recovery.
 
 The [optional account deployment](ACCOUNTS.md) adds Keycloak, account and audit services and the Angular console. Standalone remains the default.

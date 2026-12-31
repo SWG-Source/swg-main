@@ -76,6 +76,7 @@ services:
         condition: service_healthy
     environment:
       <<: *game-database
+      SWG_CLUSTER_DISPLAY_NAME: "${SWG_CLUSTER_DISPLAY_NAME:-}"
       SWG_PG_MAJOR: "19"
       SWG_PUBLIC_IP: ${SWG_PUBLIC_IP:?set the client-facing IP address}
       SWG_STOP_TIMEOUT: ${SWG_STOP_TIMEOUT:-240}
